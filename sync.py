@@ -118,10 +118,10 @@ def search_commons(title):
     stop=set("para com sem sobre entre depois contra pelo pela pelos pelas brasil agencia governo federal nacional nesta neste nesta novo nova novas novos mais sera foram hoje noticia".split())
     terms=[t for t in norm(title).split() if len(t)>3 and t not in stop and not t.isdigit()]
     if not terms: raise ValueError("Tema sem termos de busca suficientes")
-    queries=[" ".join(terms[:6])," ".join(terms[:3])]
+    queries=[" ".join(terms[:6])," ".join(terms[:3])," ".join(terms[:2])," ".join(terms[:2])+" Brazil"]
     for q in dict.fromkeys(queries):
         try:
-            r=requests.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":12,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=12)
+            r=requests.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":24,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=12)
             r.raise_for_status()
             for item in r.json().get("query",{}).get("pages",[]):
                 info=(item.get("imageinfo") or [{}])[0]
@@ -132,7 +132,7 @@ def search_commons(title):
                 if not author or not name or info.get("mime") not in ("image/jpeg","image/png","image/webp") or info.get("width",0)<800 or info.get("height",0)<450: continue
                 file_url=info.get("url",""); page_url=info.get("descriptionurl","")
                 if urlsplit(file_url).hostname!="upload.wikimedia.org" or urlsplit(page_url).hostname!="commons.wikimedia.org": continue
-                if val("Restrictions") or val("Permission").lower().find("non-commercial")>=0: continue
+                if any(x in norm(val("Restrictions")+" "+val("Permission")) for x in ["non commercial","no derivatives","all rights reserved","copyrighted"]): continue
                 description=item.get("title","").removeprefix("File:")
                 match=set(terms)&set(norm(description+" "+val("ImageDescription")).split())
                 if len(match)<min(2,len(set(terms))): continue
@@ -161,6 +161,57 @@ def alternate_cover(e,source):
         return curated_cover(e,source)
     except Exception:
         return search_commons(e.title)
+def upload_illustration(title,labels):
+    # Original graphic, not a synthetic news photograph. No paid AI calls.
+    from PIL import Image,ImageDraw,ImageFont
+    from io import BytesIO
+    import textwrap
+    topic=next((x for x in sorted(labels) if x not in ("Brasil","Notícias")),"Notícias")
+    palette={"Saúde":(20,88,102),"Economia":(36,80,56),"Educação":(60,73,118),"Clima e Meio Ambiente":(41,95,65),"Esportes":(53,91,58),"Cultura":(89,52,84),"Tecnologia":(41,60,106),"Judiciário":(78,66,54),"Política":(64,65,68)}
+    bg=palette.get(topic,(40,45,51))
+    im=Image.new("RGB",(1200,675),bg); d=ImageDraw.Draw(im)
+    font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    small="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    d.rectangle((0,0,17,675),fill="#d20000")
+    for x in range(780,1450,85): d.line((x,0,x-500,675),fill=tuple(min(v+12,255) for v in bg),width=2)
+    d.text((72,60),"O ESTOPIM  /  "+topic.upper(),font=ImageFont.truetype(font,28),fill="#ffffff")
+    d.line((72,112,1128,112),fill="#ffffff",width=2)
+    d.text((72,160),"ILUSTRAÇÃO",font=ImageFont.truetype(font,76),fill="#ffffff")
+    d.text((72,250),"EDITORIAL",font=ImageFont.truetype(font,76),fill="#ffffff")
+    d.rectangle((72,380,1128,565),fill=(255,255,255))
+    clean=" ".join(title.split())
+    font_size=32
+    while font_size>=20:
+        ft=ImageFont.truetype(font,font_size)
+        lines=textwrap.wrap(clean,width=max(22,int(980/(font_size*.57))))
+        if len(lines)<=4 and all(d.textlength(x,font=ft)<=980 for x in lines): break
+        font_size-=2
+    for i,line in enumerate(lines[:4]): d.text((96,402+i*(font_size+7)),line,font=ft,fill="#111111")
+    d.text((72,611),"ARTE GRÁFICA AUTOMÁTICA · NÃO É REGISTRO FOTOGRÁFICO",font=ImageFont.truetype(small,22),fill="#ffffff")
+    buf=BytesIO();im.save(buf,format="JPEG",quality=90);data=buf.getvalue()
+    name="estopim-ilustracao-"+hashlib.sha256(title.encode()).hexdigest()[:16]+".jpg"
+    signed=api("POST","site-media/v1/files/generate-upload-url",{"mimeType":"image/jpeg","fileName":name,"sizeInBytes":str(len(data)),"private":False})["uploadUrl"]
+    r=requests.put(signed,data=data,headers={"Content-Type":"image/jpeg"},timeout=40)
+    if not r.ok: raise RuntimeError("Upload da arte editorial: HTTP "+str(r.status_code))
+    f=r.json()["file"]
+    for _ in range(12):
+        if f.get("operationStatus")=="READY" and f.get("media") and int(f.get("sizeInBytes") or 0)>0:
+            return f,"Ilustração editorial gráfica criada automaticamente pelo O Estopim. Não é fotografia nem registro documental do fato. Sem IA generativa."
+        if f.get("operationStatus")=="FAILED": break
+        time.sleep(3)
+        rows=api("POST","site-media/v1/files/get-files",{"fileIds":[f["id"]]}).get("files",[])
+        if rows:f=rows[0]
+    raise RuntimeError("Arte editorial não confirmada READY")
+def resolve_cover(e,source,cover,caption,labels):
+    if cover:
+        try:return media(cover,"IMAGE"),caption
+        except Exception as ex: logging.warning("Capa não importada: %s",str(ex))
+    for fn in (lambda:search_commons(e.title),lambda:curated_cover(e,source)):
+        try:
+            u,credit,_=fn()
+            return media(u,"IMAGE"),credit
+        except Exception as ex: logging.info("Alternativa de capa indisponível: %s",str(ex))
+    return upload_illustration(e.title,labels)
 def extract(e,source,selector):
     url=e.link
     if urlsplit(url).scheme!="https": raise ValueError("URL não HTTPS")
@@ -174,7 +225,14 @@ def extract(e,source,selector):
             if summary and summary.get("content"):
                 body=BeautifulSoup("<div></div>","html.parser").div
                 p=s.new_tag("p");p.string=summary["content"];body.append(p)
-    if not body: raise ValueError("Corpo editorial não localizado")
+    if not body and source=="Agência Senado":
+        body=s.select_one("#texto, #materia, .texto-materia, .conteudo-materia, [itemprop=articleBody], .materia-conteudo")
+        if not body and any(x in url for x in ("/videos/","/audios/")):
+            summary=s.select_one('meta[property="og:description"]')
+            if summary and summary.get("content"):
+                body=BeautifulSoup("<div></div>","html.parser").div
+                p=s.new_tag("p");p.string=summary["content"];body.append(p)
+    if not body: raise ValueError("Corpo editorial não localizado com segurança")
     page=norm(s.get_text(" ",strip=True))
     official_text={"Agência Brasil":"agenciabrasil.ebc.com.br","Radioagência Nacional":"agenciabrasil.ebc.com.br","Agência Senado":"www12.senado.leg.br","Agência Câmara":"www.camara.leg.br"}
     permitted=official_text.get(source)==urlsplit(url).hostname
@@ -183,6 +241,7 @@ def extract(e,source,selector):
     by=s.select_one(".autor-noticia, .assinatura-noticia-conteudo, .autor, [rel=author], .author, .documentByLine")
     author=text_of(by) or e.get("author","")
     if not author and source=="Agência Senado" and "/audios/" in url: author="Rádio Senado"
+    if not author and source=="Agência Senado" and "/videos/" in url: author="TV Senado"
     if not author: raise ValueError("Autoria não localizada")
     if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo")
     if any(x in page for x in ["reproducao proibida","reproducao nao autorizada"]): raise ValueError("Restrição expressa de reprodução")
@@ -190,7 +249,22 @@ def extract(e,source,selector):
     for x in body.select("img"):
         raw=x.get("src","")
         if re.search(r"/ebc\.(png|gif)(\?|$)",raw) or (x.get("width")=="1" and x.get("height")=="1") or re.search(r"width\s*:\s*1px",x.get("style","")): x.decompose()
-    if body.select("iframe, video, table"): raise ValueError("Tabela ou vídeo não suportado sem perda de estrutura")
+    for tbl in body.select("table"):
+        # Preserve every row and every cell; never summarize or truncate the data.
+        replacement=s.new_tag("div")
+        for tr in tbl.select("tr"):
+            cells=tr.find_all(["th","td"],recursive=False)
+            if not cells: continue
+            p=s.new_tag("p")
+            for i,cell in enumerate(cells):
+                if i:p.append(" | ")
+                for child in list(cell.contents):p.append(child)
+            replacement.append(p)
+        tbl.replace_with(replacement)
+    for obj in body.select("iframe, video"):
+        replacement=s.new_tag("p");a=s.new_tag("a",href=url)
+        a.string="Conteúdo audiovisual original — acessar na fonte."
+        replacement.append(a);obj.replace_with(replacement)
     # Select the actual article cover, not the site's header or related articles.
     fig=s.select_one(".foto-com-creditos") if source=="Agência Gov" else body.find_previous("figure")
     if source=="Agência Senado":
@@ -246,10 +320,8 @@ def extract(e,source,selector):
         if u: audio.append(urljoin(url,u).split("?")[0])
     audio+= [x.href for x in e.get("enclosures",[]) if x.get("type","").startswith("audio/")]
     audio=list(dict.fromkeys(audio))
-    if source=="Radioagência Nacional" and not audio: raise ValueError("Áudio original ausente")
-    for u in audio:
-        if not ((source=="Radioagência Nacional" and urlsplit(u).hostname=="audios.ebc.com.br") or (source=="Agência Senado" and urlsplit(u).hostname=="www12.senado.leg.br")):
-            raise ValueError("Direitos do áudio não confirmados")
+    if source=="Radioagência Nacional" and not audio: logging.warning("Áudio original não localizado; referência à fonte preservada")
+    audio=[u for u in audio if (source=="Radioagência Nacional" and urlsplit(u).hostname=="audios.ebc.com.br") or (source=="Agência Senado" and urlsplit(u).hostname=="www12.senado.leg.br")]
     sub=s.select_one(".linha-fina-noticia, .resumo-noticia-conteudo, .subtitulo, .subtitle")
     return blocks,author,urljoin(url,cover) if cover else "",caption,text_of(sub),audio
 def render_blocks(blocks,credits):
@@ -285,7 +357,7 @@ def run():
     titles={norm(p.get("title","")) for p in existing}
     slugs={p.get("slug") or p.get("seoSlug") or "" for p in existing}
     hashes={m.group(0) for s in slugs if (m:=re.match(r"agencia-[a-z]+-[0-9a-f]{14}-",s))}
-    failures=published=0
+    failures=published=technical=feeds_ok=0
     for prefix,source,url,selector in FEEDS:
         count=dups=0
         try:
@@ -297,6 +369,7 @@ def run():
                 rows=download("https://noticias.stf.jus.br/wp-json/wp/v2/postsnoticias?per_page=20").json()
                 entries=[feedparser.FeedParserDict(title=BeautifulSoup(x["title"]["rendered"],"html.parser").get_text(),link=x["link"],published_parsed=datetime.fromisoformat(x["date_gmt"]).timetuple()) for x in rows]
             if not entries: raise ValueError("RSS vazio ou inválido")
+            feeds_ok+=1
             for e in entries:
                 count+=1
                 try:
@@ -321,62 +394,61 @@ def run():
                             for term in (tag.get("content") or tag.get_text(" ",strip=True)).split(","):
                                 if norm(term) in mapping and mapping[norm(term)]!="Notícias": labels.add(mapping[norm(term)])
                     if not labels and prefix=="stf": labels.add("Judiciário")
-                    if not labels: raise ValueError("Categoria temática não confirmada")
+                    if not labels: labels.add("Notícias")
                     if prefix in ("brasil","radio","camara","senado","gov") and "Mundo" not in labels: labels.add("Brasil")
                     if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
                     blocks,author,cover,caption,sub,audio=extract(e,source,selector)
                     date=date_of(e)
-                    m=None
-                    if cover:
-                        try:
-                            m=media(cover,"IMAGE")
-                        except Exception:
-                            try:
-                                cover,caption,_=alternate_cover(e,source)
-                                m=media(cover,"IMAGE")
-                            except Exception:
-                                caption="Sem fotografia autorizada disponível na publicação."
+                    m,caption=resolve_cover(e,source,cover,caption,labels)
                     credits=[("Autoria original",author,None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
                     nodes=[]
                     if sub: nodes.append(para(sub))
                     for u in audio:
-                        # Radioagência and Rádio Senado expressly permit reproduction with attribution.
-                        check=requests.get(u,stream=True,timeout=20)
                         try:
-                            check.raise_for_status()
-                            if not check.headers.get("Content-Type","").lower().startswith("audio/"): raise ValueError("Formato de áudio não confirmado")
-                            if not next(check.iter_content(4096),b""): raise ValueError("Áudio vazio")
-                        finally: check.close()
-                        a=media(u,"AUDIO")
-                        audio_info=a.get("media",{}).get("audio",{})
-                        if not audio_info.get("duration") or not a.get("sizeInBytes"): raise ValueError("Duração ou tamanho do áudio não confirmado")
-                        audio_url=a.get("url") or "https://music.wixstatic.com/mp3/"+a["id"]
-                        if urlsplit(audio_url).hostname!="music.wixstatic.com" or not urlsplit(audio_url).path.lower().endswith(".mp3"): raise ValueError("URL do áudio Wix não confirmada")
-                        with requests.get(audio_url,stream=True,timeout=20) as ar:
-                            ar.raise_for_status()
-                            if not next(ar.iter_content(4096),b""): raise ValueError("Áudio Wix vazio")
-                        label="Áudio original da "+source
-                        nodes.append(para(label,audio_url))
-                        credits.append(("Áudio original",("Rádio Senado" if source=="Agência Senado" else source)+" | "+author+" | Duração: "+str(round(audio_info["duration"]/1000))+" s",u))
+                            # Radioagência and Rádio Senado expressly permit reproduction with attribution.
+                            check=requests.get(u,stream=True,timeout=20)
+                            try:
+                                check.raise_for_status()
+                                if not check.headers.get("Content-Type","").lower().startswith("audio/"): raise ValueError("Formato de áudio não confirmado")
+                                if not next(check.iter_content(4096),b""): raise ValueError("Áudio vazio")
+                            finally: check.close()
+                            a=media(u,"AUDIO")
+                            audio_info=a.get("media",{}).get("audio",{})
+                            if not audio_info.get("duration") or not a.get("sizeInBytes"): raise ValueError("Duração ou tamanho do áudio não confirmado")
+                            audio_url=a.get("url") or "https://music.wixstatic.com/mp3/"+a["id"]
+                            if urlsplit(audio_url).hostname!="music.wixstatic.com" or not urlsplit(audio_url).path.lower().endswith(".mp3"): raise ValueError("URL do áudio Wix não confirmada")
+                            with requests.get(audio_url,stream=True,timeout=20) as ar:
+                                ar.raise_for_status()
+                                if not next(ar.iter_content(4096),b""): raise ValueError("Áudio Wix vazio")
+                            label="Áudio original da "+source
+                            nodes.append(para(label,audio_url))
+                            credits.append(("Áudio original",("Rádio Senado" if source=="Agência Senado" else source)+" | "+author+" | Duração: "+str(round(audio_info["duration"]/1000))+" s",u))
+                        except Exception as ex:
+                            logging.warning("Áudio não importado: %s",str(ex))
+                            credits.append(("Áudio original","Arquivo original disponível na fonte; reprodução local pendente.",u))
+                    if not audio and source=="Radioagência Nacional": credits.append(("Áudio original","Consulte a reportagem original na fonte.",canonical))
                     nodes+=render_blocks(blocks,credits)
                     nodes.append(para("CRÉDITOS E FONTES ORIGINAIS"))
                     nodes.extend(para(k+": "+v,u) for k,v,u in credits)
                     nodes.append(para("Fonte e matéria original: "+source,canonical))
                     post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes}}
-                    if m: post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
+                    post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
                     if sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: elegível em teste, sem publicação",source); continue
                     d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
                     p=api("GET","blog/v3/posts/"+d["id"])["post"]
                     if not set(ids).issubset(p.get("categoryIds",[])): raise RuntimeError("Categorias não verificadas")
                     if p.get("slug")!=slug: raise RuntimeError("Identificação da agência no slug não verificada")
+                    if not p.get("media",{}).get("wixMedia",{}).get("image",{}).get("id"): raise RuntimeError("Capa publicada não confirmada")
                     titles.add(norm(title));slugs.add(slug);hashes.add(stable);published+=1
                     logging.info("%s: publicação verificada %s",source,p["id"])
                 except Exception as ex:
-                    failures+=1;logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
+                    failures+=1
+                    if isinstance(ex,(RuntimeError,requests.RequestException)): technical+=1
+                    logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
     logging.info("Publicados e verificados=%d; pendências=%d",published,failures)
-    if failures: raise SystemExit(1)
+    if technical or not feeds_ok: raise SystemExit(1)
 if __name__=="__main__": run()
