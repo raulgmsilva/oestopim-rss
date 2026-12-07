@@ -241,7 +241,11 @@ def audio_url(raw,base,hosts):
     host=u.hostname or ""
     if u.scheme not in ("http","https") or u.username or not any(host==h or host.endswith("."+h) for h in hosts):
         return ""
-    return urlunsplit(("https",u.netloc,u.path,u.query,""))
+    query=u.query
+    if host=="audios.ebc.com.br":
+        # The newsroom links to the same file for play and download.
+        query="&".join(part for part in query.split("&") if part.split("=",1)[0] not in ("download","filename"))
+    return urlunsplit(("https",u.netloc,u.path,query,""))
 
 def audio_enclosures(e):
     return [u for x in e.get("enclosures",[]) if (u:=x.get("href"))
