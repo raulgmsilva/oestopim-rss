@@ -52,7 +52,7 @@ def media(url,kind):
     if kind=="AUDIO": payload["mimeType"]="audio/mpeg"
     d=api("POST","site-media/v1/files/import",payload)["file"]
     for _ in range(12):
-        if d.get("operationStatus")=="READY": return d
+        if d.get("operationStatus")=="READY" and d.get("media") and int(d.get("sizeInBytes") or 0)>0: return d
         if d.get("operationStatus")=="FAILED": break
         time.sleep(3)
         f=api("POST","site-media/v1/files/get-files",{"fileIds":[d["id"]]})
@@ -85,7 +85,7 @@ def commons_image(filename,description):
     license_name=meta.get("LicenseShortName",{}).get("value","")
     license_url=meta.get("LicenseUrl",{}).get("value","")
     author=BeautifulSoup(meta.get("Artist",{}).get("value",""),"html.parser").get_text(" ",strip=True)
-    if not re.fullmatch(r"CC BY(?:-SA)? [234]\.0(?: [A-Za-z]+)?",license_name) or not license_url.startswith("https://creativecommons.org/licenses/") or not author:
+    if not re.fullmatch(r"CC BY(?:-SA)? (?:2\.[05]|3\.0|4\.0)(?: [A-Za-z]+)?",license_name) or not license_url.startswith("https://creativecommons.org/licenses/") or not author:
         raise ValueError("Licença da alternativa não confirmada")
     if info.get("mime") not in ("image/jpeg","image/png") or not info.get("width") or info["width"]<500: raise ValueError("Alternativa sem resolução adequada")
     if urlsplit(info["url"]).hostname!="upload.wikimedia.org": raise ValueError("URL Wikimedia inválida")
@@ -101,6 +101,8 @@ def alternate_cover(e,source):
         return commons_image("Football pitch.jpg","Campo de futebol; não é imagem do jogo ou evento noticiado")
     if re.search(r"\b(queimadas|incendios florestais|incendios na regiao norte)\b",headline):
         return commons_image("Forest landscape after wildfire.jpg","Paisagem florestal após incêndio, Botucatu (SP), foto de arquivo")
+    if re.search(r"\b(tv brasil|televisao|programacao infantil)\b",headline):
+        return commons_image("Câmera - RBS TV Pelotas 2.jpg","Câmera de televisão em imagem de arquivo; não representa o estúdio da TV Brasil")
     if source=="Agência Senado" and ("/audios/" in e.link or "/materias/" in e.link):
         return commons_image("Plenário do Senado (54471612026).jpg","Plenário do Senado Federal em foto de arquivo; não representa a sessão atual")
     raise ValueError("Não há capa alternativa licenciada e pertinente")
@@ -193,6 +195,7 @@ def render_blocks(blocks):
         if b[0]=="image":
             f=media(b[1],"IMAGE")
             info=f.get("media",{}).get("image",{})
+            info=info.get("image",info)
             width=info.get("width"); height=info.get("height")
             if not width or not height: raise ValueError("Dimensões da imagem não confirmadas")
             nodes.append({"type":"IMAGE","nodes":[],"imageData":{"containerData":{"width":{"size":"CONTENT"},"alignment":"CENTER"},"image":{"src":{"id":f["id"]},"width":width,"height":height},"altText":b[3]}})
@@ -210,7 +213,8 @@ def run():
     if not pt: raise RuntimeError("Categorias pt não encontradas")
     existing=list(pages("blog/v3/posts/query","posts"))+list(pages("blog/v3/draft-posts/query","draftPosts"))
     titles={norm(p.get("title","")) for p in existing}
-    slugs={p.get("slug","") for p in existing}
+    slugs={p.get("slug") or p.get("seoSlug") or "" for p in existing}
+    hashes={m.group(0) for s in slugs if (m:=re.match(r"agencia-[a-z]+-[0-9a-f]{14}-",s))}
     failures=published=0
     for prefix,source,url,selector in FEEDS:
         count=dups=0
@@ -229,7 +233,8 @@ def run():
                     title=e.title.strip()
                     canonical=e.link.split("#")[0]
                     slug="agencia-"+prefix+"-"+hashlib.sha256(canonical.encode()).hexdigest()[:14]+"-"+norm(title).replace(" ","-")[:60].strip("-")
-                    if norm(title) in titles or slug in slugs: dups+=1; continue
+                    stable=slug.split("-",3)[0]+"-"+slug.split("-",3)[1]+"-"+slug.split("-",3)[2]+"-"
+                    if norm(title) in titles or slug in slugs or stable in hashes: dups+=1; continue
                     # Only use explicit feed editorial labels, not guessed keyword classification.
                     mapping={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","internacional":"Mundo","direitos humanos":"Sociedade","seguranca":"Segurança","seguranca publica":"Segurança","inovacao":"Tecnologia","esporte":"Esportes","trabalho e emprego":"Economia","relacoes exteriores":"Política","planalto":"Política","gestao":"Política","previdencia":"Sociedade","povos indigenas":"Sociedade","social e politicas publicas":"Sociedade","tecnologia e telecomunicacao":"Tecnologia","infraestrutura":"Infraestrutura","mulheres":"Mulher","geral":"Notícias"}
                     labels={mapping[norm(t.get("term",""))] for t in e.get("tags",[]) if norm(t.get("term","")) in mapping}
@@ -266,12 +271,13 @@ def run():
                         a=media(u,"AUDIO")
                         audio_info=a.get("media",{}).get("audio",{})
                         if not audio_info.get("duration") or not a.get("sizeInBytes"): raise ValueError("Duração ou tamanho do áudio não confirmado")
-                        audio_url="https://music.wixstatic.com/mp3/"+a["id"]+".mp3"
+                        audio_url=a.get("url") or "https://music.wixstatic.com/mp3/"+a["id"]
+                        if urlsplit(audio_url).hostname!="music.wixstatic.com" or not urlsplit(audio_url).path.lower().endswith(".mp3"): raise ValueError("URL do áudio Wix não confirmada")
                         with requests.get(audio_url,stream=True,timeout=20) as ar:
                             ar.raise_for_status()
                             if not next(ar.iter_content(4096),b""): raise ValueError("Áudio Wix vazio")
                         label="Áudio original da "+source
-                        nodes.extend([para(label,audio_url),para("Créditos: "+("Rádio Senado" if source=="Agência Senado" else source)+" | "+author)])
+                        nodes.extend([para(label,audio_url),para("Créditos: "+("Rádio Senado" if source=="Agência Senado" else source)+" | "+author+" | Duração: "+str(round(audio_info["duration"]/1000))+" s")])
                     nodes+= [para("Crédito da imagem: "+caption)]+render_blocks(blocks)+[para("Fonte e matéria original: "+source,canonical)]
                     post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}}
                     if sub: post["excerpt"]=sub[:500]
@@ -280,7 +286,7 @@ def run():
                     p=api("GET","blog/v3/posts/"+d["id"])["post"]
                     if not set(ids).issubset(p.get("categoryIds",[])): raise RuntimeError("Categorias não verificadas")
                     if p.get("slug")!=slug: raise RuntimeError("Identificação da agência no slug não verificada")
-                    titles.add(norm(title));slugs.add(slug);published+=1
+                    titles.add(norm(title));slugs.add(slug);hashes.add(stable);published+=1
                     logging.info("%s: publicação verificada %s",source,p["id"])
                 except Exception as ex:
                     failures+=1;logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
