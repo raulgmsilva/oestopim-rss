@@ -11,7 +11,7 @@ FEEDS=[
 ("brasil","Agência Brasil","https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",".conteudo-noticia"),
 ("radio","Radioagência Nacional","https://agenciabrasil.ebc.com.br/radioagencia-nacional/rss/ultimasnoticias/feed.xml",".conteudo-noticia"),
 ("camara","Agência Câmara","https://www.camara.leg.br/noticias/rss/ultimas-noticias",".g-noticia__texto, .noticia__texto, .article-content"),
-("senado","Agência Senado","https://www12.senado.leg.br/noticias/RSS","#content-core, .texto-noticia"),
+("senado","Agência Senado","https://www12.senado.leg.br/noticias/RSS","#content-core, .texto-noticia, #parent-fieldname-text, .documentText, .noticia-texto, .noticia-conteudo, .article-body"),
 ("stf","STF","https://noticias.stf.jus.br/feed/?post_type=postsnoticias",".noticia-conteudo.conteudo-iframe"),
 ("gov","Agência Gov","https://agenciagov.ebc.com.br/RSS","#content-core, .documentText"),
 ("ibge","Agência de Notícias IBGE","https://agenciadenoticias.ibge.gov.br/agencia-rss",".item-page, .article-body")]
@@ -68,13 +68,13 @@ def extract(e,source,selector):
     if not body: raise ValueError("Corpo editorial não localizado")
     # Require explicit per-page republication statement; never assume third-party media rights.
     page=norm(s.get_text(" ",strip=True))
-    official_text = {"Agência Brasil": "agenciabrasil.ebc.com.br", "Agência Senado": "www12.senado.leg.br"}
-    permitted = official_text.get(source)==urlsplit(url).hostname and official_text.get(source)==urlsplit(url).hostname
+    official_text = {"Agência Brasil": "agenciabrasil.ebc.com.br", "Radioagência Nacional": "agenciabrasil.ebc.com.br", "Agência Senado": "www12.senado.leg.br", "Agência de Notícias IBGE": "agenciadenoticias.ibge.gov.br"}
+    permitted = official_text.get(source)==urlsplit(url).hostname
     if not permitted and not any(x in page for x in ["reproducao e gratuita desde que citada a fonte","reproducao autorizada","reproducao permitida desde que citada a fonte","reproducao das noticias e autorizada"]):
         raise ValueError("Autorização integral não confirmada automaticamente")
-    if body.select("table, iframe, video, ul, ol"): raise ValueError("Estrutura complexa requer preservação manual")
     for x in body.select("script, style, nav, aside, .related, .noticias-relacionadas"): x.decompose()
-    pars=[x.get_text(" ",strip=True) for x in body.select("p,h2,h3,blockquote") if x.get_text(" ",strip=True)]
+    if body.select("iframe, video, table"): raise ValueError("Tabela ou vídeo exige preservação integral")
+    pars=[x.get_text(" ",strip=True) for x in body.select("p,h2,h3,blockquote,li") if x.get_text(" ",strip=True) and not x.find_parent(["p","blockquote","li"])]
     if sum(map(len,pars))<400: raise ValueError("Texto possivelmente incompleto")
     by=s.select_one(".autor-noticia, .autor, [rel=author], .author")
     author=by.get_text(" ",strip=True) if by else e.get("author","")
@@ -82,11 +82,12 @@ def extract(e,source,selector):
     if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo: direitos não confirmados")
     if any(x in page for x in ["reproducao proibida","reproducao nao autorizada"]): raise ValueError("Restrição expressa de reprodução")
     # Explicit media credit must establish agency ownership. Ambiguous assets are held.
-    fig=s.select_one("figure, .image-container, .noticia-imagem")
+    fig=s.select_one(".container-imagem figure, .noticia-imagem, .image-container, .conteudo-noticia figure, article figure, figure")
     if not fig: raise ValueError("Capa não localizada")
     img=fig.select_one("img")
-    credit=fig.select_one("figcaption, .credito-foto, .midia-creditos, .credito, span")
+    credit=fig.select_one(".credito-foto, .midia-creditos, .credito, figcaption, span") or s.select_one(".credito-foto, .midia-creditos")
     caption=credit.get_text(" ",strip=True) if credit else ""
+    if img and not caption: caption=img.get("credito","")
     owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"STF":["stf","supremo tribunal federal"],"Agência de Notícias IBGE":["ibge"],"Agência Gov":["agencia gov","ebc"]}
     if not img or not caption or not any(x in norm(caption) for x in owners.get(source,[])): raise ValueError("Titularidade da capa não confirmada")
     if any(x in norm(caption) for x in ["reuters","afp","getty","ap photo","divulgacao"]): raise ValueError("Crédito de terceiro")
@@ -113,9 +114,15 @@ def run():
     for prefix,source,url,selector in FEEDS:
         count=dups=0
         try:
-            f=feedparser.parse(download(url).content)
-            if not f.entries: raise ValueError("RSS vazio ou inválido")
-            for e in f.entries:
+            try:
+                f=feedparser.parse(download(url).content)
+                entries=f.entries
+            except requests.RequestException:
+                if prefix!="stf": raise
+                rows=download("https://noticias.stf.jus.br/wp-json/wp/v2/postsnoticias?per_page=20").json()
+                entries=[feedparser.FeedParserDict(title=BeautifulSoup(x["title"]["rendered"],"html.parser").get_text(),link=x["link"],published_parsed=datetime.fromisoformat(x["date_gmt"]).timetuple()) for x in rows]
+            if not entries: raise ValueError("RSS vazio ou inválido")
+            for e in entries:
                 count+=1
                 try:
                     title=e.title.strip()
@@ -130,6 +137,12 @@ def run():
                         section=norm(urlsplit(canonical).path.split("/")[1])
                         if section in mapping and mapping[section]!="Notícias": labels.add(mapping[section])
                     if not labels and prefix in ("camara","senado"): labels.add("Política")
+                    if not labels and prefix=="gov":
+                        # Consult official article metadata rather than guessing from headline.
+                        doc=BeautifulSoup(download(canonical).content,"html.parser")
+                        for tag in doc.select("meta[property=\"article:section\"], meta[name=\"keywords\"], .breadcrumb a, .subject a"):
+                            for term in (tag.get("content") or tag.get_text(" ",strip=True)).split(","):
+                                if norm(term) in mapping and mapping[norm(term)]!="Notícias": labels.add(mapping[norm(term)])
                     if not labels and prefix=="stf": labels.add("Judiciário")
                     if not labels: raise ValueError("Categoria temática não confirmada")
                     if prefix in ("camara","senado","stf","gov","ibge") and "Mundo" not in labels: labels.add("Brasil")
@@ -150,7 +163,7 @@ def run():
                     titles.add(norm(title));slugs.add(slug);published+=1
                     logging.info("%s: publicação verificada %s",source,p["id"])
                 except Exception as ex:
-                    failures+=1;logging.warning("%s: pendência %s",source,str(ex))
+                    failures+=1;logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
     logging.info("Publicados e verificados=%d; pendências=%d",published,failures)
