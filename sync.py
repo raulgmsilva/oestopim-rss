@@ -358,7 +358,14 @@ def extract(e,source,selector):
             if link and urlsplit(link).scheme!="https": link=None
             spans.append((str(t),link))
         if spans: blocks.append(("rich",spans,tag.name))
-    if sum(len(text_of(t)) for t in body.select("p,h2,h3,blockquote,li"))<120: raise ValueError("Texto original possivelmente incompleto")
+    # Ensure no ordinary editorial block was silently lost during extraction.
+    def squash(t):return " ".join(t.split())
+    extracted=[squash("".join(t for t,_ in b[1]) if b[0]=="rich" else b[1]) for b in blocks if b[0] in ("rich","text")]
+    from collections import Counter
+    expected=Counter(squash(t.get_text()) for t in body.select("p,h2,h3,h4,blockquote,li") if not t.find_parent(["p","blockquote","li"]) and t.get_text().strip() and t.name!="blockquote")
+    actual=Counter(extracted)
+    if expected-actual:raise ValueError("Extração incompleta: bloco editorial original não preservado")
+    if sum(len(t) for t in extracted)<120: raise ValueError("Texto original possivelmente incompleto")
     audio=[]
     sel=".noticia-play-btns a.btn-download-audio, .noticia-play-btns button[data-source]" if source=="Radioagência Nacional" else "audio[src], audio source[src]"
     audio_root=s if source=="Radioagência Nacional" else (s.select_one("#audio") or body)
@@ -446,10 +453,13 @@ def original_source(nodes):
                 if d.get("type")=="LINK":return d.get("linkData",{}).get("link",{}).get("url","")
     return ""
 def verify_body(id,expected):
+    # Compare ordered text blocks, including repetition, punctuation, and accents.
+    # Ricos may split TEXT nodes; the concatenated text must remain intact.
     p=api("GET","blog/v3/posts/"+id+"?fieldsets=RICH_CONTENT")["post"]
-    actual=[norm(plain_node(n)) for n in p.get("richContent",{}).get("nodes",[])]
-    missing=[norm(plain_node(n)) for n in expected if norm(plain_node(n)) and norm(plain_node(n)) not in actual]
-    if missing:raise RuntimeError("Texto editorial não confirmado integralmente no Wix")
+    def signature(nodes):
+        return [" ".join(plain_node(n).split()) for n in nodes if plain_node(n).strip()]
+    if signature(p.get("richContent",{}).get("nodes",[]))!=signature(expected):
+        raise RuntimeError("Texto editorial não confirmado integralmente no Wix")
     return p
 def repair_incomplete_posts(posts):
     repaired=0;pending=0
@@ -524,7 +534,7 @@ def run():
                     stable=slug.split("-",3)[0]+"-"+slug.split("-",3)[1]+"-"+slug.split("-",3)[2]+"-"
                     if norm(title) in titles or slug in slugs or stable in hashes: dups+=1; continue
                     if prefix=="gov" and urlsplit(canonical).path.startswith("/distribuicao/"):
-                        media_only+=1; logging.info("Agência Gov: material audiovisual identificado para publicação como referência | %s",canonical)
+                        media_only+=1; logging.info("Agência Gov: material audiovisual original | %s",canonical)
                     # Only use explicit feed editorial labels, not guessed keyword classification.
                     mapping={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","internacional":"Mundo","direitos humanos":"Sociedade","seguranca":"Segurança","seguranca publica":"Segurança","inovacao":"Tecnologia","esporte":"Esportes","trabalho e emprego":"Economia","relacoes exteriores":"Política","planalto":"Política","gestao":"Política","previdencia":"Sociedade","povos indigenas":"Sociedade","social e politicas publicas":"Sociedade","tecnologia e telecomunicacao":"Tecnologia","infraestrutura":"Infraestrutura","mulheres":"Mulher","geral":"Notícias"}
                     labels={mapping[norm(t.get("term",""))] for t in e.get("tags",[]) if norm(t.get("term","")) in mapping}
