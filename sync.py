@@ -450,7 +450,7 @@ def run():
                     stable=slug.split("-",3)[0]+"-"+slug.split("-",3)[1]+"-"+slug.split("-",3)[2]+"-"
                     if norm(title) in titles or slug in slugs or stable in hashes: dups+=1; continue
                     if prefix=="gov" and urlsplit(canonical).path.startswith("/distribuicao/"):
-                        media_only+=1; logging.info("Agência Gov: material bruto audiovisual, não reportagem textual | %s",canonical);continue
+                        media_only+=1; logging.info("Agência Gov: material audiovisual identificado para publicação como referência | %s",canonical)
                     # Only use explicit feed editorial labels, not guessed keyword classification.
                     mapping={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","internacional":"Mundo","direitos humanos":"Sociedade","seguranca":"Segurança","seguranca publica":"Segurança","inovacao":"Tecnologia","esporte":"Esportes","trabalho e emprego":"Economia","relacoes exteriores":"Política","planalto":"Política","gestao":"Política","previdencia":"Sociedade","povos indigenas":"Sociedade","social e politicas publicas":"Sociedade","tecnologia e telecomunicacao":"Tecnologia","infraestrutura":"Infraestrutura","mulheres":"Mulher","geral":"Notícias"}
                     labels={mapping[norm(t.get("term",""))] for t in e.get("tags",[]) if norm(t.get("term","")) in mapping}
@@ -471,11 +471,28 @@ def run():
                     if prefix in ("brasil","radio","camara","senado","gov") and "Mundo" not in labels: labels.add("Brasil")
                     if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
-                    blocks,author,cover,caption,sub,audio=extract(e,source,selector)
+                    brief_reason=None
+                    try:
+                        blocks,author,cover,caption,sub,audio=extract(e,source,selector)
+                    except ValueError as ex:
+                        # Publish a transparent source notice, not unauthorized copied prose.
+                        # Original full text remains at the publisher for the editor to review.
+                        if not any(term in str(ex) for term in ("Texto de parceiro externo","Autorização integral","Restrição expressa","Corpo editorial não localizado","Autoria não localizada","Texto original possivelmente incompleto")):raise
+                        page=download(canonical)
+                        allowed_hosts={"agenciabrasil.ebc.com.br","www12.senado.leg.br","www.camara.leg.br","agenciagov.ebc.com.br"}
+                        if urlsplit(page.url).hostname not in allowed_hosts:raise ValueError("Origem editorial não confirmada")
+                        doc=BeautifulSoup(page.content,"html.parser")
+                        by=doc.select_one(".autor-noticia, .assinatura-noticia-conteudo, .autor, [rel=author], .author, .documentByLine")
+                        author=text_of(by) or e.get("author","") or "Autoria indicada na publicação original"
+                        brief_reason=str(ex)
+                        blocks=[("text","A "+source+" divulgou uma publicação sobre o assunto indicado no título. O conteúdo integral e seu contexto podem ser consultados diretamente na fonte original.",None),("rich",[("Acesse a publicação original.",canonical)],"p")]
+                        cover=caption=sub="";audio=[]
+                        logging.info("Nota de referência para revisão editorial: %s",brief_reason)
                     date=date_of(e)
                     m,caption=resolve_cover(e,source,cover,caption,labels)
                     credits=[("Autoria original",author,None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
                     nodes=[]
+                    if brief_reason: credits.append(("Observação editorial","Nota de referência à fonte; reprodução integral sujeita à conferência editorial. "+brief_reason,None))
                     if sub: nodes.append(para(sub))
                     for u in audio:
                         try:
