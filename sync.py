@@ -112,7 +112,36 @@ def commons_image(filename,description):
     if urlsplit(info["url"]).hostname!="upload.wikimedia.org": raise ValueError("URL Wikimedia inválida")
     caption=f"Imagem de arquivo/ilustrativa — {description}. Autor: {author}. Licença: {license_name} ({license_url}). Fonte: {info['descriptionurl']}."
     return info["url"],caption,description
-def alternate_cover(e,source):
+@lru_cache(maxsize=128)
+def search_commons(title):
+    # Search only openly licensed repositories; match substantive terms, not arbitrary results.
+    stop=set("para com sem sobre entre depois contra pelo pela pelos pelas brasil agencia governo federal nacional nesta neste nesta novo nova novas novos mais sera foram hoje noticia".split())
+    terms=[t for t in norm(title).split() if len(t)>3 and t not in stop and not t.isdigit()]
+    if not terms: raise ValueError("Tema sem termos de busca suficientes")
+    queries=[" ".join(terms[:6])," ".join(terms[:3])]
+    for q in dict.fromkeys(queries):
+        try:
+            r=requests.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":12,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=12)
+            r.raise_for_status()
+            for item in r.json().get("query",{}).get("pages",[]):
+                info=(item.get("imageinfo") or [{}])[0]
+                meta=info.get("extmetadata",{})
+                val=lambda k: BeautifulSoup(meta.get(k,{}).get("value",""),"html.parser").get_text(" ",strip=True)
+                name=val("LicenseShortName"); license_url=val("LicenseUrl"); author=val("Artist")
+                if not re.fullmatch(r"https://creativecommons\.org/(licenses/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)|publicdomain/(zero|mark)/1\.0)/?",license_url): continue
+                if not author or not name or info.get("mime") not in ("image/jpeg","image/png","image/webp") or info.get("width",0)<800 or info.get("height",0)<450: continue
+                file_url=info.get("url",""); page_url=info.get("descriptionurl","")
+                if urlsplit(file_url).hostname!="upload.wikimedia.org" or urlsplit(page_url).hostname!="commons.wikimedia.org": continue
+                if val("Restrictions") or val("Permission").lower().find("non-commercial")>=0: continue
+                description=item.get("title","").removeprefix("File:")
+                match=set(terms)&set(norm(description+" "+val("ImageDescription")).split())
+                if len(match)<min(2,len(set(terms))): continue
+                caption=f"Imagem ilustrativa/de arquivo, não registra necessariamente o fato noticiado. Autor: {author}. Fonte: {page_url}. Licença: {name} ({license_url})."
+                return file_url,caption,description
+        except Exception as ex:
+            logging.warning("Busca Commons indisponível: %s",type(ex).__name__)
+    raise ValueError("Nenhuma fotografia licenciada com pertinência confirmada")
+def curated_cover(e,source):
     headline=norm(e.title)
     if re.search(r"\b(violencia contra (as )?mulheres|violencia contra a mulher|laco branco|feminicidio)\b",headline):
         return commons_image("Violência Contra Mulher (52732425094).jpg","Imagem ilustrativa sobre violência contra a mulher")
@@ -127,6 +156,11 @@ def alternate_cover(e,source):
     if source=="Agência Senado" and ("/audios/" in e.link or "/materias/" in e.link):
         return commons_image("Plenário do Senado (54471612026).jpg","Plenário do Senado Federal em foto de arquivo; não representa a sessão atual")
     raise ValueError("Não há capa alternativa licenciada e pertinente")
+def alternate_cover(e,source):
+    try:
+        return curated_cover(e,source)
+    except Exception:
+        return search_commons(e.title)
 def extract(e,source,selector):
     url=e.link
     if urlsplit(url).scheme!="https": raise ValueError("URL não HTTPS")
@@ -170,14 +204,22 @@ def extract(e,source,selector):
         cover,caption,alt=photo(im,source)
     except ValueError as ex:
         logging.info("Capa original indisponível: %s",str(ex))
-        cover,caption,alt=alternate_cover(e,source)
-    if urlsplit(urljoin(url,cover)).scheme!="https": raise ValueError("URL de imagem não HTTPS")
+        try:
+            cover,caption,alt=alternate_cover(e,source)
+        except Exception as fallback_error:
+            logging.warning("Sem capa autorizada; publicar texto: %s",str(fallback_error))
+            cover,caption,alt="","Sem fotografia autorizada disponível na publicação.",""
+    if cover and urlsplit(urljoin(url,cover)).scheme!="https": cover=""; caption="Sem fotografia autorizada disponível na publicação."
     # Prepare in-order blocks and preserve the original hyperlinks and embedded photos.
     blocks=[]
     for tag in body.select("p,h2,h3,h4,blockquote,li,img"):
         if tag.name=="img":
-            raw,cred,alt_text=photo(tag,source)
-            blocks.append(("image",urljoin(url,raw),cred,alt_text))
+            try:
+                raw,cred,alt_text=photo(tag,source)
+                blocks.append(("image",urljoin(url,raw),cred,alt_text))
+            except ValueError:
+                # An unavailable inline image is disclosed, never silently replaced as documentary evidence.
+                blocks.append(("omitted","Imagem interna da fonte não reproduzida: licença não confirmada.",None))
             continue
         if tag.find_parent(["p","blockquote","li"]): continue
         if not text_of(tag): continue
@@ -209,18 +251,25 @@ def extract(e,source,selector):
         if not ((source=="Radioagência Nacional" and urlsplit(u).hostname=="audios.ebc.com.br") or (source=="Agência Senado" and urlsplit(u).hostname=="www12.senado.leg.br")):
             raise ValueError("Direitos do áudio não confirmados")
     sub=s.select_one(".linha-fina-noticia, .resumo-noticia-conteudo, .subtitulo, .subtitle")
-    return blocks,author,urljoin(url,cover),caption,text_of(sub),audio
-def render_blocks(blocks):
+    return blocks,author,urljoin(url,cover) if cover else "",caption,text_of(sub),audio
+def render_blocks(blocks,credits):
     nodes=[]
     for b in blocks:
         if b[0]=="image":
-            f=media(b[1],"IMAGE")
+            try:
+                f=media(b[1],"IMAGE")
+            except Exception:
+                credits.append(("Imagem interna","Arquivo original indisponível para importação.",None))
+                continue
             info=f.get("media",{}).get("image",{})
             info=info.get("image",info)
             width=info.get("width"); height=info.get("height")
-            if not width or not height: raise ValueError("Dimensões da imagem não confirmadas")
+            if not width or not height:
+                credits.append(("Imagem interna","Dimensões do arquivo original não confirmadas.",None));continue
             nodes.append({"type":"IMAGE","nodes":[],"imageData":{"containerData":{"width":{"size":"CONTENT"},"alignment":"CENTER"},"image":{"src":{"id":f["id"]},"width":width,"height":height},"altText":b[3]}})
-            nodes.append(para("Crédito: "+b[2]))
+            credits.append(("Imagem interna",b[2],None))
+        elif b[0]=="omitted":
+            credits.append(("Imagem interna",b[1],None))
         elif b[0]=="rich":
             parts=[para(t,u)["nodes"][0] for t,u in b[1]]
             if b[2] in ("h2","h3","h4"): nodes.append({"type":"HEADING","nodes":parts,"headingData":{"level":int(b[2][1])}})
@@ -278,8 +327,18 @@ def run():
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
                     blocks,author,cover,caption,sub,audio=extract(e,source,selector)
                     date=date_of(e)
-                    m=media(cover,"IMAGE")
-                    nodes=[para(f"{author} | {source} | {date}")]
+                    m=None
+                    if cover:
+                        try:
+                            m=media(cover,"IMAGE")
+                        except Exception:
+                            try:
+                                cover,caption,_=alternate_cover(e,source)
+                                m=media(cover,"IMAGE")
+                            except Exception:
+                                caption="Sem fotografia autorizada disponível na publicação."
+                    credits=[("Autoria original",author,None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
+                    nodes=[]
                     if sub: nodes.append(para(sub))
                     for u in audio:
                         # Radioagência and Rádio Senado expressly permit reproduction with attribution.
@@ -298,9 +357,14 @@ def run():
                             ar.raise_for_status()
                             if not next(ar.iter_content(4096),b""): raise ValueError("Áudio Wix vazio")
                         label="Áudio original da "+source
-                        nodes.extend([para(label,audio_url),para("Créditos: "+("Rádio Senado" if source=="Agência Senado" else source)+" | "+author+" | Duração: "+str(round(audio_info["duration"]/1000))+" s")])
-                    nodes+= [para("Crédito da imagem: "+caption)]+render_blocks(blocks)+[para("Fonte e matéria original: "+source,canonical)]
-                    post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}}
+                        nodes.append(para(label,audio_url))
+                        credits.append(("Áudio original",("Rádio Senado" if source=="Agência Senado" else source)+" | "+author+" | Duração: "+str(round(audio_info["duration"]/1000))+" s",u))
+                    nodes+=render_blocks(blocks,credits)
+                    nodes.append(para("CRÉDITOS E FONTES ORIGINAIS"))
+                    nodes.extend(para(k+": "+v,u) for k,v,u in credits)
+                    nodes.append(para("Fonte e matéria original: "+source,canonical))
+                    post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes}}
+                    if m: post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
                     if sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: elegível em teste, sem publicação",source); continue
                     d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
