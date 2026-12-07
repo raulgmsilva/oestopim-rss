@@ -93,30 +93,14 @@ def photo(img,source):
     credit=(parent.select_one(".credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
     caption=text_of(credit) or img.get("credito","") or img.get("title","")
     raw=img.get("data-echo") or img.get("data-src") or img.get("src")
-    if not raw or not caption: raise ValueError("Imagem sem URL ou crédito original")
-    owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"Agência Gov":["agencia gov","ebc","ministerio da saude","ministerio da educacao","policia federal","agencia brasil","cgu","icmbio","ricardo stuckert pr","carol lando ms","inep"]}
-    institutional=any(re.search(r"\b"+re.escape(x)+r"\b",norm(caption)) for x in owners.get(source,[]))
-    # Specific image licenses take precedence over a generic institutional credit.
-    # A name alone is not proof of third-party ownership or restriction.
+    if not raw: raise ValueError("Imagem original sem URL")
+    # Republicação fotográfica autorizada pela direção editorial; preservar a
+    # atribuição publicada pela agência, inclusive quando o crédito é de terceiro.
     scope=parent or img
     lic=scope.select_one('a[rel~="license"], a[href*="creativecommons.org/licenses/"], a[href*="creativecommons.org/publicdomain/"]')
-    license_url=lic.get("href","") if lic else ""
-    if not license_url:
-        license_url=img.get("data-license","")
-    match=re.fullmatch(r"https?://creativecommons\.org/(licenses/(by|by-sa|by-nd)/(2\.0|2\.5|3\.0|4\.0)|publicdomain/(zero|mark)/1\.0)/?",license_url)
-    explicit=bool(match)
-    if any(x in norm(caption) for x in ["proibida reproducao","direitos reservados","direitos rerservados","uso exclusivo","reproducao proibida"]): raise ValueError("Restrição expressa da fotografia: "+caption[:100])
-    private=any(re.search(r"\b"+re.escape(x)+r"\b",norm(caption)) for x in ["reuters","afp","getty","ap photo","freepik","freepick","shutterstock","fifa","arquivo pessoal","associated press","adobe stock","depositphotos","agencia efe"])
-    if private and not explicit: raise ValueError("Fotografia de terceiro sem licença de republicação confirmada: "+caption[:100])
-    # Senado's published policy expressly permits its photographs with author credit.
-    # Named individual credits in institutional Senate/Camara image repositories
-    # are accepted without requiring the agency's name to appear twice.
-    host=urlsplit(raw).hostname or ""
-    if source=="Agência Senado" and (host.endswith(".senado.leg.br") or raw.startswith("/noticias/")): institutional=True
-    if source=="Agência Câmara" and (host.endswith(".camara.leg.br") or raw.startswith("/noticias/")): institutional=True
-    if not institutional and not explicit: raise ValueError("Origem ou licença da imagem ainda não confirmada: "+caption[:100])
-    attribution=caption+" | Fonte: "+source
-    if explicit: attribution+=" | Licença: "+license_url
+    license_url=(lic.get("href","") if lic else "") or img.get("data-license","")
+    attribution=(caption or "Crédito individual não informado na fonte; conferir manualmente")+" | Fonte: "+source
+    if license_url: attribution+=" | Licença informada: "+license_url
     return raw,attribution,img.get("alt","")
 # Curated alternatives: each file was inspected on its individual Wikimedia Commons
 # page. Confirm the current license and creator again before downloading.
@@ -228,13 +212,10 @@ def upload_illustration(title,labels):
 def resolve_cover(e,source,cover,caption,labels):
     if cover:
         try:return media(cover,"IMAGE"),caption
-        except Exception as ex: logging.warning("Capa não importada: %s",str(ex))
-    for fn in (lambda:search_commons(e.title),lambda:curated_cover(e,source)):
-        try:
-            u,credit,_=fn()
-            return media(u,"IMAGE"),credit
-        except Exception as ex: logging.info("Alternativa de capa indisponível: %s",str(ex))
-    return upload_illustration(e.title,labels)
+        except Exception as ex:
+            logging.warning("Capa original não importada: %s",str(ex))
+            return None,"Fotografia original indisponível para importação; inserção manual pendente. "+caption
+    return None,"Fotografia original não localizada; inserção manual pendente."
 def audio_url(raw,base,hosts):
     if not isinstance(raw,str) or not raw.strip(): return ""
     u=urlsplit(urljoin(base,raw.strip()))
@@ -489,22 +470,19 @@ def extract(e,source,selector,include_cover=True):
             cover,caption,alt=photo(im,source)
         except ValueError as ex:
             logging.info("Capa original indisponível: %s",str(ex))
-            try:
-                cover,caption,alt=alternate_cover(e,source)
-            except Exception as fallback_error:
-                logging.warning("Sem capa autorizada; publicar texto: %s",str(fallback_error))
-                cover,caption,alt="","Sem fotografia autorizada disponível na publicação.",""
-    if cover and urlsplit(urljoin(url,cover)).scheme!="https": cover=""; caption="Sem fotografia autorizada disponível na publicação."
+            cover,caption,alt="","Fotografia original não localizada; inserção manual pendente.",""
+    if cover and urlsplit(urljoin(url,cover)).scheme!="https": cover=""; caption="URL da fotografia original indisponível em HTTPS; inserção manual pendente."
     # Prepare in-order blocks and preserve the original hyperlinks and embedded photos.
     blocks=[]
     for tag in body.select("p,h2,h3,h4,blockquote,li,img"):
         if tag.name=="img":
             try:
                 raw,cred,alt_text=photo(tag,source)
-                blocks.append(("image",urljoin(url,raw),cred,alt_text))
+                image_url=urljoin(url,raw)
+                if urlsplit(image_url).scheme!="https": raise ValueError("URL da imagem original não HTTPS")
+                blocks.append(("image",image_url,cred,alt_text))
             except ValueError:
-                # An unavailable inline image is disclosed, never silently replaced as documentary evidence.
-                blocks.append(("omitted","Imagem interna da fonte não reproduzida: licença não confirmada.",None))
+                blocks.append(("omitted","Imagem interna original indisponível para importação; inserção manual pendente.",None))
             continue
         if tag.find_parent(["p","blockquote","li"]): continue
         if not text_of(tag): continue
@@ -539,13 +517,13 @@ def render_blocks(blocks,credits):
             try:
                 f=media(b[1],"IMAGE")
             except Exception:
-                credits.append(("Imagem interna","Arquivo original indisponível para importação.",None))
+                credits.append(("Imagem interna","Arquivo original indisponível para importação; inserção manual pendente. "+b[2],None))
                 continue
             info=f.get("media",{}).get("image",{})
             info=info.get("image",info)
             width=info.get("width"); height=info.get("height")
             if not width or not height:
-                credits.append(("Imagem interna","Dimensões do arquivo original não confirmadas.",None));continue
+                credits.append(("Imagem interna","Dimensões do arquivo original não confirmadas; inserção manual pendente. "+b[2],None));continue
             nodes.append({"type":"IMAGE","nodes":[],"imageData":{"containerData":{"width":{"size":"CONTENT"},"alignment":"CENTER"},"image":{"src":{"id":f["id"]},"width":width,"height":height},"altText":b[3]}})
             credits.append(("Imagem interna",b[2],None))
         elif b[0]=="omitted":
@@ -622,6 +600,10 @@ def verify_content(post,expected):
         raise RuntimeError("Texto editorial não confirmado integralmente no Wix")
     if audio_links(saved)!=audio_links(expected):
         raise RuntimeError("Gravações do player não confirmadas no Wix")
+    def image_ids(nodes):
+        return [n.get("imageData",{}).get("image",{}).get("src",{}).get("id") for n in nodes if n.get("type")=="IMAGE"]
+    if image_ids(saved)!=image_ids(expected):
+        raise RuntimeError("Fotografias internas não confirmadas no Wix")
 def verify_body(id,expected):
     p=api("GET","blog/v3/posts/"+id+"?fieldsets=RICH_CONTENT")["post"]
     verify_content(p,expected)
@@ -694,7 +676,7 @@ def run():
     en={c["label"]:c["id"] for c in cats if c.get("language")=="en"}
     if not pt: raise RuntimeError("Categorias pt não encontradas")
     live_posts=list(pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
-    repair_missing_covers(live_posts,pt)
+    # As capas históricas e imagens ausentes serão tratadas manualmente pela redação.
     drafts=list(pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
     live_ids={p["id"] for p in live_posts}
     existing=live_posts+[p for p in drafts if p["id"] not in live_ids]
@@ -765,7 +747,8 @@ def run():
                                para("Imagem de capa: "+caption),
                                para("Observação editorial: "+str(ex)),
                                para("Fonte e matéria original: "+source,canonical)]
-                        draft={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}}
+                        draft={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","categoryIds":ids,"richContent":{"nodes":nodes}}
+                        if m: draft["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
                         if os.environ.get("ENABLE_PUBLISH")!="true":
                             logging.info("%s: pauta para revisão de direitos em teste",source)
                             continue
@@ -796,7 +779,7 @@ def run():
                     nodes.extend(para(k+": "+v,u) for k,v,u in credits)
                     nodes.append(para("Fonte e matéria original: "+source,canonical))
                     post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes}}
-                    post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
+                    if m: post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
                     if sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: avaliado em teste, sem publicação",source); continue
                     d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":not pending_audio})["draftPost"]
@@ -810,7 +793,7 @@ def run():
                     p=verify_body(d["id"],nodes)
                     if not set(ids).issubset(p.get("categoryIds",[])): raise RuntimeError("Categorias não verificadas")
                     if p.get("slug")!=slug: raise RuntimeError("Identificação da agência no slug não verificada")
-                    if not p.get("media",{}).get("wixMedia",{}).get("image",{}).get("id"): raise RuntimeError("Capa publicada não confirmada")
+                    if m and p.get("media",{}).get("wixMedia",{}).get("image",{}).get("id")!=m["id"]: raise RuntimeError("Capa original publicada não confirmada")
                     published+=1
                     if audio: audio_published+=1
                     logging.info("%s: publicação verificada %s",source,p["id"])
