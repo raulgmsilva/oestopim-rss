@@ -1,0 +1,36 @@
+name: Sitemap Google Notícias
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - news_sitemap.py
+      - .github/workflows/news-sitemap.yml
+permissions:
+  contents: write
+concurrency:
+  group: estopim-news-sitemap
+  cancel-in-progress: false
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python news_sitemap.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+      - name: Save public sitemap
+        run: |
+          git add news-sitemap.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "O Estopim Sitemap"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Google News sitemap"
+          git pull --rebase origin main
+          git push origin HEAD:main
