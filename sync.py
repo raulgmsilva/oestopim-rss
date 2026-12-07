@@ -1,4 +1,5 @@
 import os, re, hashlib, time, unicodedata, logging
+from functools import lru_cache
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlsplit
 from email.utils import parsedate_to_datetime
@@ -43,10 +44,13 @@ def download(url):
         except requests.RequestException:
             if attempt==2: raise
             time.sleep(2**attempt)
+@lru_cache(maxsize=256)
 def media(url,kind):
     name=urlsplit(url).path.split("/")[-1] or "original"
     if kind=="AUDIO": name=name.rsplit(".",1)[0]+".mp3"
-    d=api("POST","site-media/v1/files/import",{"url":url,"mediaType":kind,"displayName":name})["file"]
+    payload={"url":url,"mediaType":kind,"displayName":name,"private":False}
+    if kind=="AUDIO": payload["mimeType"]="audio/mpeg"
+    d=api("POST","site-media/v1/files/import",payload)["file"]
     for _ in range(12):
         if d.get("operationStatus")=="READY": return d
         if d.get("operationStatus")=="FAILED": break
@@ -66,10 +70,40 @@ def photo(img,source):
     credit=(parent.select_one(".credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
     caption=text_of(credit) or img.get("credito","") or img.get("title","")
     raw=img.get("data-echo") or img.get("data-src") or img.get("src")
-    owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"Agência Gov":["agencia gov","ebc","ministerio da saude","ministerio da educacao","policia federal","agencia brasil"]}
-    if not raw or not caption or not any(x in norm(caption) for x in owners.get(source,[])): raise ValueError("Crédito ou licença da imagem não confirmados: "+caption[:100])
-    if any(x in norm(caption) for x in ["reuters","afp","getty","ap photo","divulgacao","freepik","freepick","shutterstock","fifa","arquivo pessoal"]): raise ValueError("Imagem de terceiro: "+caption[:100])
+    owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"Agência Gov":["agencia gov","ebc","ministerio da saude","ministerio da educacao","policia federal","agencia brasil","cgu","icmbio","ricardo stuckert pr","carol lando ms","inep"]}
+    if not raw or not caption or not any(re.search(r"\b"+re.escape(x)+r"\b",norm(caption)) for x in owners.get(source,[])): raise ValueError("Crédito ou licença da imagem não confirmados: "+caption[:100])
+    if any(x in norm(caption) for x in ["reuters","afp","getty","ap photo","freepik","freepick","shutterstock","fifa","arquivo pessoal","proibida reproducao","direitos reservados","direitos rerservados"]): raise ValueError("Imagem de terceiro: "+caption[:100])
     return raw,caption,img.get("alt","")
+# Curated alternatives: each file was inspected on its individual Wikimedia Commons
+# page. Confirm the current license and creator again before downloading.
+@lru_cache(maxsize=32)
+def commons_image(filename,description):
+    r=requests.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","titles":"File:"+filename,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=20)
+    r.raise_for_status()
+    info=r.json()["query"]["pages"][0]["imageinfo"][0]
+    meta=info["extmetadata"]
+    license_name=meta.get("LicenseShortName",{}).get("value","")
+    license_url=meta.get("LicenseUrl",{}).get("value","")
+    author=BeautifulSoup(meta.get("Artist",{}).get("value",""),"html.parser").get_text(" ",strip=True)
+    if not re.fullmatch(r"CC BY(?:-SA)? [234]\.0(?: [A-Za-z]+)?",license_name) or not license_url.startswith("https://creativecommons.org/licenses/") or not author:
+        raise ValueError("Licença da alternativa não confirmada")
+    if info.get("mime") not in ("image/jpeg","image/png") or not info.get("width") or info["width"]<500: raise ValueError("Alternativa sem resolução adequada")
+    if urlsplit(info["url"]).hostname!="upload.wikimedia.org": raise ValueError("URL Wikimedia inválida")
+    caption=f"Imagem de arquivo/ilustrativa — {description}. Autor: {author}. Licença: {license_name} ({license_url}). Fonte: {info['descriptionurl']}."
+    return info["url"],caption,description
+def alternate_cover(e,source):
+    headline=norm(e.title)
+    if re.search(r"\b(violencia contra (as )?mulheres|violencia contra a mulher|laco branco|feminicidio)\b",headline):
+        return commons_image("Violência Contra Mulher (52732425094).jpg","Imagem ilustrativa sobre violência contra a mulher")
+    if re.search(r"\b(lula|presidente lula)\b",headline):
+        return commons_image("Lula da Silva 01.01.2023.jpg","Luiz Inácio Lula da Silva em imagem de arquivo de 2023")
+    if re.search(r"\b(copa do brasil|copa do mundo feminina|futebol|gremio|palmeiras)\b",headline):
+        return commons_image("Football pitch.jpg","Campo de futebol; não é imagem do jogo ou evento noticiado")
+    if re.search(r"\b(queimadas|incendios florestais|incendios na regiao norte)\b",headline):
+        return commons_image("Forest landscape after wildfire.jpg","Paisagem florestal após incêndio, Botucatu (SP), foto de arquivo")
+    if source=="Agência Senado" and ("/audios/" in e.link or "/materias/" in e.link):
+        return commons_image("Plenário do Senado (54471612026).jpg","Plenário do Senado Federal em foto de arquivo; não representa a sessão atual")
+    raise ValueError("Não há capa alternativa licenciada e pertinente")
 def extract(e,source,selector):
     url=e.link
     if urlsplit(url).scheme!="https": raise ValueError("URL não HTTPS")
@@ -108,8 +142,12 @@ def extract(e,source,selector):
         im=fig.select_one("img")
     else:
         im=None
-    if not im: raise ValueError("Capa editorial original não localizada")
-    cover,caption,alt=photo(im,source)
+    try:
+        if not im: raise ValueError("Capa editorial original não localizada")
+        cover,caption,alt=photo(im,source)
+    except ValueError as ex:
+        logging.info("Capa original indisponível: %s",str(ex))
+        cover,caption,alt=alternate_cover(e,source)
     if urlsplit(urljoin(url,cover)).scheme!="https": raise ValueError("URL de imagem não HTTPS")
     # Prepare in-order blocks and preserve the original hyperlinks and embedded photos.
     blocks=[]
@@ -235,12 +273,13 @@ def run():
                         label="Áudio original da "+source
                         nodes.extend([para(label,audio_url),para("Créditos: "+("Rádio Senado" if source=="Agência Senado" else source)+" | "+author)])
                     nodes+= [para("Crédito da imagem: "+caption)]+render_blocks(blocks)+[para("Fonte e matéria original: "+source,canonical)]
-                    post={"title":title,"memberId":AUTHOR,"slug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}}
+                    post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}}
                     if sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: elegível em teste, sem publicação",source); continue
                     d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
                     p=api("GET","blog/v3/posts/"+d["id"])["post"]
                     if not set(ids).issubset(p.get("categoryIds",[])): raise RuntimeError("Categorias não verificadas")
+                    if p.get("slug")!=slug: raise RuntimeError("Identificação da agência no slug não verificada")
                     titles.add(norm(title));slugs.add(slug);published+=1
                     logging.info("%s: publicação verificada %s",source,p["id"])
                 except Exception as ex:
