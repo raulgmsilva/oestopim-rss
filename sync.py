@@ -36,9 +36,14 @@ def norm(s):
 def para(s,url=None):
     return {"type":"PARAGRAPH","nodes":[{"type":"TEXT","textData":{"text":s,"decorations":[{"type":"LINK","linkData":{"link":{"url":url}}}] if url else []}}],"paragraphData":{}}
 def download(url):
-    r=requests.get(url,timeout=25,headers={"User-Agent":"O Estopim editorial RSS reader/1.0"})
-    r.raise_for_status()
-    return r
+    for attempt in range(3):
+        try:
+            r=requests.get(url,timeout=20,headers={"User-Agent":"O Estopim editorial RSS reader/1.0","Accept":"*/*"})
+            r.raise_for_status()
+            return r
+        except requests.RequestException:
+            if attempt==2: raise
+            time.sleep(2**attempt)
 def media(url,kind):
     name=urlsplit(url).path.split("/")[-1] or "original"
     if kind=="AUDIO": name=name.rsplit(".",1)[0]+".mp3"
@@ -63,7 +68,9 @@ def extract(e,source,selector):
     if not body: raise ValueError("Corpo editorial não localizado")
     # Require explicit per-page republication statement; never assume third-party media rights.
     page=norm(s.get_text(" ",strip=True))
-    if not any(x in page for x in ["reproducao e gratuita desde que citada a fonte","reproducao autorizada","reproducao permitida desde que citada a fonte"]):
+    official_text = {"Agência Brasil": "agenciabrasil.ebc.com.br", "Agência Senado": "www12.senado.leg.br"}
+    permitted = official_text.get(source)==urlsplit(url).hostname and official_text.get(source)==urlsplit(url).hostname
+    if not permitted and not any(x in page for x in ["reproducao e gratuita desde que citada a fonte","reproducao autorizada","reproducao permitida desde que citada a fonte","reproducao das noticias e autorizada"]):
         raise ValueError("Autorização integral não confirmada automaticamente")
     if body.select("table, iframe, video, ul, ol"): raise ValueError("Estrutura complexa requer preservação manual")
     for x in body.select("script, style, nav, aside, .related, .noticias-relacionadas"): x.decompose()
@@ -72,13 +79,16 @@ def extract(e,source,selector):
     by=s.select_one(".autor-noticia, .autor, [rel=author], .author")
     author=by.get_text(" ",strip=True) if by else e.get("author","")
     if not author: raise ValueError("Autoria não localizada")
+    if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo: direitos não confirmados")
+    if any(x in page for x in ["reproducao proibida","reproducao nao autorizada"]): raise ValueError("Restrição expressa de reprodução")
     # Explicit media credit must establish agency ownership. Ambiguous assets are held.
     fig=s.select_one("figure, .image-container, .noticia-imagem")
     if not fig: raise ValueError("Capa não localizada")
     img=fig.select_one("img")
     credit=fig.select_one("figcaption, .credito-foto, .midia-creditos, .credito, span")
     caption=credit.get_text(" ",strip=True) if credit else ""
-    if not img or not caption or norm(source) not in norm(caption): raise ValueError("Titularidade da capa não confirmada")
+    owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"STF":["stf","supremo tribunal federal"],"Agência de Notícias IBGE":["ibge"],"Agência Gov":["agencia gov","ebc"]}
+    if not img or not caption or not any(x in norm(caption) for x in owners.get(source,[])): raise ValueError("Titularidade da capa não confirmada")
     if any(x in norm(caption) for x in ["reuters","afp","getty","ap photo","divulgacao"]): raise ValueError("Crédito de terceiro")
     src=img.get("data-echo") or img.get("data-src") or img.get("src")
     if not src: raise ValueError("URL da capa ausente")
@@ -116,6 +126,11 @@ def run():
                     mapping={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","internacional":"Mundo","direitos humanos":"Sociedade","geral":"Notícias"}
                     labels={mapping[norm(t.get("term",""))] for t in e.get("tags",[]) if norm(t.get("term","")) in mapping}
                     labels.discard("Notícias")
+                    if not labels:
+                        section=norm(urlsplit(canonical).path.split("/")[1])
+                        if section in mapping and mapping[section]!="Notícias": labels.add(mapping[section])
+                    if not labels and prefix in ("camara","senado"): labels.add("Política")
+                    if not labels and prefix=="stf": labels.add("Judiciário")
                     if not labels: raise ValueError("Categoria temática não confirmada")
                     if prefix in ("camara","senado","stf","gov","ibge") and "Mundo" not in labels: labels.add("Brasil")
                     if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
