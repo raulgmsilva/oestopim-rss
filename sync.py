@@ -1,7 +1,10 @@
 import os, re, hashlib, time, unicodedata, logging
+import json, shutil, subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from functools import lru_cache
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 from email.utils import parsedate_to_datetime
 import requests, feedparser
 from bs4 import BeautifulSoup
@@ -15,6 +18,23 @@ FEEDS=[
 ("senado","Agência Senado","https://www12.senado.leg.br/noticias/RSS","#content-core, .texto-noticia, #parent-fieldname-text, .documentText, .noticia-texto, .noticia-conteudo, .article-body"),
 ("gov","Agência Gov","https://agenciagov.ebc.com.br/RSS",".texto-conteudo"),
 ]
+EDITORIAL_HOSTS={source:urlsplit(url).hostname for _,source,url,_ in FEEDS}
+AUDIO_HOSTS={
+    "Agência Brasil": ("audios.ebc.com.br",),
+    "Radioagência Nacional": ("audios.ebc.com.br",),
+    "Agência Câmara": ("camara.leg.br",),
+    "Agência Senado": ("senado.leg.br", "senado.gov.br"),
+    "Agência Gov": ("audios.ebc.com.br", "agenciagov.ebc.com.br"),
+}
+AUDIO_MIME={"mp3":"audio/mpeg","m4a":"audio/mp4","wav":"audio/wav","aac":"audio/aac"}
+AUDIO_LABEL="Áudio original da "
+AUDIO_CREDIT="Áudio original:"
+AUDIO_PENDING="REVISÃO EDITORIAL — aguardando a gravação original integral."
+CREDITS_HEADING="CRÉDITOS E FONTES ORIGINAIS"
+
+class AudioPending(ValueError):
+    pass
+
 KEY=os.environ.get("WIX_API_KEY","")
 if not KEY: raise SystemExit("WIX_API_KEY ausente")
 w=requests.Session()
@@ -23,10 +43,12 @@ def api(method,path,body=None):
     r=w.request(method,"https://www.wixapis.com/"+path,json=body,timeout=40)
     if not r.ok: raise RuntimeError(f"Wix {method} {path.split('?')[0]}: HTTP {r.status_code}")
     return r.json()
-def pages(path,key):
+def pages(path,key,fieldsets=()):
     offset=0
     while True:
-        d=api("POST",path,{"query":{"paging":{"limit":100,"offset":offset}}})
+        query={"query":{"paging":{"limit":100,"offset":offset}}}
+        if fieldsets: query["fieldsets"]=list(fieldsets)
+        d=api("POST",path,query)
         rows=d.get(key,[])
         yield from rows
         offset+=len(rows)
@@ -45,11 +67,12 @@ def download(url):
             if attempt==2: raise
             time.sleep(2**attempt)
 @lru_cache(maxsize=256)
-def media(url,kind):
+def media(url,kind,audio_format=None):
     name=urlsplit(url).path.split("/")[-1] or "original"
-    if kind=="AUDIO": name=name.rsplit(".",1)[0]+".mp3"
     payload={"url":url,"mediaType":kind,"displayName":name,"private":False}
-    if kind=="AUDIO": payload["mimeType"]="audio/mpeg"
+    if audio_format:
+        payload["displayName"]=name.rsplit(".",1)[0]+"."+audio_format
+        payload["mimeType"]=AUDIO_MIME[audio_format]
     d=api("POST","site-media/v1/files/import",payload)["file"]
     for _ in range(12):
         if d.get("operationStatus")=="READY" and d.get("media") and int(d.get("sizeInBytes") or 0)>0: return d
@@ -212,15 +235,157 @@ def resolve_cover(e,source,cover,caption,labels):
             return media(u,"IMAGE"),credit
         except Exception as ex: logging.info("Alternativa de capa indisponível: %s",str(ex))
     return upload_illustration(e.title,labels)
-def extract(e,source,selector):
+def audio_url(raw,base,hosts):
+    if not isinstance(raw,str) or not raw.strip(): return ""
+    u=urlsplit(urljoin(base,raw.strip()))
+    host=u.hostname or ""
+    if u.scheme not in ("http","https") or u.username or not any(host==h or host.endswith("."+h) for h in hosts):
+        return ""
+    return urlunsplit(("https",u.netloc,u.path,u.query,""))
+
+def audio_enclosures(e):
+    return [u for x in e.get("enclosures",[]) if (u:=x.get("href"))
+            and (x.get("type","").lower().startswith("audio/") or urlsplit(u).path.rsplit(".",1)[-1].lower() in AUDIO_MIME)]
+
+def audio_article(e,source):
+    path=urlsplit(e.link).path.strip("/").split("/")
+    return (source=="Radioagência Nacional" or bool(audio_enclosures(e))
+            or any(part in ("audio","audios","radio") for part in path))
+
+def discover_audio(e,source,s,body,url):
+    hosts=AUDIO_HOSTS[source]
+    roots=[node for node in (body,s.select_one("#audio, .conteudo-noticia")) if node is not None]
+    players=[player for root in roots for player in root.select("audio, amp-audio")]
+    controls=s.select(".noticia-play-btns [data-source], .noticia-play-btns a.btn-download-audio[href], "
+                     ".noticia-play-btns a[download], "
+                     "#audio a[download], #audio [data-audio], .materia__audio [data-audio]")
+    candidates=audio_enclosures(e)
+    required=audio_article(e,source) or bool(players or controls)
+    for player in players:
+        alternatives=[player.get("src"),player.get("data-src")]
+        alternatives.extend(n.get("src") or n.get("data-src") for n in player.select("source"))
+        playable=next((u for raw in alternatives if (u:=audio_url(raw,url,hosts))),None)
+        if playable: candidates.append(playable)
+    for control in controls:
+        raw=control.get("data-source") or control.get("data-audio") or control.get("href")
+        if raw and raw!="#": candidates.append(raw)
+    for root in roots:
+        for anchor in root.select("a[href]"):
+            raw=anchor["href"]
+            if re.search(r"/@@audio/|\.(mp3|m4a|wav|aac)(?:[?#]|$)",raw,re.I):
+                candidates.append(raw)
+    originals=list(dict.fromkeys(u for raw in candidates if (u:=audio_url(raw,url,hosts))))
+    if originals: return originals,True
+
+    for meta in s.select('meta[property="og:audio:secure_url"], meta[property="og:audio:url"], meta[property="og:audio"], [itemprop="audio"] [itemprop="contentUrl"]'):
+        u=audio_url(meta.get("content") or meta.get("href"),url,hosts)
+        if u: return [u],True
+    # Some audio pages place the single recording in player configuration.
+    if required and source in ("Agência Brasil","Radioagência Nacional","Agência Gov"):
+        raw_markup=str(s).replace(r"\/","/")
+        files=list(dict.fromkeys(re.findall(r'https?://audios\.ebc\.com\.br/[^\s"<>]+?\.(?:mp3|m4a|wav|aac)(?:\?[^\s"<>]*)?',raw_markup,re.I)))
+        if len(files)==1:
+            return [audio_url(files[0],url,hosts)],True
+    return [],required
+
+def audio_format(header):
+    if header.startswith(b"ID3"): return "mp3"
+    if len(header)>=2 and header[0]==255 and header[1]&224==224:
+        return "mp3" if header[1]&6 else "aac"
+    if header[4:8]==b"ftyp": return "m4a"
+    if header[:4]==b"RIFF" and header[8:12]==b"WAVE": return "wav"
+    raise ValueError("Arquivo de áudio original em formato não reconhecido")
+
+def download_recording(url,hosts,filename):
+    digest=hashlib.sha256()
+    size=0
+    with requests.get(url,stream=True,timeout=30,headers={"Accept-Encoding":"identity"}) as response:
+        response.raise_for_status()
+        if response.status_code!=200 or not audio_url(response.url,url,hosts):
+            raise ValueError("Download integral em endereço autorizado não confirmado")
+        chunks=response.iter_content(256*1024)
+        first=next(chunks,b"")
+        kind=audio_format(first)
+        with filename.open("wb") as f:
+            f.write(first)
+            digest.update(first)
+            size=len(first)
+            for chunk in chunks:
+                f.write(chunk)
+                digest.update(chunk)
+                size+=len(chunk)
+        expected=response.headers.get("Content-Length")
+        if expected and size!=int(expected):
+            raise ValueError("Download de áudio interrompido")
+    return digest.digest(),size,kind
+
+def recording_duration(path):
+    result=subprocess.run(
+        ["ffprobe","-v","error","-select_streams","a:0","-show_entries","stream=duration:format=duration","-of","json",str(path)],
+        check=True,capture_output=True,text=True,timeout=30,
+    )
+    data=json.loads(result.stdout)
+    stream=data.get("streams",[])
+    if not stream: raise ValueError("Arquivo sem faixa de áudio")
+    return float(stream[0].get("duration") or data.get("format",{}).get("duration") or 0)
+
+@lru_cache(maxsize=128)
+def verified_recording(url,source):
+    with TemporaryDirectory(prefix="estopim-audio-") as temp:
+        original=Path(temp)/"original"
+        hosted=Path(temp)/"wix"
+        digest,size,kind=download_recording(url,AUDIO_HOSTS[source],original)
+        file=media(url,"AUDIO",kind)
+        wix_url=audio_url(file.get("url"),"https://music.wixstatic.com",("wixstatic.com",))
+        if urlsplit(wix_url).path.rsplit(".",1)[-1].lower() not in AUDIO_MIME:
+            wix_url=audio_url("https://music.wixstatic.com/mp3/"+file["id"],"https://music.wixstatic.com",("wixstatic.com",))
+        if urlsplit(wix_url).path.rsplit(".",1)[-1].lower() not in AUDIO_MIME:
+            raise ValueError("URL do áudio importado não confirmada")
+        wix_digest,wix_size,_=download_recording(wix_url,("wixstatic.com",),hosted)
+        if digest!=wix_digest:
+            # Wix may change the encoding or tags. In that case check both real durations.
+            if not shutil.which("ffprobe"):
+                raise ValueError("A cópia Wix difere do original e não pôde ser validada")
+            duration=recording_duration(original)
+            wix_duration=recording_duration(hosted)
+            if duration<=0 or wix_duration<=0 or abs(duration-wix_duration)>0.25:
+                raise ValueError("Duração da cópia Wix diverge da gravação original")
+        else:
+            info=file.get("media",{}).get("audio",{})
+            duration=float(info.get("audio",info).get("duration") or 0)/1000
+            if not duration and shutil.which("ffprobe"): duration=recording_duration(original)
+            if duration<=0: raise ValueError("Duração da gravação original não confirmada")
+        logging.info("Áudio integral confirmado | %s | original=%d bytes | Wix=%d bytes | %.2f s",url,size,wix_size,duration)
+        return wix_url,round(duration)
+
+def render_audio(originals,required,source,author):
+    if required and not originals:
+        raise AudioPending("Gravação original não localizada na fonte")
+    nodes=[]
+    credits=[]
+    label="Rádio Senado" if source=="Agência Senado" else source
+    for url in originals:
+        try:
+            wix_url,duration=verified_recording(url,source)
+        except (ValueError,RuntimeError,requests.RequestException,subprocess.SubprocessError) as ex:
+            raise AudioPending(str(ex)) from ex
+        nodes.append(para(AUDIO_LABEL+source,wix_url))
+        credit=label if norm(label)==norm(author) else label+" | "+author
+        if duration: credit+=" | Duração: "+str(duration)+" s"
+        credits.append((AUDIO_CREDIT[:-1],credit,url))
+    return nodes,credits
+
+def extract(e,source,selector,include_cover=True):
     url=e.link
     if urlsplit(url).scheme!="https": raise ValueError("URL não HTTPS")
     page_response=download(url)
-    allowed={"Agência Brasil":"agenciabrasil.ebc.com.br","Radioagência Nacional":"agenciabrasil.ebc.com.br","Agência Câmara":"www.camara.leg.br","Agência Senado":"www12.senado.leg.br","Agência Gov":"agenciagov.ebc.com.br"}
-    if urlsplit(page_response.url).hostname!=allowed.get(source):raise ValueError("Origem editorial não confirmada")
+    if urlsplit(page_response.url).hostname!=EDITORIAL_HOSTS.get(source):raise ValueError("Origem editorial não confirmada")
     s=BeautifulSoup(page_response.content,"html.parser")
+    body=s.select_one(selector)
+    audio,needs_audio=discover_audio(e,source,s,body,page_response.url)
+    audio_first=audio_article(e,source) or (needs_audio and source=="Agência Gov" and "/distribuicao/" in url)
     # Audiovisual releases are their own format, not incomplete textual articles.
-    if (source=="Agência Senado" and "/videos/" in url) or (source=="Agência Gov" and "/distribuicao/" in url):
+    if not needs_audio and ((source=="Agência Senado" and "/videos/" in url) or (source=="Agência Gov" and "/distribuicao/" in url)):
         root=s.select_one("#video" if source=="Agência Senado" else ".conteudo-noticia")
         if not root:raise ValueError("Material audiovisual original não localizado")
         video=root.select_one("iframe[src]" if source=="Agência Senado" else "video source[src], video[src]")
@@ -233,8 +398,7 @@ def extract(e,source,selector):
         blocks=[("text",title,None)]
         if summary and norm(summary)!=norm(title):blocks.append(("text",summary,None))
         blocks.append(("rich",[("Assistir ao vídeo original — "+source,target)],"p"))
-        return blocks,("TV Senado" if source=="Agência Senado" else "Agência Gov"),"","",summary,[]
-    body=s.select_one(selector)
+        return blocks,("TV Senado" if source=="Agência Senado" else "Agência Gov"),"","",summary,[],False
     special_credit=""
     # Senate's special long-form reports use a separate template.
     if source=="Agência Senado" and "/especiais/" in url:
@@ -264,20 +428,14 @@ def extract(e,source,selector):
                     p=s.new_tag("p");link=s.new_tag("a",href=story_url);link.string="Veja a reportagem visual original da Agência Senado.";p.append(link);body.append(p)
                     special_credit="Agência Senado (reportagem visual; créditos individuais no conteúdo original)"
     if source=="Agência Senado" and "/audios/" in url:
-        body=s.select_one("#audio")
-        if body:
-            # The original synopsis is the text of an audio item, not a news article transcript.
-            summary=s.select_one('meta[property="og:description"]')
-            if summary and summary.get("content"):
-                body=BeautifulSoup("<div></div>","html.parser").div
-                p=s.new_tag("p");p.string=summary["content"];body.append(p)
+        body=s.select_one("#audio [itemprop=articleBody], #audio .texto-noticia, #audio .descricao-audio, #audio .audio-description, #texto, #parent-fieldname-text, [itemprop=articleBody]") or s.select_one("#audio")
     if not body and source=="Agência Senado":
         body=s.select_one("#texto, #materia, .texto-materia, .conteudo-materia, [itemprop=articleBody], .materia-conteudo")
-        if not body and any(x in url for x in ("/videos/","/audios/")):
-            summary=s.select_one('meta[property="og:description"]')
-            if summary and summary.get("content"):
-                body=BeautifulSoup("<div></div>","html.parser").div
-                p=s.new_tag("p");p.string=summary["content"];body.append(p)
+    if audio_first and not (body and body.select_one("p,h2,h3,h4,blockquote,li")):
+        body=s.new_tag("div")
+        summary=s.select_one('meta[property="og:description"]')
+        if summary and summary.get("content"):
+            p=s.new_tag("p");p.string=summary["content"];body.append(p)
     if not body: raise ValueError("Corpo editorial não localizado com segurança")
     page=norm(s.get_text(" ",strip=True))
     official_text={"Agência Brasil":"agenciabrasil.ebc.com.br","Radioagência Nacional":"agenciabrasil.ebc.com.br","Agência Senado":"www12.senado.leg.br","Agência Câmara":"www.camara.leg.br"}
@@ -287,12 +445,12 @@ def extract(e,source,selector):
     by=s.select_one(".materia__creditos, .autor-noticia, .assinatura-noticia-conteudo, .autor, [rel=author], .author, .documentByLine")
     author=special_credit or text_of(by) or e.get("author","")
     if source=="Agência Câmara": author=re.sub(r"\s*[-–]\s*\d{2}/\d{2}/\d{4}.*$","",author).strip()
-    if not author and source=="Agência Senado" and "/audios/" in url: author="Rádio Senado"
+    if not author and needs_audio: author="Rádio Senado" if source=="Agência Senado" else source
     if not author and source=="Agência Senado" and "/videos/" in url: author="TV Senado"
     if not author: raise ValueError("Autoria não localizada")
     if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo")
     if any(x in page for x in ["reproducao proibida","reproducao nao autorizada"]): raise ValueError("Restrição expressa de reprodução")
-    for x in body.select("script, style, nav, aside, noscript, .related, .noticias-relacionadas"): x.decompose()
+    for x in body.select("script, style, nav, aside, noscript, .related, .noticias-relacionadas, audio, amp-audio, .noticia-play-btns"): x.decompose()
     for x in body.select("img"):
         raw=x.get("src","")
         if re.search(r"/ebc\.(png|gif)(\?|$)",raw) or (x.get("width")=="1" and x.get("height")=="1") or re.search(r"width\s*:\s*1px",x.get("style","")): x.decompose()
@@ -320,16 +478,18 @@ def extract(e,source,selector):
         im=fig.select_one("img")
     else:
         im=None
-    try:
-        if not im: raise ValueError("Capa editorial original não localizada")
-        cover,caption,alt=photo(im,source)
-    except ValueError as ex:
-        logging.info("Capa original indisponível: %s",str(ex))
+    cover=caption=""
+    if include_cover:
         try:
-            cover,caption,alt=alternate_cover(e,source)
-        except Exception as fallback_error:
-            logging.warning("Sem capa autorizada; publicar texto: %s",str(fallback_error))
-            cover,caption,alt="","Sem fotografia autorizada disponível na publicação.",""
+            if not im: raise ValueError("Capa editorial original não localizada")
+            cover,caption,alt=photo(im,source)
+        except ValueError as ex:
+            logging.info("Capa original indisponível: %s",str(ex))
+            try:
+                cover,caption,alt=alternate_cover(e,source)
+            except Exception as fallback_error:
+                logging.warning("Sem capa autorizada; publicar texto: %s",str(fallback_error))
+                cover,caption,alt="","Sem fotografia autorizada disponível na publicação.",""
     if cover and urlsplit(urljoin(url,cover)).scheme!="https": cover=""; caption="Sem fotografia autorizada disponível na publicação."
     # Prepare in-order blocks and preserve the original hyperlinks and embedded photos.
     blocks=[]
@@ -365,19 +525,9 @@ def extract(e,source,selector):
     expected=Counter(squash(t.get_text()) for t in body.select("p,h2,h3,h4,blockquote,li") if not t.find_parent(["p","blockquote","li"]) and t.get_text().strip() and t.name!="blockquote")
     actual=Counter(extracted)
     if expected-actual:raise ValueError("Extração incompleta: bloco editorial original não preservado")
-    if sum(len(t) for t in extracted)<120: raise ValueError("Texto original possivelmente incompleto")
-    audio=[]
-    sel=".noticia-play-btns a.btn-download-audio, .noticia-play-btns button[data-source]" if source=="Radioagência Nacional" else "audio[src], audio source[src]"
-    audio_root=s if source=="Radioagência Nacional" else (s.select_one("#audio") or body)
-    for a in audio_root.select(sel):
-        u=a.get("data-source") or a.get("href") or a.get("src")
-        if u: audio.append(urljoin(url,u).split("?")[0])
-    audio+= [x.href for x in e.get("enclosures",[]) if x.get("type","").startswith("audio/")]
-    audio=list(dict.fromkeys(audio))
-    if source=="Radioagência Nacional" and not audio: logging.warning("Áudio original não localizado; referência à fonte preservada")
-    audio=[u for u in audio if (source=="Radioagência Nacional" and urlsplit(u).hostname=="audios.ebc.com.br") or (source=="Agência Senado" and urlsplit(u).hostname=="www12.senado.leg.br")]
+    if not audio_first and sum(len(t) for t in extracted)<120: raise ValueError("Texto original possivelmente incompleto")
     sub=s.select_one(".materia__subtitulo, .linha-fina-noticia, .resumo-noticia-conteudo, .subtitulo, .subtitle")
-    return blocks,author,urljoin(url,cover) if cover else "",caption,text_of(sub),audio
+    return blocks,author,urljoin(url,cover) if cover else "",caption,text_of(sub),audio,needs_audio
 def render_blocks(blocks,credits):
     nodes=[]
     for b in blocks:
@@ -445,74 +595,110 @@ def repair_missing_covers(posts,categories):
     logging.info("Capas históricas recuperadas=%d",repaired)
 def plain_node(n):
     return n.get("textData",{}).get("text") or "".join(plain_node(x) for x in n.get("nodes",[]))
+def node_links(n):
+    for d in n.get("textData",{}).get("decorations",[]):
+        if d.get("type")=="LINK":
+            yield d.get("linkData",{}).get("link",{}).get("url","")
+    for child in n.get("nodes",[]):
+        yield from node_links(child)
 def original_source(nodes):
     for n in nodes:
         if not plain_node(n).startswith("Fonte e matéria original:"):continue
-        for child in n.get("nodes",[]):
-            for d in child.get("textData",{}).get("decorations",[]):
-                if d.get("type")=="LINK":return d.get("linkData",{}).get("link",{}).get("url","")
+        return next(node_links(n),"")
     return ""
-def verify_body(id,expected):
+def audio_links(nodes):
+    return [url for n in nodes if plain_node(n).startswith(AUDIO_LABEL) for url in node_links(n)]
+def verify_content(post,expected):
     # Compare ordered text blocks, including repetition, punctuation, and accents.
     # Ricos may split TEXT nodes; the concatenated text must remain intact.
-    p=api("GET","blog/v3/posts/"+id+"?fieldsets=RICH_CONTENT")["post"]
     def signature(nodes):
         return [" ".join(plain_node(n).split()) for n in nodes if plain_node(n).strip()]
-    if signature(p.get("richContent",{}).get("nodes",[]))!=signature(expected):
+    saved=post.get("richContent",{}).get("nodes",[])
+    if signature(saved)!=signature(expected):
         raise RuntimeError("Texto editorial não confirmado integralmente no Wix")
+    if audio_links(saved)!=audio_links(expected):
+        raise RuntimeError("Gravações do player não confirmadas no Wix")
+def verify_body(id,expected):
+    p=api("GET","blog/v3/posts/"+id+"?fieldsets=RICH_CONTENT")["post"]
+    verify_content(p,expected)
     return p
-def repair_incomplete_posts(posts):
-    repaired=0;pending=0
+
+def insert_audio(old,players,credits):
+    # Keep the submitted body and credits, replacing only the pending audio.
+    nodes=[n for n in old if not plain_node(n).startswith((AUDIO_PENDING,AUDIO_LABEL,AUDIO_CREDIT))]
+    index=next((i for i,n in enumerate(nodes) if plain_node(n).startswith("Fonte e matéria original:")),len(nodes))
+    nodes[index:index]=[para(k+": "+v,u) for k,v,u in credits]
+    return players+nodes
+
+def repair_incomplete_posts(posts,entries,live_ids):
+    text_repaired=audio_repaired=drafts_published=pending=0
     for p in posts:
-        slug=p.get("slug","")
+        slug=p.get("seoSlug") or p.get("slug","")
         feed=next((x for x in FEEDS if slug.startswith("agencia-"+x[0]+"-")),None)
         if not feed:continue
-        # Audit all agency posts through their actual saved rich text.
+        _,source,_,selector=feed
+        old=p.get("richContent",{}).get("nodes",[])
+        if not old:continue
+        live=p["id"] in live_ids
+        audio_draft=not live and plain_node(old[0])==AUDIO_PENDING
+        if not live and not audio_draft:continue
+        marker=next((plain_node(n) for n in old if plain_node(n).startswith("Observação editorial: Nota de referência à fonte")),None)
+        canonical=original_source(old)
+        if not canonical:continue
+        e=entries.get(canonical) or feedparser.FeedParserDict(title=p["title"],link=canonical)
+        audio_credits=[plain_node(n) for n in old if plain_node(n).startswith(AUDIO_CREDIT)]
+        missing_audio=((audio_article(e,source) or audio_credits) and not audio_links(old)
+                       or any("reprodução local pendente" in text for text in audio_credits))
+        if not (marker or missing_audio or audio_draft):continue
+        if marker and any(x in marker for x in ("Texto de parceiro externo","Autorização integral","Restrição expressa")):
+            pending+=1;logging.warning("Revisão de direitos necessária: %s",p["id"]);continue
         try:
-            live=api("GET","blog/v3/posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["post"]
-            old=live.get("richContent",{}).get("nodes",[])
-            marker=next((plain_node(n) for n in old if plain_node(n).startswith("Observação editorial: Nota de referência à fonte")),None)
-            if not marker:continue
-            if any(x in marker for x in ("Texto de parceiro externo","Autorização integral","Restrição expressa")):
-                pending+=1;logging.warning("Revisão de direitos necessária: %s",p["id"]);continue
-            canonical=original_source(old)
-            if not canonical:raise ValueError("Fonte original ausente")
             d=api("GET","blog/v3/draft-posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
-            if d.get("hasUnpublishedChanges"):
+            if (live and d.get("hasUnpublishedChanges")) or d.get("status")=="SCHEDULED":
                 pending+=1;logging.warning("Revisão manual preservada: %s",p["id"]);continue
-            e=feedparser.FeedParserDict(title=p["title"],link=canonical)
-            _,source,_,selector=feed
-            blocks,author,_,_,sub,audio=extract(e,source,selector)
-            oldcredits=[n for n in old if plain_node(n).startswith(("Publicação original:","Imagem de capa:"))]
-            credits=[("Autoria original",author,None),("Agência de origem",source,canonical)]
-            if audio:
-                for u in audio:credits.append(("Áudio original","Arquivo original na fonte",u))
-            body=([para(sub)] if sub else [])+render_blocks(blocks,credits)
-            if not any(norm(plain_node(n)) for n in body):raise ValueError("Corpo recuperado vazio")
-            nodes=body+[para("CRÉDITOS E FONTES ORIGINAIS")]+[para(k+": "+v,u) for k,v,u in credits]+oldcredits+[para("Fonte e matéria original: "+source,canonical)]
-            payload={"id":p["id"],"memberId":p["memberId"],"richContent":{**d["richContent"],"nodes":nodes}}
-            if sub:payload["excerpt"]=sub[:500]
+            rich=d["richContent"]
+            current=rich.get("nodes",[])
+            if original_source(current)!=canonical or (audio_draft and (not current or plain_node(current[0])!=AUDIO_PENDING)):
+                continue
+            blocks,author,_,_,sub,audio,required=extract(e,source,selector,include_cover=False)
+            players,credits=render_audio(audio,required or missing_audio or audio_draft,source,author)
+            if marker:
+                oldcredits=[n for n in current if plain_node(n).startswith(("Publicação original:","Imagem de capa:"))]
+                credits[:0]=[("Autoria original",author,None),("Agência de origem",source,canonical)]
+                body=([para(sub)] if sub else [])+render_blocks(blocks,credits)
+                if not body and not players:raise ValueError("Corpo recuperado vazio")
+                nodes=players+body+[para(CREDITS_HEADING)]+[para(k+": "+v,u) for k,v,u in credits]+oldcredits+[para("Fonte e matéria original: "+source,canonical)]
+            else:
+                nodes=insert_audio(current,players,credits)
+            payload={"id":p["id"],"memberId":d["memberId"],"richContent":{**rich,"nodes":nodes}}
+            if marker and sub:payload["excerpt"]=sub[:500]
             if os.environ.get("ENABLE_PUBLISH")!="true":continue
             api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":payload,"action":"UPDATE_PUBLISH"})
-            after=verify_body(p["id"],body)
-            if after.get("slug")!=slug or after.get("firstPublishedDate")!=p.get("firstPublishedDate"):raise RuntimeError("Metadados de publicação divergentes")
-            repaired+=1;logging.info("Texto original recuperado e verificado %s | %d caracteres",p["id"],sum(len(plain_node(n)) for n in body))
+            after=verify_body(p["id"],nodes)
+            if after.get("slug")!=slug or (live and after.get("firstPublishedDate")!=p.get("firstPublishedDate")):
+                raise RuntimeError("Metadados de publicação divergentes")
+            if marker:text_repaired+=1
+            if players:audio_repaired+=1
+            if audio_draft:drafts_published+=1
+            logging.info("Matéria recuperada e verificada %s | %d gravações | %s",p["id"],len(players),slug)
         except Exception as ex:
             pending+=1;logging.warning("Recuperação pendente %s: %s",p["id"],str(ex))
-    logging.info("Recuperação de matérias: completas=%d pendentes=%d",repaired,pending)
+    logging.info("Recuperação de matérias: textos=%d áudios=%d rascunhos publicados=%d pendentes=%d",text_repaired,audio_repaired,drafts_published,pending)
 def run():
     cats=api("GET","blog/v3/categories?paging.limit=100")["categories"]
     pt={c["label"]:c["id"] for c in cats if c.get("language")=="pt"}
     en={c["label"]:c["id"] for c in cats if c.get("language")=="en"}
     if not pt: raise RuntimeError("Categorias pt não encontradas")
-    live_posts=list(pages("blog/v3/posts/query","posts"))
+    live_posts=list(pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
     repair_missing_covers(live_posts,pt)
-    repair_incomplete_posts(live_posts)
-    existing=live_posts+list(pages("blog/v3/draft-posts/query","draftPosts"))
+    drafts=list(pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
+    live_ids={p["id"] for p in live_posts}
+    existing=live_posts+[p for p in drafts if p["id"] not in live_ids]
     titles={norm(p.get("title","")) for p in existing}
     slugs={p.get("slug") or p.get("seoSlug") or "" for p in existing}
     hashes={m.group(0) for s in slugs if (m:=re.match(r"agencia-[a-z]+-[0-9a-f]{14}-",s))}
-    failures=published=technical=feeds_ok=media_only=review_drafts=0
+    failures=published=technical=feeds_ok=media_only=review_drafts=audio_drafts=audio_published=0
+    entries_by_url={}
     for prefix,source,url,selector in FEEDS:
         count=dups=0
         try:
@@ -530,9 +716,10 @@ def run():
                 try:
                     title=e.title.strip()
                     canonical=e.link.split("#")[0]
+                    entries_by_url[canonical]=e
                     slug="agencia-"+prefix+"-"+hashlib.sha256(canonical.encode()).hexdigest()[:14]+"-"+norm(title).replace(" ","-")[:60].strip("-")
                     stable=slug.split("-",3)[0]+"-"+slug.split("-",3)[1]+"-"+slug.split("-",3)[2]+"-"
-                    if norm(title) in titles or slug in slugs or stable in hashes: dups+=1; continue
+                    if slug in slugs or stable in hashes or (norm(title) in titles and not audio_article(e,source)): dups+=1; continue
                     if prefix=="gov" and urlsplit(canonical).path.startswith("/distribuicao/"):
                         media_only+=1; logging.info("Agência Gov: material audiovisual original | %s",canonical)
                     # Only use explicit feed editorial labels, not guessed keyword classification.
@@ -556,7 +743,7 @@ def run():
                     if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
                     try:
-                        blocks,author,cover,caption,sub,audio=extract(e,source,selector)
+                        blocks,author,cover,caption,sub,audio,required=extract(e,source,selector)
                     except ValueError as ex:
                         # Keep rights-pending items in the native editorial queue, never as
                         # publicly visible generic articles or unauthorized full-text copies.
@@ -567,7 +754,7 @@ def run():
                         m,caption=resolve_cover(e,source,"","",labels)
                         nodes=[para("REVISÃO EDITORIAL — confirmar direitos de reprodução antes de publicar."),
                                para("Consultar o texto integral na publicação original",canonical),
-                               para("CRÉDITOS E FONTES ORIGINAIS"),
+                               para(CREDITS_HEADING),
                                para("Autoria original: "+original_author),
                                para("Agência de origem: "+source,canonical),
                                para("Publicação original: "+date),
@@ -591,46 +778,37 @@ def run():
                     date=date_of(e)
                     m,caption=resolve_cover(e,source,cover,caption,labels)
                     credits=[("Autoria original",author,None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
-                    nodes=[]
+                    pending_audio=False
+                    try:
+                        nodes,audio_credits=render_audio(audio,required,source,author)
+                        credits.extend(audio_credits)
+                    except AudioPending as ex:
+                        pending_audio=True
+                        nodes=[para(AUDIO_PENDING)]
+                        logging.warning("%s: gravação integral pendente | %s | %s",source,str(ex),canonical)
                     if sub: nodes.append(para(sub))
-                    for u in audio:
-                        try:
-                            # Radioagência and Rádio Senado expressly permit reproduction with attribution.
-                            check=requests.get(u,stream=True,timeout=20)
-                            try:
-                                check.raise_for_status()
-                                if not check.headers.get("Content-Type","").lower().startswith("audio/"): raise ValueError("Formato de áudio não confirmado")
-                                if not next(check.iter_content(4096),b""): raise ValueError("Áudio vazio")
-                            finally: check.close()
-                            a=media(u,"AUDIO")
-                            audio_info=a.get("media",{}).get("audio",{})
-                            if not audio_info.get("duration") or not a.get("sizeInBytes"): raise ValueError("Duração ou tamanho do áudio não confirmado")
-                            audio_url=a.get("url") or "https://music.wixstatic.com/mp3/"+a["id"]
-                            if urlsplit(audio_url).hostname!="music.wixstatic.com" or not urlsplit(audio_url).path.lower().endswith(".mp3"): raise ValueError("URL do áudio Wix não confirmada")
-                            with requests.get(audio_url,stream=True,timeout=20) as ar:
-                                ar.raise_for_status()
-                                if not next(ar.iter_content(4096),b""): raise ValueError("Áudio Wix vazio")
-                            label="Áudio original da "+source
-                            nodes.append(para(label,audio_url))
-                            credits.append(("Áudio original",("Rádio Senado" if source=="Agência Senado" else source)+" | "+author+" | Duração: "+str(round(audio_info["duration"]/1000))+" s",u))
-                        except Exception as ex:
-                            logging.warning("Áudio não importado: %s",str(ex))
-                            credits.append(("Áudio original","Arquivo original disponível na fonte; reprodução local pendente.",u))
-                    if not audio and source=="Radioagência Nacional": credits.append(("Áudio original","Consulte a reportagem original na fonte.",canonical))
                     nodes+=render_blocks(blocks,credits)
-                    nodes.append(para("CRÉDITOS E FONTES ORIGINAIS"))
+                    nodes.append(para(CREDITS_HEADING))
                     nodes.extend(para(k+": "+v,u) for k,v,u in credits)
                     nodes.append(para("Fonte e matéria original: "+source,canonical))
                     post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes}}
                     post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
                     if sub: post["excerpt"]=sub[:500]
-                    if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: elegível em teste, sem publicação",source); continue
-                    d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
+                    if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: avaliado em teste, sem publicação",source); continue
+                    d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":not pending_audio})["draftPost"]
+                    titles.add(norm(title));slugs.add(slug);hashes.add(stable)
+                    if pending_audio:
+                        saved=api("GET","blog/v3/draft-posts/"+d["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+                        verify_content(saved,nodes)
+                        audio_drafts+=1
+                        logging.info("%s: rascunho aguardando áudio %s",source,d["id"])
+                        continue
                     p=verify_body(d["id"],nodes)
                     if not set(ids).issubset(p.get("categoryIds",[])): raise RuntimeError("Categorias não verificadas")
                     if p.get("slug")!=slug: raise RuntimeError("Identificação da agência no slug não verificada")
                     if not p.get("media",{}).get("wixMedia",{}).get("image",{}).get("id"): raise RuntimeError("Capa publicada não confirmada")
-                    titles.add(norm(title));slugs.add(slug);hashes.add(stable);published+=1
+                    published+=1
+                    if audio: audio_published+=1
                     logging.info("%s: publicação verificada %s",source,p["id"])
                 except Exception as ex:
                     failures+=1
@@ -638,6 +816,8 @@ def run():
                     logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
-    logging.info("Publicados e verificados=%d; pendências=%d; materiais audiovisuais=%d; rascunhos para revisão de direitos=%d",published,failures,media_only,review_drafts)
+    repair_incomplete_posts(existing,entries_by_url,live_ids)
+    logging.info("Publicados e verificados=%d; com áudio=%d; rascunhos aguardando áudio=%d; pendências=%d; materiais audiovisuais=%d; rascunhos para revisão de direitos=%d",published,audio_published,audio_drafts,failures,media_only,review_drafts)
     if technical or not feeds_ok: raise SystemExit(1)
 if __name__=="__main__": run()
+
