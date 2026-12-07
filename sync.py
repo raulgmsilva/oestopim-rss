@@ -70,10 +70,31 @@ def photo(img,source):
     credit=(parent.select_one(".credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
     caption=text_of(credit) or img.get("credito","") or img.get("title","")
     raw=img.get("data-echo") or img.get("data-src") or img.get("src")
+    if not raw or not caption: raise ValueError("Imagem sem URL ou crédito original")
     owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"Agência Gov":["agencia gov","ebc","ministerio da saude","ministerio da educacao","policia federal","agencia brasil","cgu","icmbio","ricardo stuckert pr","carol lando ms","inep"]}
-    if not raw or not caption or not any(re.search(r"\b"+re.escape(x)+r"\b",norm(caption)) for x in owners.get(source,[])): raise ValueError("Crédito ou licença da imagem não confirmados: "+caption[:100])
-    if any(x in norm(caption) for x in ["reuters","afp","getty","ap photo","freepik","freepick","shutterstock","fifa","arquivo pessoal","proibida reproducao","direitos reservados","direitos rerservados"]): raise ValueError("Imagem de terceiro: "+caption[:100])
-    return raw,caption,img.get("alt","")
+    institutional=any(re.search(r"\b"+re.escape(x)+r"\b",norm(caption)) for x in owners.get(source,[]))
+    # Specific image licenses take precedence over a generic institutional credit.
+    # A name alone is not proof of third-party ownership or restriction.
+    scope=parent or img
+    lic=scope.select_one('a[rel~="license"], a[href*="creativecommons.org/licenses/"], a[href*="creativecommons.org/publicdomain/"]')
+    license_url=lic.get("href","") if lic else ""
+    if not license_url:
+        license_url=img.get("data-license","")
+    match=re.fullmatch(r"https?://creativecommons\.org/(licenses/(by|by-sa|by-nd)/(2\.0|2\.5|3\.0|4\.0)|publicdomain/(zero|mark)/1\.0)/?",license_url)
+    explicit=bool(match)
+    if any(x in norm(caption) for x in ["proibida reproducao","direitos reservados","direitos rerservados","uso exclusivo","reproducao proibida"]): raise ValueError("Restrição expressa da fotografia: "+caption[:100])
+    private=any(re.search(r"\b"+re.escape(x)+r"\b",norm(caption)) for x in ["reuters","afp","getty","ap photo","freepik","freepick","shutterstock","fifa","arquivo pessoal","associated press","adobe stock","depositphotos","agencia efe"])
+    if private and not explicit: raise ValueError("Fotografia de terceiro sem licença de republicação confirmada: "+caption[:100])
+    # Senado's published policy expressly permits its photographs with author credit.
+    # Named individual credits in institutional Senate/Camara image repositories
+    # are accepted without requiring the agency's name to appear twice.
+    host=urlsplit(raw).hostname or ""
+    if source=="Agência Senado" and (host.endswith(".senado.leg.br") or raw.startswith("/noticias/")): institutional=True
+    if source=="Agência Câmara" and (host.endswith(".camara.leg.br") or raw.startswith("/noticias/")): institutional=True
+    if not institutional and not explicit: raise ValueError("Origem ou licença da imagem ainda não confirmada: "+caption[:100])
+    attribution=caption+" | Fonte: "+source
+    if explicit: attribution+=" | Licença: "+license_url
+    return raw,attribution,img.get("alt","")
 # Curated alternatives: each file was inspected on its individual Wikimedia Commons
 # page. Confirm the current license and creator again before downloading.
 @lru_cache(maxsize=32)
