@@ -12,9 +12,8 @@ FEEDS=[
 ("radio","Radioagência Nacional","https://agenciabrasil.ebc.com.br/radioagencia-nacional/rss/ultimasnoticias/feed.xml",".conteudo-noticia"),
 ("camara","Agência Câmara","https://www.camara.leg.br/noticias/rss/ultimas-noticias",".g-noticia__texto, .noticia__texto, .article-content"),
 ("senado","Agência Senado","https://www12.senado.leg.br/noticias/RSS","#content-core, .texto-noticia, #parent-fieldname-text, .documentText, .noticia-texto, .noticia-conteudo, .article-body"),
-("stf","STF","https://noticias.stf.jus.br/feed/?post_type=postsnoticias",".noticia-conteudo.conteudo-iframe"),
-("gov","Agência Gov","https://agenciagov.ebc.com.br/RSS","#content-core, .documentText"),
-("ibge","Agência de Notícias IBGE","https://agenciadenoticias.ibge.gov.br/agencia-rss",".item-page, .article-body")]
+("gov","Agência Gov","https://agenciagov.ebc.com.br/RSS",".texto-conteudo"),
+]
 KEY=os.environ.get("WIX_API_KEY","")
 if not KEY: raise SystemExit("WIX_API_KEY ausente")
 w=requests.Session()
@@ -60,48 +59,112 @@ def date_of(e):
     v=e.get("published_parsed") or e.get("updated_parsed")
     if not v: raise ValueError("Data original ausente")
     return datetime(*v[:6],tzinfo=timezone.utc).isoformat()
+def text_of(node):
+    return node.get_text(" ",strip=True) if node else ""
+def photo(img,source):
+    parent=img.find_parent("figure") or img.find_parent(class_="foto-com-creditos") or img.find_parent(class_="image-container")
+    credit=(parent.select_one(".credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
+    caption=text_of(credit) or img.get("credito","") or img.get("title","")
+    raw=img.get("data-echo") or img.get("data-src") or img.get("src")
+    owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"Agência Gov":["agencia gov","ebc","ministerio da saude","ministerio da educacao","policia federal","agencia brasil"]}
+    if not raw or not caption or not any(x in norm(caption) for x in owners.get(source,[])): raise ValueError("Crédito ou licença da imagem não confirmados: "+caption[:100])
+    if any(x in norm(caption) for x in ["reuters","afp","getty","ap photo","divulgacao","freepik","freepick","shutterstock","fifa","arquivo pessoal"]): raise ValueError("Imagem de terceiro: "+caption[:100])
+    return raw,caption,img.get("alt","")
 def extract(e,source,selector):
     url=e.link
     if urlsplit(url).scheme!="https": raise ValueError("URL não HTTPS")
     s=BeautifulSoup(download(url).content,"html.parser")
     body=s.select_one(selector)
+    if source=="Agência Senado" and "/audios/" in url:
+        body=s.select_one("#audio")
+        if body:
+            # The original synopsis is the text of an audio item, not a news article transcript.
+            summary=s.select_one('meta[property="og:description"]')
+            if summary and summary.get("content"):
+                body=BeautifulSoup("<div></div>","html.parser").div
+                p=s.new_tag("p");p.string=summary["content"];body.append(p)
     if not body: raise ValueError("Corpo editorial não localizado")
-    # Require explicit per-page republication statement; never assume third-party media rights.
     page=norm(s.get_text(" ",strip=True))
-    official_text = {"Agência Brasil": "agenciabrasil.ebc.com.br", "Radioagência Nacional": "agenciabrasil.ebc.com.br", "Agência Senado": "www12.senado.leg.br", "Agência de Notícias IBGE": "agenciadenoticias.ibge.gov.br"}
-    permitted = official_text.get(source)==urlsplit(url).hostname
+    official_text={"Agência Brasil":"agenciabrasil.ebc.com.br","Radioagência Nacional":"agenciabrasil.ebc.com.br","Agência Senado":"www12.senado.leg.br","Agência Câmara":"www.camara.leg.br"}
+    permitted=official_text.get(source)==urlsplit(url).hostname
     if not permitted and not any(x in page for x in ["reproducao e gratuita desde que citada a fonte","reproducao autorizada","reproducao permitida desde que citada a fonte","reproducao das noticias e autorizada"]):
-        raise ValueError("Autorização integral não confirmada automaticamente")
-    for x in body.select("script, style, nav, aside, .related, .noticias-relacionadas"): x.decompose()
-    if body.select("iframe, video, table"): raise ValueError("Tabela ou vídeo exige preservação integral")
-    pars=[x.get_text(" ",strip=True) for x in body.select("p,h2,h3,blockquote,li") if x.get_text(" ",strip=True) and not x.find_parent(["p","blockquote","li"])]
-    if sum(map(len,pars))<400: raise ValueError("Texto possivelmente incompleto")
-    by=s.select_one(".autor-noticia, .autor, [rel=author], .author")
-    author=by.get_text(" ",strip=True) if by else e.get("author","")
+        raise ValueError("Autorização integral não confirmada")
+    by=s.select_one(".autor-noticia, .assinatura-noticia-conteudo, .autor, [rel=author], .author, .documentByLine")
+    author=text_of(by) or e.get("author","")
+    if not author and source=="Agência Senado" and "/audios/" in url: author="Rádio Senado"
     if not author: raise ValueError("Autoria não localizada")
-    if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo: direitos não confirmados")
+    if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo")
     if any(x in page for x in ["reproducao proibida","reproducao nao autorizada"]): raise ValueError("Restrição expressa de reprodução")
-    # Explicit media credit must establish agency ownership. Ambiguous assets are held.
-    fig=s.select_one(".container-imagem figure, .noticia-imagem, .image-container, .conteudo-noticia figure, article figure, figure")
-    if not fig: raise ValueError("Capa não localizada")
-    img=fig.select_one("img")
-    credit=fig.select_one(".credito-foto, .midia-creditos, .credito, figcaption, span") or s.select_one(".credito-foto, .midia-creditos")
-    caption=credit.get_text(" ",strip=True) if credit else ""
-    if img and not caption: caption=img.get("credito","")
-    owners={"Agência Brasil":["agencia brasil","ebc"],"Radioagência Nacional":["agencia brasil","ebc","radioagencia nacional"],"Agência Senado":["agencia senado","senado federal"],"Agência Câmara":["camara dos deputados","agencia camara"],"STF":["stf","supremo tribunal federal"],"Agência de Notícias IBGE":["ibge"],"Agência Gov":["agencia gov","ebc"]}
-    if not img or not caption or not any(x in norm(caption) for x in owners.get(source,[])): raise ValueError("Titularidade da capa não confirmada")
-    if any(x in norm(caption) for x in ["reuters","afp","getty","ap photo","divulgacao"]): raise ValueError("Crédito de terceiro")
-    src=img.get("data-echo") or img.get("data-src") or img.get("src")
-    if not src: raise ValueError("URL da capa ausente")
-    if any(x is not img for x in body.select("img")): raise ValueError("Imagens internas exigem tratamento integral")
+    for x in body.select("script, style, nav, aside, noscript, .related, .noticias-relacionadas"): x.decompose()
+    for x in body.select("img"):
+        raw=x.get("src","")
+        if re.search(r"/ebc\.(png|gif)(\?|$)",raw) or (x.get("width")=="1" and x.get("height")=="1") or re.search(r"width\s*:\s*1px",x.get("style","")): x.decompose()
+    if body.select("iframe, video, table"): raise ValueError("Tabela ou vídeo não suportado sem perda de estrutura")
+    # Select the actual article cover, not the site's header or related articles.
+    fig=s.select_one(".foto-com-creditos") if source=="Agência Gov" else body.find_previous("figure")
+    if source=="Agência Senado":
+        im=s.select_one("img.fonteslide, #linha1 img[credito]")
+    elif fig:
+        im=fig.select_one("img")
+    else:
+        im=None
+    if not im: raise ValueError("Capa editorial original não localizada")
+    cover,caption,alt=photo(im,source)
+    if urlsplit(urljoin(url,cover)).scheme!="https": raise ValueError("URL de imagem não HTTPS")
+    # Prepare in-order blocks and preserve the original hyperlinks and embedded photos.
+    blocks=[]
+    for tag in body.select("p,h2,h3,h4,blockquote,li,img"):
+        if tag.name=="img":
+            raw,cred,alt_text=photo(tag,source)
+            blocks.append(("image",urljoin(url,raw),cred,alt_text))
+            continue
+        if tag.find_parent(["p","blockquote","li"]): continue
+        if not text_of(tag): continue
+        if tag.name=="blockquote":
+            blocks.append(("text",text_of(tag),None));continue
+        from bs4 import NavigableString
+        spans=[]
+        for t in tag.descendants:
+            if not isinstance(t,NavigableString): continue
+            if not str(t).strip(): 
+                if spans: spans.append((" ",None))
+                continue
+            a=t.find_parent("a")
+            link=urljoin(url,a.get("href","")) if a and a.get("href") else None
+            if link and urlsplit(link).scheme!="https": link=None
+            spans.append((str(t),link))
+        if spans: blocks.append(("rich",spans,tag.name))
+    if sum(len(text_of(t)) for t in body.select("p,h2,h3,blockquote,li"))<120: raise ValueError("Texto original possivelmente incompleto")
     audio=[]
-    for a in s.select(".noticia-play-btns a.btn-download-audio, .noticia-play-btns button[data-source], audio[src], audio source[src]"):
+    sel=".noticia-play-btns a.btn-download-audio, .noticia-play-btns button[data-source]" if source=="Radioagência Nacional" else "audio[src], audio source[src]"
+    audio_root=s if source=="Radioagência Nacional" else (s.select_one("#audio") or body)
+    for a in audio_root.select(sel):
         u=a.get("data-source") or a.get("href") or a.get("src")
-        if u: audio.append(urljoin(url,u))
+        if u: audio.append(urljoin(url,u).split("?")[0])
     audio+= [x.href for x in e.get("enclosures",[]) if x.get("type","").startswith("audio/")]
-    if audio or source=="Radioagência Nacional": raise ValueError("Áudio original exige validação de direitos e importação integral")
-    sub=s.select_one(".linha-fina-noticia, .subtitulo, .subtitle")
-    return pars,author,urljoin(url,src),caption,sub.get_text(" ",strip=True) if sub else ""
+    audio=list(dict.fromkeys(audio))
+    if source=="Radioagência Nacional" and not audio: raise ValueError("Áudio original ausente")
+    for u in audio:
+        if not ((source=="Radioagência Nacional" and urlsplit(u).hostname=="audios.ebc.com.br") or (source=="Agência Senado" and urlsplit(u).hostname=="www12.senado.leg.br")):
+            raise ValueError("Direitos do áudio não confirmados")
+    sub=s.select_one(".linha-fina-noticia, .resumo-noticia-conteudo, .subtitulo, .subtitle")
+    return blocks,author,urljoin(url,cover),caption,text_of(sub),audio
+def render_blocks(blocks):
+    nodes=[]
+    for b in blocks:
+        if b[0]=="image":
+            f=media(b[1],"IMAGE")
+            info=f.get("media",{}).get("image",{})
+            width=info.get("width"); height=info.get("height")
+            if not width or not height: raise ValueError("Dimensões da imagem não confirmadas")
+            nodes.append({"type":"IMAGE","nodes":[],"imageData":{"containerData":{"width":{"size":"CONTENT"},"alignment":"CENTER"},"image":{"src":{"id":f["id"]},"width":width,"height":height},"altText":b[3]}})
+            nodes.append(para("Crédito: "+b[2]))
+        elif b[0]=="rich":
+            parts=[para(t,u)["nodes"][0] for t,u in b[1]]
+            if b[2] in ("h2","h3","h4"): nodes.append({"type":"HEADING","nodes":parts,"headingData":{"level":int(b[2][1])}})
+            else: nodes.append({"type":"PARAGRAPH","nodes":parts,"paragraphData":{}})
+        else: nodes.append(para(b[1]))
+    return nodes
 def run():
     cats=api("GET","blog/v3/categories?paging.limit=100")["categories"]
     pt={c["label"]:c["id"] for c in cats if c.get("language")=="pt"}
@@ -130,30 +193,48 @@ def run():
                     slug="agencia-"+prefix+"-"+hashlib.sha256(canonical.encode()).hexdigest()[:14]+"-"+norm(title).replace(" ","-")[:60].strip("-")
                     if norm(title) in titles or slug in slugs: dups+=1; continue
                     # Only use explicit feed editorial labels, not guessed keyword classification.
-                    mapping={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","internacional":"Mundo","direitos humanos":"Sociedade","geral":"Notícias"}
+                    mapping={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","internacional":"Mundo","direitos humanos":"Sociedade","seguranca":"Segurança","seguranca publica":"Segurança","inovacao":"Tecnologia","esporte":"Esportes","trabalho e emprego":"Economia","relacoes exteriores":"Política","planalto":"Política","gestao":"Política","previdencia":"Sociedade","povos indigenas":"Sociedade","social e politicas publicas":"Sociedade","tecnologia e telecomunicacao":"Tecnologia","infraestrutura":"Infraestrutura","mulheres":"Mulher","geral":"Notícias"}
                     labels={mapping[norm(t.get("term",""))] for t in e.get("tags",[]) if norm(t.get("term","")) in mapping}
                     labels.discard("Notícias")
                     if not labels:
-                        section=norm(urlsplit(canonical).path.split("/")[1])
+                        parts=urlsplit(canonical).path.strip("/").split("/")
+                        section=norm(parts[1] if prefix=="radio" and len(parts)>1 else parts[0])
                         if section in mapping and mapping[section]!="Notícias": labels.add(mapping[section])
                     if not labels and prefix in ("camara","senado"): labels.add("Política")
                     if not labels and prefix=="gov":
                         # Consult official article metadata rather than guessing from headline.
                         doc=BeautifulSoup(download(canonical).content,"html.parser")
-                        for tag in doc.select("meta[property=\"article:section\"], meta[name=\"keywords\"], .breadcrumb a, .subject a"):
+                        for tag in doc.select("meta[property=\"article:section\"], meta[name=\"keywords\"], .tema-noticia, .breadcrumb a, .subject a"):
                             for term in (tag.get("content") or tag.get_text(" ",strip=True)).split(","):
                                 if norm(term) in mapping and mapping[norm(term)]!="Notícias": labels.add(mapping[norm(term)])
                     if not labels and prefix=="stf": labels.add("Judiciário")
                     if not labels: raise ValueError("Categoria temática não confirmada")
-                    if prefix in ("camara","senado","stf","gov","ibge") and "Mundo" not in labels: labels.add("Brasil")
+                    if prefix in ("brasil","radio","camara","senado","gov") and "Mundo" not in labels: labels.add("Brasil")
                     if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
-                    pars,author,cover,caption,sub=extract(e,source,selector)
+                    blocks,author,cover,caption,sub,audio=extract(e,source,selector)
                     date=date_of(e)
                     m=media(cover,"IMAGE")
                     nodes=[para(f"{author} | {source} | {date}")]
                     if sub: nodes.append(para(sub))
-                    nodes+= [para("Crédito da imagem: "+caption)]+[para(p) for p in pars]+[para("Fonte e matéria original: "+source,canonical)]
+                    for u in audio:
+                        # Radioagência and Rádio Senado expressly permit reproduction with attribution.
+                        check=requests.get(u,stream=True,timeout=20)
+                        try:
+                            check.raise_for_status()
+                            if not check.headers.get("Content-Type","").lower().startswith("audio/"): raise ValueError("Formato de áudio não confirmado")
+                            if not next(check.iter_content(4096),b""): raise ValueError("Áudio vazio")
+                        finally: check.close()
+                        a=media(u,"AUDIO")
+                        audio_info=a.get("media",{}).get("audio",{})
+                        if not audio_info.get("duration") or not a.get("sizeInBytes"): raise ValueError("Duração ou tamanho do áudio não confirmado")
+                        audio_url="https://music.wixstatic.com/mp3/"+a["id"]+".mp3"
+                        with requests.get(audio_url,stream=True,timeout=20) as ar:
+                            ar.raise_for_status()
+                            if not next(ar.iter_content(4096),b""): raise ValueError("Áudio Wix vazio")
+                        label="Áudio original da "+source
+                        nodes.extend([para(label,audio_url),para("Créditos: "+("Rádio Senado" if source=="Agência Senado" else source)+" | "+author)])
+                    nodes+= [para("Crédito da imagem: "+caption)]+render_blocks(blocks)+[para("Fonte e matéria original: "+source,canonical)]
                     post={"title":title,"memberId":AUTHOR,"slug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}}
                     if sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: elegível em teste, sem publicação",source); continue
