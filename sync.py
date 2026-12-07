@@ -153,7 +153,7 @@ def curated_cover(e,source):
         return commons_image("Forest landscape after wildfire.jpg","Paisagem florestal após incêndio, Botucatu (SP), foto de arquivo")
     if re.search(r"\b(tv brasil|televisao|programacao infantil)\b",headline):
         return commons_image("Câmera - RBS TV Pelotas 2.jpg","Câmera de televisão em imagem de arquivo; não representa o estúdio da TV Brasil")
-    if source=="Agência Senado" and ("/audios/" in e.link or "/materias/" in e.link):
+    if source=="Agência Senado" and any(x in e.link for x in ("/audios/","/materias/","/infomaterias/","/especiais/")):
         return commons_image("Plenário do Senado (54471612026).jpg","Plenário do Senado Federal em foto de arquivo; não representa a sessão atual")
     raise ValueError("Não há capa alternativa licenciada e pertinente")
 def alternate_cover(e,source):
@@ -217,6 +217,34 @@ def extract(e,source,selector):
     if urlsplit(url).scheme!="https": raise ValueError("URL não HTTPS")
     s=BeautifulSoup(download(url).content,"html.parser")
     body=s.select_one(selector)
+    special_credit=""
+    # Senate's special long-form reports use a separate template.
+    if source=="Agência Senado" and "/especiais/" in url:
+        special=s.select_one(".container-infomateria")
+        if special:
+            for tag in special.select("p"):
+                if re.match(r"^\s*Reportagem\s*:",text_of(tag),re.I):
+                    special_credit=text_of(tag);break
+            for tag in special.select("nav, .navbar-sticky--sociais, .navbarx, .modal, .header-paralax, .suspen-menu-info--social, script, style, button"):
+                if tag.parent:tag.decompose()
+            # Preserve the report's text and embedded material in original order.
+            body=special
+    # Infomaterias are linked AMP stories; the outer page is just a wrapper.
+    if source=="Agência Senado" and "/infomaterias/" in url:
+        frame=s.select_one("iframe.JanelaEmbed[src]")
+        if frame:
+            story_url=urljoin(url,frame["src"])
+            if urlsplit(story_url).scheme=="https" and urlsplit(story_url).hostname=="webstories.senado.leg.br":
+                story=BeautifulSoup(download(story_url).content,"html.parser")
+                original=story.select_one("amp-story")
+                if original and original.get("publisher")=="Agência Senado":
+                    body=s.new_tag("div")
+                    for page in original.select("amp-story-page"):
+                        for t in page.select("h1,h2,h3,p"):
+                            if text_of(t) and norm(text_of(t))!=norm(e.title):body.append(BeautifulSoup(str(t),"html.parser").find(t.name))
+                    # Original story remains available in its designed format, including images.
+                    p=s.new_tag("p");link=s.new_tag("a",href=story_url);link.string="Veja a reportagem visual original da Agência Senado.";p.append(link);body.append(p)
+                    special_credit="Agência Senado (reportagem visual; créditos individuais no conteúdo original)"
     if source=="Agência Senado" and "/audios/" in url:
         body=s.select_one("#audio")
         if body:
@@ -239,7 +267,7 @@ def extract(e,source,selector):
     if not permitted and not any(x in page for x in ["reproducao e gratuita desde que citada a fonte","reproducao autorizada","reproducao permitida desde que citada a fonte","reproducao das noticias e autorizada"]):
         raise ValueError("Autorização integral não confirmada")
     by=s.select_one(".autor-noticia, .assinatura-noticia-conteudo, .autor, [rel=author], .author, .documentByLine")
-    author=text_of(by) or e.get("author","")
+    author=special_credit or text_of(by) or e.get("author","")
     if not author and source=="Agência Senado" and "/audios/" in url: author="Rádio Senado"
     if not author and source=="Agência Senado" and "/videos/" in url: author="TV Senado"
     if not author: raise ValueError("Autoria não localizada")
@@ -400,7 +428,7 @@ def run():
     titles={norm(p.get("title","")) for p in existing}
     slugs={p.get("slug") or p.get("seoSlug") or "" for p in existing}
     hashes={m.group(0) for s in slugs if (m:=re.match(r"agencia-[a-z]+-[0-9a-f]{14}-",s))}
-    failures=published=technical=feeds_ok=0
+    failures=published=technical=feeds_ok=media_only=0
     for prefix,source,url,selector in FEEDS:
         count=dups=0
         try:
@@ -421,6 +449,8 @@ def run():
                     slug="agencia-"+prefix+"-"+hashlib.sha256(canonical.encode()).hexdigest()[:14]+"-"+norm(title).replace(" ","-")[:60].strip("-")
                     stable=slug.split("-",3)[0]+"-"+slug.split("-",3)[1]+"-"+slug.split("-",3)[2]+"-"
                     if norm(title) in titles or slug in slugs or stable in hashes: dups+=1; continue
+                    if prefix=="gov" and urlsplit(canonical).path.startswith("/distribuicao/"):
+                        media_only+=1; logging.info("Agência Gov: material bruto audiovisual, não reportagem textual | %s",canonical);continue
                     # Only use explicit feed editorial labels, not guessed keyword classification.
                     mapping={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","internacional":"Mundo","direitos humanos":"Sociedade","seguranca":"Segurança","seguranca publica":"Segurança","inovacao":"Tecnologia","esporte":"Esportes","trabalho e emprego":"Economia","relacoes exteriores":"Política","planalto":"Política","gestao":"Política","previdencia":"Sociedade","povos indigenas":"Sociedade","social e politicas publicas":"Sociedade","tecnologia e telecomunicacao":"Tecnologia","infraestrutura":"Infraestrutura","mulheres":"Mulher","geral":"Notícias"}
                     labels={mapping[norm(t.get("term",""))] for t in e.get("tags",[]) if norm(t.get("term","")) in mapping}
@@ -492,6 +522,6 @@ def run():
                     logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
-    logging.info("Publicados e verificados=%d; pendências=%d",published,failures)
+    logging.info("Publicados e verificados=%d; pendências=%d; materiais brutos audiovisuais separados=%d",published,failures,media_only)
     if technical or not feeds_ok: raise SystemExit(1)
 if __name__=="__main__": run()
