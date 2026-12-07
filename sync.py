@@ -115,9 +115,9 @@ def commons_image(filename,description):
 @lru_cache(maxsize=128)
 def search_commons(title):
     # Search only openly licensed repositories; match substantive terms, not arbitrary results.
-    stop=set("para com sem sobre entre depois contra pelo pela pelos pelas brasil agencia governo federal nacional nesta neste nesta novo nova novas novos mais sera foram hoje noticia".split())
+    stop=set("para com sem sobre entre depois contra pelo pela pelos pelas brasil agencia governo federal nacional nesta neste nesta novo nova novas novos mais sera foram hoje noticia pernambuco estado estados abre abertura credito creditos suplementar suplementares milhao milhoes bilhao bilhoes reais secretaria ministerio recurso recursos valor valores publica publicacao anunciou anuncia divulga divulgou medida medidas programa projeto publica aprovado aprova aprovada".split())
     terms=[t for t in norm(title).split() if len(t)>3 and t not in stop and not t.isdigit()]
-    if not terms: raise ValueError("Tema sem termos de busca suficientes")
+    if len(set(terms))<2: raise ValueError("Tema sem termos de busca específicos suficientes; usar ilustração editorial")
     queries=[" ".join(terms[:6])," ".join(terms[:3])," ".join(terms[:2])," ".join(terms[:2])+" Brazil"]
     for q in dict.fromkeys(queries):
         try:
@@ -135,7 +135,7 @@ def search_commons(title):
                 if any(x in norm(val("Restrictions")+" "+val("Permission")) for x in ["non commercial","no derivatives","all rights reserved","copyrighted"]): continue
                 description=item.get("title","").removeprefix("File:")
                 match=set(terms)&set(norm(description+" "+val("ImageDescription")).split())
-                if len(match)<min(2,len(set(terms))): continue
+                if len(match)<2 or not (match&set(terms[:3])): continue
                 caption=f"Imagem ilustrativa/de arquivo, não registra necessariamente o fato noticiado. Autor: {author}. Fonte: {page_url}. Licença: {name} ({license_url})."
                 return file_url,caption,description
         except Exception as ex:
