@@ -348,12 +348,55 @@ def render_blocks(blocks,credits):
             else: nodes.append({"type":"PARAGRAPH","nodes":parts,"paragraphData":{}})
         else: nodes.append(para(b[1]))
     return nodes
+def repair_missing_covers(posts,categories):
+    repaired=0
+    for p in posts:
+        slug=p.get("slug","")
+        if not slug.startswith("agencia-"): continue
+        if p.get("media",{}).get("wixMedia",{}).get("image",{}).get("id"): continue
+        try:
+            draft=api("GET","blog/v3/draft-posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+            if draft.get("hasUnpublishedChanges"): 
+                logging.warning("Capa não alterada: rascunho editorial pendente %s",p["id"]);continue
+            rich=draft.get("richContent") or {}
+            nodes=rich.get("nodes") or []
+            if not nodes: raise RuntimeError("Não foi possível preservar o conteúdo existente")
+            label_by_id={v:k for k,v in categories.items()}
+            labels={label_by_id[x] for x in p.get("categoryIds",[]) if x in label_by_id}
+            def plain(n):return n.get("textData",{}).get("text") or "".join(plain(x) for x in n.get("nodes",[]))
+            source_url=""
+            for n in nodes:
+                if plain(n).startswith(("Fonte e matéria original:","Agência de origem:")):
+                    for child in n.get("nodes",[]):
+                        for d in child.get("textData",{}).get("decorations",[]):
+                            if d.get("type")=="LINK": source_url=d.get("linkData",{}).get("link",{}).get("url",source_url)
+            e=feedparser.FeedParserDict(title=p["title"],link=source_url or "https://www.oestopim.com.br")
+            source=next((x[1] for x in FEEDS if slug.startswith("agencia-"+x[0]+"-")),"Agência de notícias")
+            m,credit=resolve_cover(e,source,"","",labels)
+            replacement=para("Imagem de capa: "+credit)
+            found=False
+            for i,n in enumerate(nodes):
+                if plain(n).startswith(("Imagem de capa: Sem fotografia autorizada","Crédito da imagem: Sem fotografia autorizada")):
+                    nodes[i]=replacement;found=True;break
+            if not found:
+                if not any(plain(n)=="CRÉDITOS E FONTES ORIGINAIS" for n in nodes):nodes.append(para("CRÉDITOS E FONTES ORIGINAIS"))
+                nodes.append(replacement)
+            if os.environ.get("ENABLE_PUBLISH")!="true": continue
+            api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":{"id":p["id"],"memberId":p["memberId"],"richContent":{**rich,"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}},"action":"UPDATE_PUBLISH"})
+            live=api("GET","blog/v3/posts/"+p["id"])["post"]
+            if not live.get("media",{}).get("wixMedia",{}).get("image",{}).get("id"):raise RuntimeError("Capa recuperada não confirmada")
+            repaired+=1;logging.info("Capa histórica recuperada e verificada %s",p["id"])
+        except Exception as ex:
+            logging.error("Falha na recuperação da capa %s: %s",p["id"],str(ex))
+    logging.info("Capas históricas recuperadas=%d",repaired)
 def run():
     cats=api("GET","blog/v3/categories?paging.limit=100")["categories"]
     pt={c["label"]:c["id"] for c in cats if c.get("language")=="pt"}
     en={c["label"]:c["id"] for c in cats if c.get("language")=="en"}
     if not pt: raise RuntimeError("Categorias pt não encontradas")
-    existing=list(pages("blog/v3/posts/query","posts"))+list(pages("blog/v3/draft-posts/query","draftPosts"))
+    live_posts=list(pages("blog/v3/posts/query","posts"))
+    repair_missing_covers(live_posts,pt)
+    existing=live_posts+list(pages("blog/v3/draft-posts/query","draftPosts"))
     titles={norm(p.get("title","")) for p in existing}
     slugs={p.get("slug") or p.get("seoSlug") or "" for p in existing}
     hashes={m.group(0) for s in slugs if (m:=re.match(r"agencia-[a-z]+-[0-9a-f]{14}-",s))}
