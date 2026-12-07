@@ -512,7 +512,7 @@ def run():
     titles={norm(p.get("title","")) for p in existing}
     slugs={p.get("slug") or p.get("seoSlug") or "" for p in existing}
     hashes={m.group(0) for s in slugs if (m:=re.match(r"agencia-[a-z]+-[0-9a-f]{14}-",s))}
-    failures=published=technical=feeds_ok=media_only=0
+    failures=published=technical=feeds_ok=media_only=review_drafts=0
     for prefix,source,url,selector in FEEDS:
         count=dups=0
         try:
@@ -555,7 +555,39 @@ def run():
                     if prefix in ("brasil","radio","camara","senado","gov") and "Mundo" not in labels: labels.add("Brasil")
                     if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
-                    blocks,author,cover,caption,sub,audio=extract(e,source,selector)
+                    try:
+                        blocks,author,cover,caption,sub,audio=extract(e,source,selector)
+                    except ValueError as ex:
+                        # Keep rights-pending items in the native editorial queue, never as
+                        # publicly visible generic articles or unauthorized full-text copies.
+                        if not any(term in str(ex) for term in ("Texto de parceiro externo","Autorização integral não confirmada","Restrição expressa de reprodução")):
+                            raise
+                        date=date_of(e)
+                        original_author=e.get("author","") or "Consultar assinatura na fonte original"
+                        m,caption=resolve_cover(e,source,"","",labels)
+                        nodes=[para("REVISÃO EDITORIAL — confirmar direitos de reprodução antes de publicar."),
+                               para("Consultar o texto integral na publicação original",canonical),
+                               para("CRÉDITOS E FONTES ORIGINAIS"),
+                               para("Autoria original: "+original_author),
+                               para("Agência de origem: "+source,canonical),
+                               para("Publicação original: "+date),
+                               para("Imagem de capa: "+caption),
+                               para("Observação editorial: "+str(ex)),
+                               para("Fonte e matéria original: "+source,canonical)]
+                        draft={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}}
+                        if os.environ.get("ENABLE_PUBLISH")!="true":
+                            logging.info("%s: pauta para revisão de direitos em teste",source)
+                            continue
+                        d=api("POST","blog/v3/draft-posts",{"draftPost":draft,"publish":False})["draftPost"]
+                        saved=api("GET","blog/v3/draft-posts/"+d["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+                        if saved.get("seoSlug",saved.get("slug"))!=slug or not set(ids).issubset(saved.get("categoryIds",[])):
+                            raise RuntimeError("Rascunho para revisão não verificado")
+                        if original_source(saved.get("richContent",{}).get("nodes",[]))!=canonical:
+                            raise RuntimeError("Fonte do rascunho não verificada")
+                        titles.add(norm(title));slugs.add(slug);hashes.add(stable)
+                        review_drafts+=1
+                        logging.info("%s: rascunho editorial de direitos registrado %s | %s",source,d["id"],canonical)
+                        continue
                     date=date_of(e)
                     m,caption=resolve_cover(e,source,cover,caption,labels)
                     credits=[("Autoria original",author,None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
@@ -606,6 +638,6 @@ def run():
                     logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
-    logging.info("Publicados e verificados=%d; pendências=%d; materiais brutos audiovisuais separados=%d",published,failures,media_only)
+    logging.info("Publicados e verificados=%d; pendências=%d; materiais audiovisuais=%d; rascunhos para revisão de direitos=%d",published,failures,media_only,review_drafts)
     if technical or not feeds_ok: raise SystemExit(1)
 if __name__=="__main__": run()
