@@ -921,6 +921,11 @@ def run():
                 entries=[feedparser.FeedParserDict(title=BeautifulSoup(x["title"]["rendered"],"html.parser").get_text(),link=x["link"],published_parsed=datetime.fromisoformat(x["date_gmt"]).timetuple()) for x in rows]
             if not entries: raise ValueError("RSS vazio ou inválido")
             feeds_ok+=1
+            dated=[(e.get("published_parsed") or e.get("updated_parsed"),e.get("title","")) for e in entries]
+            dated=[(d,t) for d,t in dated if d]
+            if dated:
+                latest,title_latest=max(dated,key=lambda x:x[0])
+                logging.info("%s: item mais recente no RSS=%s | %s",source,datetime(*latest[:6],tzinfo=timezone.utc).isoformat(),title_latest)
             for e in entries:
                 count+=1
                 try:
@@ -1026,12 +1031,14 @@ def run():
                     if isinstance(ex,(RuntimeError,requests.RequestException)): technical+=1
                     logging.warning("%s: pendência %s | %s",source,str(ex),e.get("link",""))
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
-        except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
+        except Exception as ex:
+            failures+=1;technical+=1;logging.error("%s: %s",source,str(ex))
     repair_incomplete_posts(existing,entries_by_url,live_ids)
     audit_cover_files(live_posts)
     repair_missing_covers(live_posts,pt)
     repair_internal_images(live_posts,entries_by_url)
     logging.info("Publicados e verificados=%d; com áudio=%d; rascunhos aguardando áudio=%d; pendências=%d; materiais audiovisuais=%d; rascunhos para revisão de direitos=%d",published,audio_published,audio_drafts,failures,media_only,review_drafts)
-    if technical or not feeds_ok: raise SystemExit(1)
+    logging.info("Saúde da coleta: feeds consultados=%d/%d; falhas técnicas=%d",feeds_ok,len(FEEDS),technical)
+    if technical or feeds_ok!=len(FEEDS): raise SystemExit(1)
 if __name__=="__main__": run()
 
