@@ -129,6 +129,9 @@ def run():
     ids=[pt[l] for l in sorted(labels)];ids+=[en[l] for l in sorted(labels) if l in en and en[l] not in ids][:10-len(ids)]
     e=feedparser.FeedParserDict(title=title,link=act["url"])
     m,caption=resolve_cover(e,"Diário Oficial de Pernambuco","","",labels)
+    if not m:
+        logging.warning("DOE: fotografia pertinente indisponível; não publicar arte de aviso nem matéria sem capa.")
+        return
     nodes=[para(p["text"]) for p in article["paragraphs"]]
     nodes.append(para("CRÉDITOS E FONTES ORIGINAIS"))
     nodes.extend([para("Autoria original: Redação do O Estopim — produção assistida pela IA do Wix"),para("Agência de origem: Diário Oficial do Estado de Pernambuco (CEPE)",act["url"]),para("Publicação original: "+act["edition"]),para("Imagem de capa: "+caption),para("Fonte e matéria original: Diário Oficial, página "+str(act["page"])+" — "+act["act"],act["url"])])
