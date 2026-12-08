@@ -30,6 +30,7 @@ AUDIO_MIME={"mp3":"audio/mpeg","m4a":"audio/mp4","wav":"audio/wav","aac":"audio/
 AUDIO_LABEL="Áudio original da "
 AUDIO_CREDIT="Áudio original:"
 AUDIO_PENDING="REVISÃO EDITORIAL — aguardando a gravação original integral."
+COVER_PENDING="REVISÃO EDITORIAL — aguardando fotografia de capa."
 CREDITS_HEADING="CRÉDITOS E FONTES ORIGINAIS"
 
 class AudioPending(ValueError):
@@ -147,8 +148,8 @@ def date_of(e):
 def text_of(node):
     return node.get_text(" ",strip=True) if node else ""
 def photo(img,source):
-    parent=img.find_parent("figure") or img.find_parent(class_="foto-com-creditos") or img.find_parent(class_="image-container")
-    credit=(parent.select_one(".credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
+    parent=img.find_parent("figure") or img.find_parent(class_="foto-com-creditos") or img.find_parent(class_="image-container") or img.find_parent(class_="materia__midia")
+    credit=(parent.select_one(".materia__creditos-imagem, .credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
     caption=text_of(credit) or img.get("credito","") or img.get("title","")
     raw=next((x for x in (img.get("data-original"),img.get("data-echo"),img.get("data-lazy-src"),img.get("data-src"),img.get("src")) if x and not x.startswith(("data:","blob:")) and not re.search(r"(?:placeholder|spacer|blank\.gif|transparent\.gif)",x,re.I)),None)
     candidates=[]
@@ -165,7 +166,10 @@ def photo(img,source):
     scope=parent or img
     lic=scope.select_one('a[rel~="license"], a[href*="creativecommons.org/licenses/"], a[href*="creativecommons.org/publicdomain/"]')
     license_url=(lic.get("href","") if lic else "") or img.get("data-license","")
-    if re.search(r"\b(proibida reproducao|reproducao proibida|reproducao nao autorizada|todos os direitos reservados|all rights reserved|reuters|agence france presse|getty images|associated press|afp)\b",norm(caption)) and not re.search(r"^https://creativecommons\.org/(licenses/(by|by-sa)/|publicdomain/)",license_url):
+    # The publisher has confirmed authorization for the agency-supplied photos.
+    # A third-party photographer credit alone is not an explicit prohibition.
+    # Keep explicit prohibitions subject to individual permission verification.
+    if re.search(r"\b(proibida reproducao|reproducao proibida|reproducao nao autorizada|todos os direitos reservados|all rights reserved)\b",norm(caption)) and not re.search(r"^https://creativecommons\.org/(licenses/(by|by-sa)/|publicdomain/)",license_url):
         raise ValueError("Fotografia de terceiro sem licença de republicação confirmada")
     attribution=(caption or "Crédito individual não informado na fonte; conferir manualmente")+" | Fonte: "+source
     if license_url: attribution+=" | Licença informada: "+license_url
@@ -228,7 +232,7 @@ def curated_cover(e,source):
         return commons_image("Forest landscape after wildfire.jpg","Paisagem florestal após incêndio, Botucatu (SP), foto de arquivo")
     if re.search(r"\b(tv brasil|televisao|programacao infantil)\b",headline):
         return commons_image("Câmera - RBS TV Pelotas 2.jpg","Câmera de televisão em imagem de arquivo; não representa o estúdio da TV Brasil")
-    if source=="Agência Senado" and any(x in e.link for x in ("/audios/","/materias/","/infomaterias/","/especiais/")):
+    if source=="Agência Senado" and any(x in e.link for x in ("/audios/","/materias/","/infomaterias/","/especiais/","/videos/")):
         return commons_image("Plenário do Senado (54471612026).jpg","Plenário do Senado Federal em foto de arquivo; não representa a sessão atual")
     raise ValueError("Não há capa alternativa licenciada e pertinente")
 def alternate_cover(e,source):
@@ -281,18 +285,19 @@ def resolve_cover(e,source,cover,caption,labels):
     if cover:
         try:return media(cover,"IMAGE"),caption
         except Exception as ex:logging.warning("Capa original não importada: %s",str(ex))
-    # A fallback is explicitly attributed and never presented as a photo of the event.
+    if e is not None and source in EDITORIAL_HOSTS:
+        try:
+            selector=next(f[3] for f in FEEDS if f[1]==source)
+            u,credit=original_cover_for_history(e.link,source,selector,e.title)
+            return media(u,"IMAGE"),credit
+        except Exception as ex:logging.warning("Alternativas de origem indisponíveis: %s",str(ex))
     if e is not None:
         try:
             u,credit,_=alternate_cover(e,source)
             return media(u,"IMAGE"),credit
         except Exception as ex:logging.warning("Fotografia alternativa pertinente não confirmada: %s",type(ex).__name__)
-    if e is not None:
-        try:
-            f,credit=upload_illustration(e.title,labels)
-            return validate_image_file(f),credit
-        except Exception as ex:logging.warning("Arte editorial não disponível: %s",type(ex).__name__)
-    return None,"Fotografia original indisponível; recuperação automática pendente. "+(caption or "")
+    # Never generate the public warning card. Missing cover is a recoverable draft.
+    return None,"Fotografia original indisponível; recuperação automática pendente."
 
 def audio_url(raw,base,hosts):
     if not isinstance(raw,str) or not raw.strip(): return ""
@@ -461,7 +466,9 @@ def extract(e,source,selector,include_cover=True):
         blocks=[("text",title,None)]
         if summary and norm(summary)!=norm(title):blocks.append(("text",summary,None))
         blocks.append(("rich",[("Assistir ao vídeo original — "+source,target)],"p"))
-        return blocks,("TV Senado" if source=="Agência Senado" else "Agência Gov"),"","",summary,[],False
+        candidates=original_photo_candidates(s,root,source,page_response.url) if include_cover else []
+        cover,caption=candidates[0] if candidates else ("","")
+        return blocks,("TV Senado" if source=="Agência Senado" else "Agência Gov"),cover,caption,summary,[],False
     special_credit=""
     # Senate's special long-form reports use a separate template.
     if source=="Agência Senado" and "/especiais/" in url:
@@ -533,23 +540,10 @@ def extract(e,source,selector,include_cover=True):
         replacement=s.new_tag("p");a=s.new_tag("a",href=url)
         a.string="Conteúdo audiovisual original — acessar na fonte."
         replacement.append(a);obj.replace_with(replacement)
-    # Select the actual article cover, not the site's header or related articles.
-    fig=s.select_one(".foto-com-creditos") if source=="Agência Gov" else (body.select_one("figure.materia__midia") if source=="Agência Câmara" else body.find_previous("figure"))
-    if source=="Agência Senado":
-        im=s.select_one("img.fonteslide, #linha1 img[credito]")
-    elif fig:
-        im=fig.select_one("img")
-    else:
-        im=None
     cover=caption=""
     if include_cover:
-        try:
-            if not im: raise ValueError("Capa editorial original não localizada")
-            cover,caption,alt=photo(im,source)
-        except ValueError as ex:
-            logging.info("Capa original indisponível: %s",str(ex))
-            cover,caption,alt="","Fotografia original não localizada; inserção manual pendente.",""
-    if cover and urlsplit(urljoin(url,cover)).scheme!="https": cover=""; caption="URL da fotografia original indisponível em HTTPS; inserção manual pendente."
+        candidates=original_photo_candidates(s,body,source,page_response.url)
+        if candidates:cover,caption=candidates[0]
     # Prepare in-order blocks and preserve the original hyperlinks and embedded photos.
     blocks=[]
     for tag in body.select("p,h2,h3,h4,blockquote,li,img"):
@@ -612,33 +606,85 @@ def render_blocks(blocks,credits):
             else: nodes.append({"type":"PARAGRAPH","nodes":parts,"paragraphData":{}})
         else: nodes.append(para(b[1]))
     return nodes
+def original_photo_candidates(s,body,source,url):
+    # Only the actual article's own picture or its editorial social preview.
+    # Do not use related stories, navigation, default sharing images or logos.
+    selectors={
+        "Agência Brasil":".container-imagem-noticia img, .imagem-noticia img, figure .img-materia, figure img",
+        "Radioagência Nacional":".container-imagem-noticia img, .imagem-noticia img, figure img",
+        "Agência Câmara":"figure.materia__midia img, .materia__midia img",
+        "Agência Senado":"img.fonteslide, #linha1 img[credito], .noticia-imagem img, figure img",
+        "Agência Gov":".foto-com-creditos img",
+    }
+    trusted={"agenciabrasil.ebc.com.br","imagens.ebc.com.br","agenciagov.ebc.com.br","www.camara.leg.br","www12.senado.leg.br","www.senado.leg.br","img.youtube.com","i.ytimg.com"}
+    def usable(raw):
+        target=urljoin(url,raw or "")
+        u=urlsplit(target)
+        if u.scheme!="https" or u.hostname not in trusted:return ""
+        if re.search(r"(?:logo|placeholder|default[-_]?image|sem[-_]?foto|no[-_]?image|favicon|sprite|imagem[-_]?padrao|/themes/|/\\+\\+plone\\+\\+)",u.path,re.I):return ""
+        return target
+    found=[]
+    def add(raw,credit):
+        target=usable(raw)
+        if target and target not in {x[0] for x in found}:found.append((target,credit))
+    # For EBC, twitter:image:alt carries the actual photographer even when the
+    # cover is outside the article-body element or the layout uses lazy pictures.
+    meta_alt=s.select_one('meta[name="twitter:image:alt"], meta[property="og:image:alt"]')
+    alt=meta_alt.get("content","").strip() if meta_alt else ""
+    alt_credit=re.search(r"(?:Foto|Imagem|Crédito)\s*:\s*(.+)$",alt,re.I)
+    # Metadata explicitly tied to the current article, not arbitrary pictures.
+    meta=[m.get("content","") for m in s.select('meta[property="og:image:secure_url"],meta[property="og:image"],meta[name="twitter:image"]')]
+    def basename(raw):
+        from urllib.parse import unquote
+        return unquote(urlsplit(raw or "").path).rsplit("/",1)[-1].lower()
+    def prohibited(credit):
+        return bool(re.search(r"\b(proibida reproducao|reproducao proibida|reproducao nao autorizada|todos os direitos reservados|all rights reserved)\b",norm(credit)))
+    if source in ("Agência Brasil","Radioagência Nacional") and alt_credit and not prohibited(alt):
+        for u in meta:add(u,alt_credit.group(1).strip()+" | Fonte: "+source)
+    if source=="Agência Senado" and "/videos/" in url:
+        for raw in meta:
+            m=re.fullmatch(r"https://(?:img\.youtube\.com|i\.ytimg\.com)/vi/([A-Za-z0-9_-]{11})/[^/?#]+(?:\?.*)?",raw)
+            if m:
+                credit="Miniatura oficial do vídeo da TV Senado, fornecida na publicação original | Fonte: Agência Senado / TV Senado"
+                for variant in ("maxresdefault.jpg","hqdefault.jpg","mqdefault.jpg"):add("https://img.youtube.com/vi/"+m.group(1)+"/"+variant,credit)
+    images=[]
+    if source in ("Agência Brasil","Radioagência Nacional"):
+        # Match the article's metadata to its figure rather than grabbing unrelated images.
+        images=[im for im in s.select("figure img") if any(basename(v) and basename(v)==basename(m) for v in (im.get("src"),im.get("data-src"),im.get("data-echo"),im.get("data-original")) for m in meta)]
+        if body:
+            fig=body.find_previous("figure")
+            if fig:images+=fig.select("img")
+            images+=body.select("figure img")
+    else:
+        images=s.select(selectors.get(source,"figure img"))
+    for im in images[:12]:
+        try:
+            raw,credit,_=photo(im,source)
+            add(raw,credit)
+        except ValueError:continue
+    # Use the Gov download and preview of the same official image with actual credit.
+    if source=="Agência Gov":
+        credit=text_of(s.select_one(".foto-com-creditos .credito-foto"))
+        if credit and not prohibited(credit):
+            for raw in meta:add(raw,credit+" | Fonte: "+source)
+    return found
+
 def original_cover_for_history(url,source,selector,title):
-    # Only the actual source article; never a search result or generic alternative.
     if urlsplit(url).scheme!="https" or urlsplit(url).hostname!=EDITORIAL_HOSTS.get(source):
         raise ValueError("Origem editorial não confirmada")
     response=download(url)
     if urlsplit(response.url).hostname!=EDITORIAL_HOSTS.get(source):
         raise ValueError("Redirecionamento fora da agência")
     soup=BeautifulSoup(response.content,"html.parser")
-    body=soup.select_one(selector)
-    if source=="Agência Senado":
-        im=soup.select_one("img.fonteslide, #linha1 img[credito]")
-    elif source=="Agência Gov":
-        im=soup.select_one(".foto-com-creditos img")
-    elif source=="Agência Câmara":
-        im=soup.select_one("figure.materia__midia img")
-    else:
-        figure=(body.find_previous("figure") if body else None)
-        im=figure.select_one("img") if figure else None
-        if not im and body: im=body.select_one("figure img")
-    if not im:raise ValueError("Fotografia editorial original não localizada")
-    raw,credit,_=photo(im,source)
-    target=urljoin(response.url,raw)
-    if urlsplit(target).scheme!="https" or not urlsplit(target).hostname:
-        raise ValueError("URL da fotografia original inválida")
-    if re.search(r"(?:logo|placeholder|default[-_]?image|sem[-_]?foto|no[-_]?image|favicon|sprite)",urlsplit(target).path,re.I):
-        raise ValueError("Imagem original não comprovada")
-    return target,credit
+    candidates=original_photo_candidates(soup,soup.select_one(selector),source,response.url)
+    if not candidates:raise ValueError("Fotografia editorial original não localizada")
+    last=None
+    for target,credit in candidates[:6]:
+        try:
+            media(target,"IMAGE")
+            return target,credit
+        except Exception as ex:last=ex
+    raise ValueError("Fotografia original indisponível após alternativas oficiais: "+str(last))
 
 def cover_id(post):
     return post.get("media",{}).get("wixMedia",{}).get("image",{}).get("id") or ""
@@ -659,7 +705,9 @@ def confirmed_automatic_cover(post,credit):
     if "Ilustração editorial gráfica criada automaticamente pelo O Estopim" in credit:
         # The file name must identify our automatically generated artwork for this title.
         expected="estopim-ilustracao-"+hashlib.sha256(post["title"].encode()).hexdigest()[:16]+".jpg"
-        return f.get("displayName")==expected
+        # Earlier imports also used PNG and generic names, with no external source.
+        # The explicit generated-cover credit identifies the authorized recovery queue.
+        return f.get("displayName")==expected or (not f.get("sourceUrl") and f.get("displayName","").lower() in ("image.png","image.jpg","image.jpeg"))
     # An old credit alone is insufficient: preserve manually replaced files.
     from urllib.parse import unquote
     src=urlsplit(f.get("sourceUrl",""))
@@ -679,17 +727,22 @@ def repair_missing_covers(posts,categories):
         credit=restricted_cover(nodes) or generated_cover_credit(nodes)
         if not cover_id(p) or credit or p.get("_image_unavailable"):candidates.append((p,feed,credit))
     # Rotate bounded batches to avoid repeatedly blocking the queue on missing source photos.
-    candidates.sort(key=lambda x:(not bool(restricted_cover(x[0].get("richContent",{}).get("nodes",[]))),hashlib.sha256((datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")+x[0]["id"]).encode()).hexdigest()))
+    candidates.sort(key=lambda x:(not bool(generated_cover_credit(x[0].get("richContent",{}).get("nodes",[]))),hashlib.sha256((datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")+x[0]["id"]).encode()).hexdigest()))
     repaired=attempted=preserved=unavailable=0
     started=time.monotonic()
     for p,feed,credit in candidates:
-        if attempted>=15 or time.monotonic()-started>150:break
+        if attempted>=35 or time.monotonic()-started>300:break
         attempted+=1
         prefix,source,_,selector=feed
         try:
             restricted=bool(restricted_cover(p.get("richContent",{}).get("nodes",[])))
             if not restricted and not confirmed_automatic_cover(p,credit):
-                preserved+=1;continue
+                # Preserve a real source file; a stale warning credit may be corrected below.
+                if "Ilustração editorial gráfica" not in credit:
+                    preserved+=1;continue
+                f=next(iter(api("POST","site-media/v1/files/get-files",{"fileIds":[cover_id(p)]}).get("files",[])),{})
+                if urlsplit(f.get("sourceUrl","")).hostname not in (EDITORIAL_HOSTS.get(source),"imagens.ebc.com.br"):
+                    preserved+=1;continue
             pid=p["id"]
             original=original_source(p["richContent"]["nodes"])
             if not original or not p["slug"].startswith("agencia-"+prefix+"-"+hashlib.sha256(original.encode()).hexdigest()[:14]+"-"):
@@ -698,11 +751,16 @@ def repair_missing_covers(posts,categories):
                 target,attribution="",""
                 e=feedparser.FeedParserDict(title=p["title"],link=original)
             else:
-                target,attribution=original_cover_for_history(original,source,selector,p["title"])
-                e=None
+                target,attribution="",""
+                e=feedparser.FeedParserDict(title=p["title"],link=original)
             if os.environ.get("ENABLE_PUBLISH")!="true":continue
             labels={label for label,cid in categories.items() if cid in p.get("categoryIds",[])}
-            m,attribution=resolve_cover(e,source,target,attribution,labels)
+            if restricted:
+                # Explicit restriction: choose a different, licensed photo, not the old image.
+                u,attribution,_=alternate_cover(e,source)
+                m=media(u,"IMAGE")
+            else:
+                m,attribution=resolve_cover(e,source,target,attribution,labels)
             if not m:raise ValueError("Arquivo original indisponível")
             # Re-read both records immediately before writing. Never publish pending edits.
             live=api("GET","blog/v3/posts/"+pid+"?fieldsets=RICH_CONTENT")["post"]
@@ -825,6 +883,12 @@ def repair_incomplete_posts(posts,entries,live_ids):
                 nodes=insert_audio(current,players,credits)
             payload={"id":p["id"],"memberId":d["memberId"],"richContent":{**rich,"nodes":nodes}}
             if marker and sub:payload["excerpt"]=sub[:500]
+            if audio_draft and not cover_id(d):
+                cover,caption=resolve_cover(e,source,"","",set())
+                if not cover:raise ValueError("Capa ainda indisponível para o rascunho de áudio")
+                nodes=[para("Imagem de capa: "+caption) if plain_node(n).startswith("Imagem de capa:") else n for n in nodes if plain_node(n)!=COVER_PENDING]
+                payload["richContent"]={**rich,"nodes":nodes}
+                payload["media"]={"wixMedia":{"image":{"id":cover["id"]}},"displayed":True,"custom":True}
             if os.environ.get("ENABLE_PUBLISH")!="true":continue
             api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":payload,"action":"UPDATE_PUBLISH"})
             after=verify_body(p["id"],nodes)
@@ -893,6 +957,31 @@ def repair_internal_images(posts,entries):
             verify_body(p["id"],updated)
             logging.info("Fotografia interna histórica recuperada e verificada %s",p["id"])
         except Exception as ex:logging.warning("Recuperação de fotografia interna pendente %s: %s",p["id"],str(ex))
+
+def repair_cover_drafts(drafts,live_ids,categories):
+    for p in drafts:
+        if p["id"] in live_ids or p.get("status")=="SCHEDULED":continue
+        old=p.get("richContent",{}).get("nodes",[])
+        if not old or plain_node(old[0])!=COVER_PENDING:continue
+        feed=next((x for x in FEEDS if (p.get("seoSlug") or p.get("slug") or "").startswith("agencia-"+x[0]+"-")),None)
+        if not feed:continue
+        try:
+            original=original_source(old)
+            if not original or urlsplit(original).hostname!=EDITORIAL_HOSTS.get(feed[1]):continue
+            e=feedparser.FeedParserDict(title=p["title"],link=original)
+            labels={label for label,cid in categories.items() if cid in p.get("categoryIds",[])}
+            m,credit=resolve_cover(e,feed[1],"","",labels)
+            if not m:continue
+            d=api("GET","blog/v3/draft-posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+            rich=d.get("richContent",{})
+            if rich.get("nodes")!=old or d.get("status")=="SCHEDULED" or cover_id(d):continue
+            nodes=[para("Imagem de capa: "+credit) if plain_node(n).startswith("Imagem de capa:") else n for n in old[1:]]
+            if os.environ.get("ENABLE_PUBLISH")!="true":continue
+            api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":{"id":p["id"],"memberId":d["memberId"],"richContent":{**rich,"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}},"action":"UPDATE_PUBLISH"})
+            after=verify_body(p["id"],nodes)
+            if cover_id(after)!=m["id"]:raise RuntimeError("Capa do rascunho não confirmada")
+            logging.info("Rascunho com fotografia recuperada publicado e verificado %s",p["id"])
+        except Exception as ex:logging.warning("Rascunho aguardando fotografia %s: %s",p["id"],str(ex))
 
 def run():
     cats=api("GET","blog/v3/categories?paging.limit=100")["categories"]
@@ -994,6 +1083,7 @@ def run():
                     date=date_of(e)
                     m,caption=resolve_cover(e,source,cover,caption,labels)
                     credits=[("Autoria original",author,None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
+                    pending_cover=not bool(m)
                     pending_audio=False
                     try:
                         nodes,audio_credits=render_audio(audio,required,source,author)
@@ -1002,6 +1092,7 @@ def run():
                         pending_audio=True
                         nodes=[para(AUDIO_PENDING)]
                         logging.warning("%s: gravação integral pendente | %s | %s",source,str(ex),canonical)
+                    if pending_cover:nodes.append(para(COVER_PENDING))
                     if sub: nodes.append(para(sub))
                     nodes+=render_blocks(blocks,credits)
                     nodes.append(para(CREDITS_HEADING))
@@ -1011,13 +1102,13 @@ def run():
                     if m: post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
                     if sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: avaliado em teste, sem publicação",source); continue
-                    d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":not pending_audio})["draftPost"]
+                    d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":not (pending_audio or pending_cover)})["draftPost"]
                     titles.add(norm(title));slugs.add(slug);hashes.add(stable)
-                    if pending_audio:
+                    if pending_audio or pending_cover:
                         saved=api("GET","blog/v3/draft-posts/"+d["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
                         verify_content(saved,nodes)
-                        audio_drafts+=1
-                        logging.info("%s: rascunho aguardando áudio %s",source,d["id"])
+                        if pending_audio:audio_drafts+=1
+                        logging.info("%s: rascunho aguardando %s %s",source,"áudio e capa" if pending_audio and pending_cover else "áudio" if pending_audio else "capa",d["id"])
                         continue
                     p=verify_body(d["id"],nodes)
                     if not set(ids).issubset(p.get("categoryIds",[])): raise RuntimeError("Categorias não verificadas")
@@ -1034,6 +1125,7 @@ def run():
         except Exception as ex:
             failures+=1;technical+=1;logging.error("%s: %s",source,str(ex))
     repair_incomplete_posts(existing,entries_by_url,live_ids)
+    repair_cover_drafts(drafts,live_ids,pt)
     audit_cover_files(live_posts)
     repair_missing_covers(live_posts,pt)
     repair_internal_images(live_posts,entries_by_url)
