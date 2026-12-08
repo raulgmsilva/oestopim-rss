@@ -67,7 +67,7 @@ def download(url):
             if attempt==2: raise
             time.sleep(2**attempt)
 @lru_cache(maxsize=256)
-def media(url,kind,audio_format=None):
+def import_remote_media(url,kind,audio_format=None):
     name=urlsplit(url).path.split("/")[-1] or "original"
     payload={"url":url,"mediaType":kind,"displayName":name,"private":False}
     if audio_format:
@@ -82,6 +82,64 @@ def media(url,kind,audio_format=None):
         rows=f.get("files",[])
         if rows: d=rows[0]
     raise ValueError("Mídia não confirmada READY")
+def validate_image_file(f):
+    info=f.get("media",{}).get("image",{})
+    info=info.get("image",info)
+    if f.get("operationStatus")!="READY" or not f.get("id") or not int(f.get("sizeInBytes") or 0) or not int(info.get("width") or 0) or not int(info.get("height") or 0):
+        raise ValueError("Imagem sem arquivo ou dimensões válidas")
+    url="https://static.wixstatic.com/media/"+f["id"]
+    with requests.get(url,timeout=15,stream=True,headers={"Range":"bytes=0-2047"}) as r:
+        r.raise_for_status()
+        if not r.headers.get("Content-Type","").lower().startswith("image/") or not next(r.iter_content(2048),b""):
+            raise ValueError("Imagem indisponível no CDN Wix")
+    return f
+
+def upload_original_image(url):
+    from PIL import Image,ImageOps
+    from io import BytesIO
+    # Public original URL only; preserve original bytes when compatible.
+    with requests.get(url,timeout=(8,25),stream=True,headers={"User-Agent":"Mozilla/5.0 (compatible; O Estopim editorial reader/1.0)","Accept":"image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8"}) as r:
+        r.raise_for_status()
+        if urlsplit(r.url).scheme!="https":raise ValueError("Redirecionamento de imagem inseguro")
+        data=bytearray()
+        for chunk in r.iter_content(65536):
+            data.extend(chunk)
+            if len(data)>30*1024*1024:raise ValueError("Imagem excede 30 MB")
+    im=Image.open(BytesIO(data))
+    if min(im.size)<100:raise ValueError("Imagem de origem é miniatura ou rastreador")
+    fmt=im.format
+    im.verify()
+    mime={"JPEG":"image/jpeg","PNG":"image/png","WEBP":"image/webp","GIF":"image/gif"}.get(fmt)
+    if not mime:
+        im=ImageOps.exif_transpose(Image.open(BytesIO(data))).convert("RGB")
+        buf=BytesIO();im.save(buf,format="JPEG",quality=95);data=buf.getvalue();mime="image/jpeg"
+    ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[mime]
+    name="estopim-original-"+hashlib.sha256(bytes(data)).hexdigest()[:20]+"."+ext
+    signed=api("POST","site-media/v1/files/generate-upload-url",{"mimeType":mime,"fileName":name,"sizeInBytes":str(len(data)),"private":False})["uploadUrl"]
+    r=requests.put(signed,data=bytes(data),headers={"Content-Type":mime},timeout=40)
+    r.raise_for_status()
+    f=r.json()["file"]
+    for _ in range(12):
+        if f.get("operationStatus")=="READY":return validate_image_file(f)
+        if f.get("operationStatus")=="FAILED":break
+        time.sleep(2)
+        rows=api("POST","site-media/v1/files/get-files",{"fileIds":[f["id"]]}).get("files",[])
+        if rows:f=rows[0]
+    raise ValueError("Upload direto da fotografia não confirmado")
+ 
+@lru_cache(maxsize=256)
+def verified_image(url):
+    if urlsplit(url).scheme!="https" or not urlsplit(url).hostname:raise ValueError("URL original de imagem inválida")
+    try:
+        return validate_image_file(import_remote_media(url,"IMAGE"))
+    except Exception as ex:
+        logging.warning("Importação remota da imagem falhou; tentando upload binário: %s",type(ex).__name__)
+        return upload_original_image(url)
+
+def media(url,kind,audio_format=None):
+    if kind=="IMAGE":return verified_image(url)
+    return import_remote_media(url,kind,audio_format)
+
 def date_of(e):
     v=e.get("published_parsed") or e.get("updated_parsed")
     if not v: raise ValueError("Data original ausente")
@@ -92,7 +150,15 @@ def photo(img,source):
     parent=img.find_parent("figure") or img.find_parent(class_="foto-com-creditos") or img.find_parent(class_="image-container")
     credit=(parent.select_one(".credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
     caption=text_of(credit) or img.get("credito","") or img.get("title","")
-    raw=img.get("data-echo") or img.get("data-src") or img.get("src")
+    raw=next((x for x in (img.get("data-original"),img.get("data-echo"),img.get("data-lazy-src"),img.get("data-src"),img.get("src")) if x and not x.startswith(("data:","blob:")) and not re.search(r"(?:placeholder|spacer|blank\.gif|transparent\.gif)",x,re.I)),None)
+    candidates=[]
+    for srcset in (img.get("data-srcset"),img.get("srcset")):
+        for item in (srcset or "").split(","):
+            parts=item.strip().split()
+            if parts and not parts[0].startswith(("data:","blob:")):
+                rank=float(parts[-1][:-1]) if len(parts)>1 and re.fullmatch(r"\d+(?:\.\d+)?[wx]",parts[-1]) else 0
+                candidates.append((rank,parts[0]))
+    if candidates:raw=max(candidates)[1]
     if not raw: raise ValueError("Imagem original sem URL")
     # Republicação fotográfica autorizada pela direção editorial; preservar a
     # atribuição publicada pela agência, inclusive quando o crédito é de terceiro.
@@ -212,10 +278,15 @@ def upload_illustration(title,labels):
 def resolve_cover(e,source,cover,caption,labels):
     if cover:
         try:return media(cover,"IMAGE"),caption
-        except Exception as ex:
-            logging.warning("Capa original não importada: %s",str(ex))
-            return None,"Fotografia original indisponível para importação; inserção manual pendente. "+caption
-    return None,"Fotografia original não localizada; inserção manual pendente."
+        except Exception as ex:logging.warning("Capa original não importada: %s",str(ex))
+    # A fallback is explicitly attributed and never presented as a photo of the event.
+    if e is not None:
+        try:
+            u,credit,_=alternate_cover(e,source)
+            return media(u,"IMAGE"),credit
+        except Exception as ex:logging.warning("Fotografia alternativa pertinente não confirmada: %s",type(ex).__name__)
+    return None,"Fotografia original indisponível; recuperação automática pendente. "+(caption or "")
+
 def audio_url(raw,base,hosts):
     if not isinstance(raw,str) or not raw.strip(): return ""
     u=urlsplit(urljoin(base,raw.strip()))
@@ -571,6 +642,7 @@ def generated_cover_credit(nodes):
 def confirmed_automatic_cover(post,credit):
     mid=cover_id(post)
     if not mid:return True
+    if post.get("_image_unavailable"):return True
     if not credit:return False
     files=api("POST","site-media/v1/files/get-files",{"fileIds":[mid]}).get("files",[])
     f=next((x for x in files if x.get("id")==mid),{})
@@ -595,7 +667,7 @@ def repair_missing_covers(posts,categories):
         nodes=p.get("richContent",{}).get("nodes",[])
         if not nodes or p.get("hasUnpublishedChanges") is not False:continue
         credit=generated_cover_credit(nodes)
-        if not cover_id(p) or credit:candidates.append((p,feed,credit))
+        if not cover_id(p) or credit or p.get("_image_unavailable"):candidates.append((p,feed,credit))
     # Rotate bounded batches to avoid repeatedly blocking the queue on missing source photos.
     candidates.sort(key=lambda x:hashlib.sha256((datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")+x[0]["id"]).encode()).hexdigest())
     repaired=attempted=preserved=unavailable=0
@@ -738,6 +810,63 @@ def repair_incomplete_posts(posts,entries,live_ids):
         except Exception as ex:
             pending+=1;logging.warning("Recuperação pendente %s: %s",p["id"],str(ex))
     logging.info("Recuperação de matérias: textos=%d áudios=%d rascunhos publicados=%d pendentes=%d",text_repaired,audio_repaired,drafts_published,pending)
+def audit_cover_files(posts):
+    # Batch inspect all automated post covers, even when a nonempty ID is present.
+    ids=list(dict.fromkeys(cover_id(p) for p in posts if cover_id(p) and p.get("slug","").startswith("agencia-")))
+    ready={}
+    for i in range(0,len(ids),50):
+        for f in api("POST","site-media/v1/files/get-files",{"fileIds":ids[i:i+50]}).get("files",[]):
+            info=f.get("media",{}).get("image",{})
+            info=info.get("image",info)
+            ready[f["id"]]=f.get("operationStatus")=="READY" and bool(int(f.get("sizeInBytes") or 0) and info.get("width") and info.get("height"))
+    for p in posts:
+        if p.get("slug","").startswith("agencia-") and cover_id(p) and not ready.get(cover_id(p)):p["_image_unavailable"]=True
+    logging.info("Auditoria de capas: arquivos=%d inválidos=%d",len(ids),sum(not ready.get(i) for i in ids))
+
+def repair_internal_images(posts,entries):
+    # Restore missing photos by aligning the exact original neighboring paragraphs.
+    for p in posts:
+        old=p.get("richContent",{}).get("nodes",[])
+        markers=[n for n in old if plain_node(n).startswith("Imagem interna:") and ("pendente" in plain_node(n) or "indisponível" in plain_node(n))]
+        if not markers or p.get("hasUnpublishedChanges") is not False:continue
+        feed=next((x for x in FEEDS if p.get("slug","").startswith("agencia-"+x[0]+"-")),None)
+        if not feed:continue
+        try:
+            url=original_source(old)
+            if not url or urlsplit(url).hostname!=EDITORIAL_HOSTS.get(feed[1]):raise ValueError("Fonte não confirmada")
+            e=entries.get(url) or feedparser.FeedParserDict(title=p["title"],link=url)
+            blocks,*_=extract(e,feed[1],feed[3])
+            # Match all original internal image positions to unique adjacent saved text.
+            text=lambda x:" ".join(x.split())
+            texts=[text(plain_node(n)) for n in old]
+            source_images=[(i,b) for i,b in enumerate(blocks) if b[0]=="image"]
+            current=[n for n in old if n.get("type")=="IMAGE"]
+            if len(source_images)!=len(current)+len(markers):raise ValueError("Correspondência das imagens internas não confirmada")
+            if current:raise ValueError("Preservada edição com imagens internas existentes; correspondência individual necessária")
+            insert=[]
+            for i,b in source_images:
+                prev=next((x for x in reversed(blocks[:i]) if x[0] in ("text","rich")),None)
+                nxt=next((x for x in blocks[i+1:] if x[0] in ("text","rich")),None)
+                def blocktext(x):return text("".join(t for t,_ in x[1]) if x[0]=="rich" else x[1])
+                pos=None
+                if prev and texts.count(blocktext(prev))==1:pos=texts.index(blocktext(prev))+1
+                elif nxt and texts.count(blocktext(nxt))==1:pos=texts.index(blocktext(nxt))
+                if pos is None:raise ValueError("Posição original da fotografia não confirmada")
+                credits=[];nodes=render_blocks([b],credits)
+                if len(nodes)!=1 or nodes[0].get("type")!="IMAGE":raise ValueError("Imagem interna não recuperada")
+                insert.append((pos,nodes[0],para("Imagem interna: "+b[2])))
+            live=api("GET","blog/v3/posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["post"]
+            draft=api("GET","blog/v3/draft-posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+            if live.get("hasUnpublishedChanges") is not False or draft.get("status")!="PUBLISHED" or draft.get("richContent",{}).get("nodes")!=old or live.get("richContent",{}).get("nodes")!=old:continue
+            updated=list(old)
+            for pos,n,credit in sorted(insert,key=lambda x:x[0],reverse=True):updated.insert(pos,n)
+            for marker,(_,_,credit) in zip(markers,insert):updated[updated.index(marker)]=credit
+            if os.environ.get("ENABLE_PUBLISH")!="true":continue
+            api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":{"id":p["id"],"memberId":draft["memberId"],"richContent":{**draft["richContent"],"nodes":updated}},"action":"UPDATE_PUBLISH"})
+            verify_body(p["id"],updated)
+            logging.info("Fotografia interna histórica recuperada e verificada %s",p["id"])
+        except Exception as ex:logging.warning("Recuperação de fotografia interna pendente %s: %s",p["id"],str(ex))
+
 def run():
     cats=api("GET","blog/v3/categories?paging.limit=100")["categories"]
     pt={c["label"]:c["id"] for c in cats if c.get("language")=="pt"}
@@ -872,7 +1001,9 @@ def run():
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
     repair_incomplete_posts(existing,entries_by_url,live_ids)
+    audit_cover_files(live_posts)
     repair_missing_covers(live_posts,pt)
+    repair_internal_images(live_posts,entries_by_url)
     logging.info("Publicados e verificados=%d; com áudio=%d; rascunhos aguardando áudio=%d; pendências=%d; materiais audiovisuais=%d; rascunhos para revisão de direitos=%d",published,audio_published,audio_drafts,failures,media_only,review_drafts)
     if technical or not feeds_ok: raise SystemExit(1)
 if __name__=="__main__": run()
