@@ -165,6 +165,8 @@ def photo(img,source):
     scope=parent or img
     lic=scope.select_one('a[rel~="license"], a[href*="creativecommons.org/licenses/"], a[href*="creativecommons.org/publicdomain/"]')
     license_url=(lic.get("href","") if lic else "") or img.get("data-license","")
+    if re.search(r"\b(proibida reproducao|reproducao proibida|reproducao nao autorizada|todos os direitos reservados|all rights reserved|reuters|agence france presse|getty images|associated press|afp)\b",norm(caption)) and not re.search(r"^https://creativecommons\.org/(licenses/(by|by-sa)/|publicdomain/)",license_url):
+        raise ValueError("Fotografia de terceiro sem licença de republicação confirmada")
     attribution=(caption or "Crédito individual não informado na fonte; conferir manualmente")+" | Fonte: "+source
     if license_url: attribution+=" | Licença informada: "+license_url
     return raw,attribution,img.get("alt","")
@@ -285,6 +287,11 @@ def resolve_cover(e,source,cover,caption,labels):
             u,credit,_=alternate_cover(e,source)
             return media(u,"IMAGE"),credit
         except Exception as ex:logging.warning("Fotografia alternativa pertinente não confirmada: %s",type(ex).__name__)
+    if e is not None:
+        try:
+            f,credit=upload_illustration(e.title,labels)
+            return validate_image_file(f),credit
+        except Exception as ex:logging.warning("Arte editorial não disponível: %s",type(ex).__name__)
     return None,"Fotografia original indisponível; recuperação automática pendente. "+(caption or "")
 
 def audio_url(raw,base,hosts):
@@ -639,6 +646,9 @@ def cover_id(post):
 def generated_cover_credit(nodes):
     return next((plain_node(n) for n in nodes if plain_node(n).startswith(("Imagem de capa:","Crédito da imagem:")) and any(t in plain_node(n) for t in ("Ilustração editorial gráfica criada automaticamente pelo O Estopim","Imagem ilustrativa/de arquivo","Imagem de arquivo/ilustrativa"))),"")
 
+def restricted_cover(nodes):
+    return next((plain_node(n) for n in nodes if plain_node(n).startswith(("Imagem de capa:","Crédito da imagem:")) and re.search(r"\b(proibida reproducao|reproducao proibida|reproducao nao autorizada)\b",norm(plain_node(n)))),"")
+
 def confirmed_automatic_cover(post,credit):
     mid=cover_id(post)
     if not mid:return True
@@ -666,10 +676,10 @@ def repair_missing_covers(posts,categories):
         if not feed:continue
         nodes=p.get("richContent",{}).get("nodes",[])
         if not nodes or p.get("hasUnpublishedChanges") is not False:continue
-        credit=generated_cover_credit(nodes)
+        credit=restricted_cover(nodes) or generated_cover_credit(nodes)
         if not cover_id(p) or credit or p.get("_image_unavailable"):candidates.append((p,feed,credit))
     # Rotate bounded batches to avoid repeatedly blocking the queue on missing source photos.
-    candidates.sort(key=lambda x:hashlib.sha256((datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")+x[0]["id"]).encode()).hexdigest())
+    candidates.sort(key=lambda x:(not bool(restricted_cover(x[0].get("richContent",{}).get("nodes",[]))),hashlib.sha256((datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")+x[0]["id"]).encode()).hexdigest()))
     repaired=attempted=preserved=unavailable=0
     started=time.monotonic()
     for p,feed,credit in candidates:
@@ -677,15 +687,22 @@ def repair_missing_covers(posts,categories):
         attempted+=1
         prefix,source,_,selector=feed
         try:
-            if not confirmed_automatic_cover(p,credit):
+            restricted=bool(restricted_cover(p.get("richContent",{}).get("nodes",[])))
+            if not restricted and not confirmed_automatic_cover(p,credit):
                 preserved+=1;continue
             pid=p["id"]
             original=original_source(p["richContent"]["nodes"])
             if not original or not p["slug"].startswith("agencia-"+prefix+"-"+hashlib.sha256(original.encode()).hexdigest()[:14]+"-"):
                 raise ValueError("Vínculo com a publicação original não confirmado")
-            target,attribution=original_cover_for_history(original,source,selector,p["title"])
+            if restricted:
+                target,attribution="",""
+                e=feedparser.FeedParserDict(title=p["title"],link=original)
+            else:
+                target,attribution=original_cover_for_history(original,source,selector,p["title"])
+                e=None
             if os.environ.get("ENABLE_PUBLISH")!="true":continue
-            m,attribution=resolve_cover(None,source,target,attribution,set())
+            labels={label for label,cid in categories.items() if cid in p.get("categoryIds",[])}
+            m,attribution=resolve_cover(e,source,target,attribution,labels)
             if not m:raise ValueError("Arquivo original indisponível")
             # Re-read both records immediately before writing. Never publish pending edits.
             live=api("GET","blog/v3/posts/"+pid+"?fieldsets=RICH_CONTENT")["post"]
@@ -698,9 +715,19 @@ def repair_missing_covers(posts,categories):
                 preserved+=1;continue
             if nodes!=live.get("richContent",{}).get("nodes",[]):
                 preserved+=1;continue
-            if credit and generated_cover_credit(nodes)!=credit:
+            if credit and (restricted_cover(nodes) or generated_cover_credit(nodes))!=credit:
                 preserved+=1;continue
             updated=list(nodes)
+            # Replace only a duplicated inline cover when it is the same old media ID.
+            if cover_id(live):
+                for i,n in enumerate(updated):
+                    if n.get("type")=="IMAGE" and n.get("imageData",{}).get("image",{}).get("src",{}).get("id")==cover_id(live):
+                        import copy
+                        replacement_node=copy.deepcopy(n)
+                        info=m.get("media",{}).get("image",{});info=info.get("image",info)
+                        replacement_node["imageData"]["image"]={"src":{"id":m["id"]},"width":info["width"],"height":info["height"]}
+                        replacement_node["imageData"]["altText"]=p["title"]
+                        updated[i]=replacement_node
             replacement=para("Imagem de capa: "+attribution)
             index=next((i for i,n in enumerate(nodes) if plain_node(n)==credit and credit or plain_node(n).startswith(("Imagem de capa: Sem fotografia autorizada","Crédito da imagem: Sem fotografia autorizada","Imagem de capa: Fotografia original"))),None)
             if index is None:
@@ -840,7 +867,7 @@ def repair_internal_images(posts,entries):
             text=lambda x:" ".join(x.split())
             texts=[text(plain_node(n)) for n in old]
             source_images=[(i,b) for i,b in enumerate(blocks) if b[0]=="image"]
-            current=[n for n in old if n.get("type")=="IMAGE"]
+            current=[n for n in old if n.get("type")=="IMAGE" and n.get("imageData",{}).get("image",{}).get("src",{}).get("id")!=cover_id(p)]
             if len(source_images)!=len(current)+len(markers):raise ValueError("Correspondência das imagens internas não confirmada")
             if current:raise ValueError("Preservada edição com imagens internas existentes; correspondência individual necessária")
             insert=[]
