@@ -1,6 +1,50 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/m%C3%A1rcia-moura-receber%C3%A1-medalha-cardeal-arcoverde</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-07T23:37:47.959000+00:00</news:publication_date>
+      <news:title>Márcia Moura receberá Medalha Cardeal Arcoverde</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/lula-escolhe-jo%C3%A3o-campos-para-o-minist%C3%A9rio-da-ci%C3%AAncia-tecnologia-e-inova%C3%A7%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-07T21:27:25.077000+00:00</news:publication_date>
+      <news:title>Lula escolhe João Campos para o Ministério da Ciência, Tecnologia e Inovação</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/arcoverde-recebe-semana-do-patrim%C3%B4nio-de-7-a-12-de-dezembro-com-oficinas-cinema-e-apresenta%C3%A7%C3%B5es-cult</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-07T21:02:17.255000+00:00</news:publication_date>
+      <news:title>Arcoverde recebe Semana do Patrimônio de 7 a 12 de dezembro, com oficinas, cinema e apresentações culturais no Museu Ivo Lopes</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/o-paradoxo-do-ensino-integral-em-pernambuco-alta-cobertura-versus-falta-de-estrutura-e-qualidade</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-07T19:24:43.465000+00:00</news:publication_date>
+      <news:title>O paradoxo do Ensino Integral em Pernambuco: alta cobertura versus falta de estrutura e qualidade</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/doe-pe-20261205-abb7db6b1b31bc28</loc>
     <news:news>
       <news:publication>
@@ -31,39 +75,6 @@
       </news:publication>
       <news:publication_date>2026-12-06T16:39:06.905000+00:00</news:publication_date>
       <news:title>Motociclistas cobram isenção do IPVA prometida pela governadora Raquel Lyra em campanha</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/oms-classifica-consumo-de-maconha-fumada-como-provavelmente-cancer%C3%ADgeno-para-humanos</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-06T00:35:19.573000+00:00</news:publication_date>
-      <news:title>OMS classifica consumo de maconha fumada como provavelmente cancerígeno para humanos</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/raquel-lyra-ser%C3%A1-diplomada-no-dia-17-e-articula-mudan%C3%A7as-no-secretariado-para-o-segundo-mandato</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-06T00:28:18.557000+00:00</news:publication_date>
-      <news:title>Raquel Lyra será diplomada no dia 17 e articula mudanças no secretariado para o segundo mandato</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/arcoverde-acende-luzes-da-decora%C3%A7%C3%A3o-natalina-e-anuncia-programa%C3%A7%C3%A3o-do-natal-luz-encantos-do-sert%C3%A3o</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-05T14:21:24+00:00</news:publication_date>
-      <news:title>Arcoverde acende luzes da decoração natalina e anuncia programação do Natal Luz – Encantos do Sertão</news:title>
     </news:news>
   </url>
 </urlset>
