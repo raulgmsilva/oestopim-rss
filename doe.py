@@ -128,9 +128,16 @@ def run():
     if "Pernambuco" not in labels:raise RuntimeError("Categoria Pernambuco não disponível")
     ids=[pt[l] for l in sorted(labels)];ids+=[en[l] for l in sorted(labels) if l in en and en[l] not in ids][:10-len(ids)]
     e=feedparser.FeedParserDict(title=title,link=act["url"])
+    # Regra editorial do O Estopim: fotografias temáticas na capa;
+    # fac-símiles, recortes e prints do Diário Oficial apenas no corpo do texto.
+    # A capa deve ser de arquivo/licenciada e não sugerir registro do ato atual.
     m,caption=resolve_cover(e,"Diário Oficial de Pernambuco","","",labels)
-    if not m:
-        logging.warning("DOE: fotografia pertinente indisponível; não publicar arte de aviso nem matéria sem capa.")
+    from urllib.parse import unquote
+    source_match=re.search(r"https://commons\.wikimedia\.org/wiki/File:([^\s]+)",caption or "")
+    filename=norm(unquote(source_match.group(1)).replace("_"," ")) if source_match else ""
+    if (not m or not source_match or not re.search(r"licen[cç]a:",caption or "",re.I)
+            or re.search(r"\b(diario oficial|gazeta oficial|official gazette|government gazette|decreto|portaria|edital|fac simile|facs[ií]mile|screenshot|captura de tela|scan|scanned|documento|document|pdf|ilustracao editorial)\b",filename)):
+        logging.warning("DOE: capa temática licenciada não confirmada; nunca utilizar print ou arte de aviso como capa.")
         return
     nodes=[para(p["text"]) for p in article["paragraphs"]]
     nodes.append(para("CRÉDITOS E FONTES ORIGINAIS"))
