@@ -1,6 +1,39 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/c%C3%A2mara-de-vereadores-de-arcoverde-aprova-aumento-do-n%C3%BAmero-de-cadeiras-para-2029</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T13:47:24.036000+00:00</news:publication_date>
+      <news:title>Câmara de Vereadores de Arcoverde aprova aumento do número de cadeiras para 2029</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-credito-56-milhoes-tribunal-justica-decreto-61830</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T13:30:02.639000+00:00</news:publication_date>
+      <news:title>Governo de Pernambuco abre crédito de R$ 56 milhões para o Tribunal de Justiça</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/upe-prorroga-manutencao-laboratorios-arcoverde-garanhuns-serra-talhada-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T12:00:08.854000+00:00</news:publication_date>
+      <news:title>UPE prorroga contrato de manutenção de laboratórios em Arcoverde, Garanhuns e Serra Talhada</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/m%C3%A1rcia-moura-receber%C3%A1-medalha-cardeal-arcoverde</loc>
     <news:news>
       <news:publication>
