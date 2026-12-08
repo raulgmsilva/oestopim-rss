@@ -534,47 +534,115 @@ def render_blocks(blocks,credits):
             else: nodes.append({"type":"PARAGRAPH","nodes":parts,"paragraphData":{}})
         else: nodes.append(para(b[1]))
     return nodes
+def original_cover_for_history(url,source,selector,title):
+    # Only the actual source article; never a search result or generic alternative.
+    if urlsplit(url).scheme!="https" or urlsplit(url).hostname!=EDITORIAL_HOSTS.get(source):
+        raise ValueError("Origem editorial não confirmada")
+    response=download(url)
+    if urlsplit(response.url).hostname!=EDITORIAL_HOSTS.get(source):
+        raise ValueError("Redirecionamento fora da agência")
+    soup=BeautifulSoup(response.content,"html.parser")
+    body=soup.select_one(selector)
+    if source=="Agência Senado":
+        im=soup.select_one("img.fonteslide, #linha1 img[credito]")
+    elif source=="Agência Gov":
+        im=soup.select_one(".foto-com-creditos img")
+    elif source=="Agência Câmara":
+        im=soup.select_one("figure.materia__midia img")
+    else:
+        figure=(body.find_previous("figure") if body else None)
+        im=figure.select_one("img") if figure else None
+        if not im and body: im=body.select_one("figure img")
+    if not im:raise ValueError("Fotografia editorial original não localizada")
+    raw,credit,_=photo(im,source)
+    target=urljoin(response.url,raw)
+    if urlsplit(target).scheme!="https" or not urlsplit(target).hostname:
+        raise ValueError("URL da fotografia original inválida")
+    if re.search(r"(?:logo|placeholder|default[-_]?image|sem[-_]?foto|no[-_]?image|favicon|sprite)",urlsplit(target).path,re.I):
+        raise ValueError("Imagem original não comprovada")
+    return target,credit
+
+def cover_id(post):
+    return post.get("media",{}).get("wixMedia",{}).get("image",{}).get("id") or ""
+
+def generated_cover_credit(nodes):
+    return next((plain_node(n) for n in nodes if plain_node(n).startswith(("Imagem de capa:","Crédito da imagem:")) and any(t in plain_node(n) for t in ("Ilustração editorial gráfica criada automaticamente pelo O Estopim","Imagem ilustrativa/de arquivo","Imagem de arquivo/ilustrativa"))),"")
+
+def confirmed_automatic_cover(post,credit):
+    mid=cover_id(post)
+    if not mid:return True
+    if not credit:return False
+    files=api("POST","site-media/v1/files/get-files",{"fileIds":[mid]}).get("files",[])
+    f=next((x for x in files if x.get("id")==mid),{})
+    if "Ilustração editorial gráfica criada automaticamente pelo O Estopim" in credit:
+        # The file name must identify our automatically generated artwork for this title.
+        expected="estopim-ilustracao-"+hashlib.sha256(post["title"].encode()).hexdigest()[:16]+".jpg"
+        return f.get("displayName")==expected
+    # An old credit alone is insufficient: preserve manually replaced files.
+    from urllib.parse import unquote
+    src=urlsplit(f.get("sourceUrl",""))
+    match=re.search(r"https://commons\.wikimedia\.org/wiki/File:([^\s]+)",credit)
+    if src.hostname!="upload.wikimedia.org" or not match:return False
+    filename=unquote(match.group(1).rstrip(".")).replace(" ","_")
+    return unquote(src.path.rsplit("/",1)[-1]).replace(" ","_")==filename
+
 def repair_missing_covers(posts,categories):
-    repaired=0
+    candidates=[]
     for p in posts:
         slug=p.get("slug","")
-        if not slug.startswith("agencia-"): continue
-        if p.get("media",{}).get("wixMedia",{}).get("image",{}).get("id"): continue
+        feed=next((x for x in FEEDS if slug.startswith("agencia-"+x[0]+"-")),None)
+        if not feed:continue
+        nodes=p.get("richContent",{}).get("nodes",[])
+        if not nodes or p.get("hasUnpublishedChanges") is not False:continue
+        credit=generated_cover_credit(nodes)
+        if not cover_id(p) or credit:candidates.append((p,feed,credit))
+    # Rotate bounded batches to avoid repeatedly blocking the queue on missing source photos.
+    candidates.sort(key=lambda x:hashlib.sha256((datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")+x[0]["id"]).encode()).hexdigest())
+    repaired=attempted=preserved=unavailable=0
+    started=time.monotonic()
+    for p,feed,credit in candidates:
+        if attempted>=15 or time.monotonic()-started>150:break
+        attempted+=1
+        prefix,source,_,selector=feed
         try:
-            draft=api("GET","blog/v3/draft-posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
-            if draft.get("hasUnpublishedChanges"): 
-                logging.warning("Capa não alterada: rascunho editorial pendente %s",p["id"]);continue
+            if not confirmed_automatic_cover(p,credit):
+                preserved+=1;continue
+            pid=p["id"]
+            original=original_source(p["richContent"]["nodes"])
+            if not original or not p["slug"].startswith("agencia-"+prefix+"-"+hashlib.sha256(original.encode()).hexdigest()[:14]+"-"):
+                raise ValueError("Vínculo com a publicação original não confirmado")
+            target,attribution=original_cover_for_history(original,source,selector,p["title"])
+            if os.environ.get("ENABLE_PUBLISH")!="true":continue
+            m,attribution=resolve_cover(None,source,target,attribution,set())
+            if not m:raise ValueError("Arquivo original indisponível")
+            # Re-read both records immediately before writing. Never publish pending edits.
+            live=api("GET","blog/v3/posts/"+pid+"?fieldsets=RICH_CONTENT")["post"]
+            if live.get("hasUnpublishedChanges") is not False or cover_id(live)!=cover_id(p):
+                preserved+=1;continue
+            draft=api("GET","blog/v3/draft-posts/"+pid+"?fieldsets=RICH_CONTENT")["draftPost"]
             rich=draft.get("richContent") or {}
             nodes=rich.get("nodes") or []
-            if not nodes: raise RuntimeError("Não foi possível preservar o conteúdo existente")
-            label_by_id={v:k for k,v in categories.items()}
-            labels={label_by_id[x] for x in p.get("categoryIds",[]) if x in label_by_id}
-            def plain(n):return n.get("textData",{}).get("text") or "".join(plain(x) for x in n.get("nodes",[]))
-            source_url=""
-            for n in nodes:
-                if plain(n).startswith(("Fonte e matéria original:","Agência de origem:")):
-                    for child in n.get("nodes",[]):
-                        for d in child.get("textData",{}).get("decorations",[]):
-                            if d.get("type")=="LINK": source_url=d.get("linkData",{}).get("link",{}).get("url",source_url)
-            e=feedparser.FeedParserDict(title=p["title"],link=source_url or "https://www.oestopim.com.br")
-            source=next((x[1] for x in FEEDS if slug.startswith("agencia-"+x[0]+"-")),"Agência de notícias")
-            m,credit=resolve_cover(e,source,"","",labels)
-            replacement=para("Imagem de capa: "+credit)
-            found=False
-            for i,n in enumerate(nodes):
-                if plain(n).startswith(("Imagem de capa: Sem fotografia autorizada","Crédito da imagem: Sem fotografia autorizada")):
-                    nodes[i]=replacement;found=True;break
-            if not found:
-                if not any(plain(n)=="CRÉDITOS E FONTES ORIGINAIS" for n in nodes):nodes.append(para("CRÉDITOS E FONTES ORIGINAIS"))
-                nodes.append(replacement)
-            if os.environ.get("ENABLE_PUBLISH")!="true": continue
-            api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":{"id":p["id"],"memberId":p["memberId"],"richContent":{**rich,"nodes":nodes},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}},"action":"UPDATE_PUBLISH"})
-            live=api("GET","blog/v3/posts/"+p["id"])["post"]
-            if not live.get("media",{}).get("wixMedia",{}).get("image",{}).get("id"):raise RuntimeError("Capa recuperada não confirmada")
-            repaired+=1;logging.info("Capa histórica recuperada e verificada %s",p["id"])
+            if draft.get("hasUnpublishedChanges") is True or draft.get("status")!="PUBLISHED" or cover_id(draft)!=cover_id(live) or not nodes or original_source(nodes)!=original:
+                preserved+=1;continue
+            if nodes!=live.get("richContent",{}).get("nodes",[]):
+                preserved+=1;continue
+            if credit and generated_cover_credit(nodes)!=credit:
+                preserved+=1;continue
+            updated=list(nodes)
+            replacement=para("Imagem de capa: "+attribution)
+            index=next((i for i,n in enumerate(nodes) if plain_node(n)==credit and credit or plain_node(n).startswith(("Imagem de capa: Sem fotografia autorizada","Crédito da imagem: Sem fotografia autorizada","Imagem de capa: Fotografia original"))),None)
+            if index is None:
+                if not any(plain_node(n)==CREDITS_HEADING for n in updated):updated.append(para(CREDITS_HEADING))
+                updated.append(replacement)
+            else:updated[index]=replacement
+            api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":{"id":pid,"memberId":draft["memberId"],"richContent":{**rich,"nodes":updated},"media":{"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}},"action":"UPDATE_PUBLISH"})
+            after=verify_body(pid,updated)
+            if cover_id(after)!=m["id"] or any(after.get(k)!=live.get(k) for k in ("title","slug","memberId","firstPublishedDate","categoryIds","tagIds")):
+                raise RuntimeError("Capa ou metadados não confirmados")
+            repaired+=1;logging.info("Fotografia histórica original recuperada e verificada %s | %s",pid,p["title"])
         except Exception as ex:
-            logging.error("Falha na recuperação da capa %s: %s",p["id"],str(ex))
-    logging.info("Capas históricas recuperadas=%d",repaired)
+            unavailable+=1;logging.warning("Fotografia histórica pendente %s | %s",p["id"],str(ex))
+    logging.info("Fotografias históricas: candidatos=%d avaliados=%d recuperados=%d preservados=%d pendentes=%d",len(candidates),attempted,repaired,preserved,unavailable)
 def plain_node(n):
     return n.get("textData",{}).get("text") or "".join(plain_node(x) for x in n.get("nodes",[]))
 def node_links(n):
@@ -676,7 +744,7 @@ def run():
     en={c["label"]:c["id"] for c in cats if c.get("language")=="en"}
     if not pt: raise RuntimeError("Categorias pt não encontradas")
     live_posts=list(pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
-    # As capas históricas e imagens ausentes serão tratadas manualmente pela redação.
+    # Recuperação histórica limitada às fotografias originais autorizadas.
     drafts=list(pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
     live_ids={p["id"] for p in live_posts}
     existing=live_posts+[p for p in drafts if p["id"] not in live_ids]
@@ -804,6 +872,7 @@ def run():
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex: failures+=1;logging.error("%s: %s",source,str(ex))
     repair_incomplete_posts(existing,entries_by_url,live_ids)
+    repair_missing_covers(live_posts,pt)
     logging.info("Publicados e verificados=%d; com áudio=%d; rascunhos aguardando áudio=%d; pendências=%d; materiais audiovisuais=%d; rascunhos para revisão de direitos=%d",published,audio_published,audio_drafts,failures,media_only,review_drafts)
     if technical or not feeds_ok: raise SystemExit(1)
 if __name__=="__main__": run()
