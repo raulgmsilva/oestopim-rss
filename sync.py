@@ -1209,36 +1209,12 @@ def run():
                     try:
                         blocks,author,cover,caption,sub,audio,required,portrait=extract(e,source,selector)
                     except ValueError as ex:
-                        # Keep rights-pending items in the native editorial queue, never as
-                        # publicly visible generic articles or unauthorized full-text copies.
+                        # Keep incomplete or rights-pending items in logs, not in Wix Blog.
+                        # They are retried on subsequent feed runs; do not mark as imported.
                         if not any(term in str(ex) for term in ("Texto de parceiro externo","Autorização integral não confirmada","Restrição expressa de reprodução")):
                             raise
-                        date=date_of(e)
-                        original_author=e.get("author","") or "Consultar assinatura na fonte original"
-                        m,caption=resolve_cover(e,source,"","",labels)
-                        nodes=[para("REVISÃO EDITORIAL — confirmar direitos de reprodução antes de publicar."),
-                               para("Consultar o texto integral na publicação original",canonical),
-                               para(CREDITS_HEADING),
-                               para("Autoria original: "+original_author),
-                               para("Agência de origem: "+source,canonical),
-                               para("Publicação original: "+date),
-                               para("Imagem de capa: "+caption),
-                               para("Observação editorial: "+str(ex)),
-                               para("Fonte e matéria original: "+source,canonical)]
-                        draft={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","categoryIds":ids,"richContent":{"nodes":nodes}}
-                        if m: draft["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
-                        if os.environ.get("ENABLE_PUBLISH")!="true":
-                            logging.info("%s: pauta para revisão de direitos em teste",source)
-                            continue
-                        d=api("POST","blog/v3/draft-posts",{"draftPost":draft,"publish":False})["draftPost"]
-                        saved=api("GET","blog/v3/draft-posts/"+d["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
-                        if saved.get("seoSlug",saved.get("slug"))!=slug or not set(ids).issubset(saved.get("categoryIds",[])):
-                            raise RuntimeError("Rascunho para revisão não verificado")
-                        if original_source(saved.get("richContent",{}).get("nodes",[]))!=canonical:
-                            raise RuntimeError("Fonte do rascunho não verificada")
-                        titles.add(norm(title));slugs.add(slug);hashes.add(stable)
-                        review_drafts+=1
-                        logging.info("%s: rascunho editorial de direitos registrado %s | %s",source,d["id"],canonical)
+                        logging.info("%s: não importado, autorização pendente | %s | %s",source,str(ex),canonical)
+                        failures+=1
                         continue
                     date=date_of(e)
                     m,caption=resolve_cover(e,source,cover,caption,labels)
@@ -1266,14 +1242,12 @@ def run():
                         if excerpt:post["excerpt"]=excerpt
                     elif sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: avaliado em teste, sem publicação",source); continue
-                    d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":not (pending_audio or pending_cover)})["draftPost"]
-                    titles.add(norm(title));slugs.add(slug);hashes.add(stable)
                     if pending_audio or pending_cover:
-                        saved=api("GET","blog/v3/draft-posts/"+d["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
-                        verify_content(saved,nodes)
-                        if pending_audio:audio_drafts+=1
-                        logging.info("%s: rascunho aguardando %s %s",source,"áudio e capa" if pending_audio and pending_cover else "áudio" if pending_audio else "capa",d["id"])
+                        logging.info("%s: importação adiada, matéria incompleta (%s) | %s",source,"áudio e capa" if pending_audio and pending_cover else "áudio" if pending_audio else "capa",canonical)
+                        failures+=1
                         continue
+                    d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
+                    titles.add(norm(title));slugs.add(slug);hashes.add(stable)
                     p=verify_body(d["id"],nodes)
                     if not set(ids).issubset(p.get("categoryIds",[])): raise RuntimeError("Categorias não verificadas")
                     if p.get("slug")!=slug: raise RuntimeError("Identificação da agência no slug não verificada")
