@@ -39,32 +39,6 @@
     "mode": "draft_reference"
   },
   {
-    "id": "conversation",
-    "name": "The Conversation Brasil",
-    "category": "Brasil",
-    "page": "https://theconversation.com/br",
-    "feeds": [
-      "https://theconversation.com/br/articles.atom"
-    ],
-    "policy": "Creative Commons; verificar regras por matéria, código de acompanhamento e terceiros.",
-    "policy_url": "https://theconversation.com/br/republishing-guidelines",
-    "pattern": "-\\d{5,}$",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "fapesp",
-    "name": "Agência FAPESP",
-    "category": "Ciência e Tecnologia",
-    "page": "https://agencia.fapesp.br/",
-    "feeds": [
-      "https://agencia.fapesp.br/rss"
-    ],
-    "policy": "Política de republicação digital e código próprio por matéria.",
-    "policy_url": "",
-    "pattern": "/\\d{4,}/?$",
-    "mode": "draft_reference"
-  },
-  {
     "id": "ibge",
     "name": "Agência IBGE Notícias",
     "category": "Economia",
@@ -75,19 +49,6 @@
     "policy": "Verificar termos de texto, imagens, gráficos e autoria.",
     "policy_url": "",
     "pattern": "/agencia-noticias/\\d+-agencia-de-noticias/",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "stj",
-    "name": "STJ",
-    "category": "Política",
-    "page": "https://www.stj.jus.br/sites/portalp/Comunicacao/Ultimas-noticias",
-    "feeds": [
-      "https://res.stj.jus.br/hrestp-c-portalp/RSS.xml"
-    ],
-    "policy": "Verificar condições de reprodução e decisão original.",
-    "policy_url": "",
-    "pattern": "/Paginas/Comunicacao/Noticias/",
     "mode": "draft_reference"
   },
   {
@@ -115,50 +76,6 @@
     "mode": "draft_reference"
   },
   {
-    "id": "tcepe",
-    "name": "TCE-PE",
-    "category": "Pernambuco",
-    "page": "https://www.tcepe.tc.br/internet/index.php/noticias-tce-pe",
-    "feeds": [],
-    "policy": "Verificar decisões, autoria e condições de reprodução.",
-    "policy_url": "",
-    "pattern": "/index.php/noticias/(?:\\d+-[^/]+/)+\\d+-[^/]+",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "mppe",
-    "name": "MPPE",
-    "category": "Pernambuco",
-    "page": "https://portal.mppe.mp.br/noticias",
-    "feeds": [],
-    "policy": "Apuração, contraditório e condições de reprodução.",
-    "policy_url": "",
-    "pattern": "/(?:pt/)?w/[^/?#]+",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "tjpe",
-    "name": "TJPE",
-    "category": "Pernambuco",
-    "page": "https://portal.tjpe.jus.br/web/portal/comunicacao/noticias",
-    "feeds": [],
-    "policy": "Verificar decisão e condições de reprodução.",
-    "policy_url": "",
-    "pattern": "/(?:w/[^/]+|-/asset_publisher/[^/]+/content/[^/]+)",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "pe",
-    "name": "Governo de Pernambuco",
-    "category": "Pernambuco",
-    "page": "https://www.pe.gov.br/app/catalog/noticias",
-    "feeds": [],
-    "policy": "Pauta institucional; aplicar critérios editoriais e verificar direitos.",
-    "policy_url": "",
-    "pattern": "/(?:noticias|noticia|blog)/[^/]+",
-    "mode": "draft_reference"
-  },
-  {
     "id": "fundaj",
     "name": "Fundaj",
     "category": "Cultura",
@@ -172,17 +89,6 @@
     "mode": "draft_reference"
   },
   {
-    "id": "ufpe",
-    "name": "UFPE",
-    "category": "Pernambuco",
-    "page": "https://noticias.ufpe.br/todas/",
-    "feeds": [],
-    "policy": "Verificar autoria e licença de texto e imagem.",
-    "policy_url": "",
-    "pattern": "/noticia/[^/]+",
-    "mode": "draft_reference"
-  },
-  {
     "id": "sudene",
     "name": "Sudene",
     "category": "Economia",
@@ -191,17 +97,6 @@
     "policy": "Verificar licença e evitar promoção institucional.",
     "policy_url": "",
     "pattern": "/sudene/pt-br/assuntos/noticias/[^/]+",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "bnb",
-    "name": "Banco do Nordeste",
-    "category": "Economia",
-    "page": "https://www.bnb.gov.br/imprensa",
-    "feeds": [],
-    "policy": "Verificar licença, distinguir divulgação empresarial de reportagem.",
-    "policy_url": "",
-    "pattern": "/imprensa/noticias/-/asset_publisher/[^/]+/content/[^/]+",
     "mode": "draft_reference"
   }
 ]
