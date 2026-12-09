@@ -24,10 +24,10 @@ CATALOG={
  "cepr":("CEPR","https://cepr.net/feed/","https://cepr.net/terms-of-use/","en"),
 }
 # Do not create reference-only entries or call blocked endpoints on a schedule.
-# UN requires notification; Pressenza does not identify CC subtype in its policy;
+# UN News: publisher confirmed compliance with republication requirements on 2026-12-09.
+# Pressenza does not identify CC subtype in its policy;
 # VOA's current news feed is empty; CEPR feed is obsolete.
-HOLD={"onunews":"Comunicação de uso à ONU ainda não confirmada",
-      "pressenza":"Modalidade comercial da licença CC 4.0 ainda não especificada",
+HOLD={"pressenza":"Modalidade comercial da licença CC 4.0 ainda não especificada",
       "voa":"RSS oficial vazio no teste",
       "cepr":"RSS desatualizado; índice oficial retornou HTTP 429",
       "europarl":"RSS disponível, mas artigos retornaram HTTP 403"}
@@ -76,7 +76,7 @@ def photo(prefix,url,credit,scope=None):
     if not explicit:return None
     # No arbitrary remote URLs from article text; only known official hosts or Commons.
     official=urlsplit(CATALOG[prefix][1]).hostname
-    domains={"globalvoices":("globalvoices.org",),"mongabay":("mongabay.com",),"europarl":("europarl.europa.eu",),"horizon":("ec.europa.eu",),"nasa":("nasa.gov",)}[prefix]
+    domains={"globalvoices":("globalvoices.org",),"mongabay":("mongabay.com",),"europarl":("europarl.europa.eu",),"horizon":("ec.europa.eu",),"nasa":("nasa.gov",),"onunews":("un.org",)}[prefix]
     if not any(host==d or host.endswith("."+d) for d in domains) and host!="upload.wikimedia.org":return None
     return (url,c+" | Fonte: "+CATALOG[prefix][0])
 def obtain(prefix,e):
@@ -119,6 +119,18 @@ def obtain(prefix,e):
             tag.decompose()
         # Keep the entire prose; if the residual layout includes unknown text, integrity check rejects.
         attribution="Título adaptado a partir do resumo factual da publicação original, conforme diretrizes da Mongabay."
+    elif prefix=="onunews":
+        if not re.match(r"^/pt/story/\d{4}/\d{2}/\d+/?$",urlsplit(base).path):
+            raise L.Skip("Não é notícia da edição portuguesa da ONU")
+        # Use the dedicated Drupal editorial body, never the whole page or a feed summary.
+        body=None
+        for selector in (".field--name-body",".field-name-body",".news-story-body",".story-body"):
+            matches=[n for n in doc.select(selector) if n.select_one("p")]
+            if len(matches)==1:
+                body=matches[0];break
+        if not body:raise L.Skip("Corpo integral da ONU News não identificado")
+        author=author or source
+        attribution="ONU News — conteúdo republicado com atribuição à fonte original."
     elif prefix=="europarl":
         body=doc.select_one(".ep-a_text")
         author=source
@@ -148,6 +160,8 @@ def obtain(prefix,e):
             im=fig.select_one("img");credit=fig.select_one(".hds-credits")
             if im and credit:featured.append({"source_url":L.photo_url(im,base),"caption":{"rendered":text(credit)}})
     audio,required=L.core.discover_audio(e,source,doc,body,base)
+    if prefix=="onunews" and (audio or required or body.select_one("audio,amp-audio")):
+        raise L.Skip("Áudio ONU News: licença multimídia individual ainda não registrada")
     if body.select_one("audio,amp-audio"):required=True
     if required and not audio:raise L.Skip("Áudio integral não localizado")
     for tag in body.select("audio,amp-audio"):tag.decompose()
@@ -187,6 +201,7 @@ extract0=L.extract
 def extract(prefix,e):
     record=extract0(prefix,e)
     # Keep licensed text and only separately licensed imagery; no unrelated cover.
+    if prefix=="onunews" and record["omitted"]:raise L.Skip("Fotografias ONU News sem licença individual confirmada")
     if prefix=="mongabay" and record["omitted"]:raise L.Skip("Imagens da Mongabay sem licença individual confirmada")
     if prefix=="globalvoices" and record["omitted"]:raise L.Skip("Imagens de terceiros sem autorização individual")
     if CATALOG[prefix][3]=="en":
