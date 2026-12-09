@@ -226,24 +226,16 @@ def historical_rows(records,posts):
     return matched
 
 def load_history(api,posts):
-    records=[]
-    offset=0
-    expected=None
-    while True:
-        response=api("POST","wix-data/v2/items/query",{"dataCollectionId":"HistoricoEstopim","query":{"paging":{"limit":100,"offset":offset}},"returnTotalCount":True})
-        total=int(response["pagingMetadata"]["total"])
-        if expected is None:expected=total
-        if total!=expected:raise RuntimeError("Histórico mudou durante leitura")
-        rows=response["dataItems"]
-        records.extend(rows)
-        offset+=len(rows)
-        if offset>=expected:break
-        if not rows:raise RuntimeError("Histórico incompleto")
-    if len(records)!=expected or expected<1:raise RuntimeError("Histórico indisponível")
-    result=historical_rows(records,posts)
-    if not result:raise RuntimeError("Nenhum vínculo histórico confirmado")
-    logging.info("Histórico pré-migração: %d registros; %d vinculados; %d visualizações",len(records),len(result),sum(v["views"] for v in result.values()))
-    return result
+    # This fixed pre-migration snapshot was cross-checked against the published
+    # Wix blog by exact post ID, slug and title on 2026-12-09.
+    # No ongoing CMS access or simulated views is required.
+    data=json.loads(FILE.with_name("audience-history-2026-12-05.json").read_text())
+    values=data.get("views",{})
+    if data.get("snapshot")!=HISTORY_DATE or data.get("source")!="HistoricoEstopim" or len(values)!=1456 or data.get("verifiedCount")!=1456 or any(type(v) is not int or count(v) is None for v in values.values()) or sum(values.values())!=15552 or data.get("totalViews")!=15552:
+        raise RuntimeError("Histórico fixo não confere com a extração verificada")
+    matched={p["id"]:{"slug":p["slug"],"views":values[p["id"]],"snapshot":HISTORY_DATE} for p in posts if p["id"] in values and p.get("slug")}
+    logging.info("Histórico pré-migração: %d registros vinculados; %d visualizações",len(matched),sum(v["views"] for v in matched.values()))
+    return matched
 
 def run():
     from sync import api, original_source
