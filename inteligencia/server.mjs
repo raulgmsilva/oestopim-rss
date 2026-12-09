@@ -141,6 +141,7 @@ const server=http.createServer(async(req,res)=>{
  const u=new URL(req.url,'http://local');
  const origin=req.headers.origin;
  if(origin&&[base,'https://oestopim.com.br'].includes(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS')}
+ if(u.pathname==='/api/article-summary'&&origin==='https://ap-origami--sb-5oofux1pwzwq4uzhocnc6p--52401.pub.wix-code.com'){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin')}
  if(req.method==='OPTIONS')return send(res,204,'','text/plain');
  if(u.pathname==='/mcp'){
   if(origin&&![base,'https://oestopim.com.br','https://chatgpt.com','https://chat.openai.com'].includes(origin))return send(res,403,{error:'Origin not allowed'});
@@ -159,7 +160,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&u.pathname==='/api/article-summary'){
  if(!rate(req))return send(res,429,{error:'Limite temporário de consultas.'});
  const slug=(u.searchParams.get('slug')||'').normalize('NFC');
- if(!slug||slug.length>300||/[\\/\\\\?#\u0000-\u001f]/u.test(slug))return send(res,400,{error:'Matéria inválida.'});
+ if(!slug||slug.length>300||[...slug].some(c=>c.charCodeAt(0)<32||['/','\\','?','#'].includes(c)))return send(res,400,{error:'Matéria inválida.'});
  try{
   const a=await cached('article-summary-source:'+slug,()=>articleForSummary(slug),60000);
   if(!a.paragraphs.length)return send(res,422,{error:'Esta matéria não possui texto suficiente para resumir.'});
