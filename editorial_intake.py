@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode, unquote
 from urllib.robotparser import RobotFileParser
 from functools import lru_cache
+from public_transport import public_get
 import requests, feedparser
 from bs4 import BeautifulSoup
 UA="O Estopim editorial RSS reader/1.0"
@@ -14,7 +15,7 @@ SOURCES=json.loads((ROOT/"editorial_sources.json").read_text())
 NOW=datetime.now(timezone.utc)
 @lru_cache(maxsize=64)
 def robots(origin):
-    r=requests.get(origin+"/robots.txt",timeout=8,headers={"User-Agent":UA})
+    r=public_get(origin+"/robots.txt",timeout=8,headers={"User-Agent":UA})
     if r.status_code==404:return None
     r.raise_for_status()
     p=RobotFileParser();p.parse(r.text.splitlines());return p
@@ -28,7 +29,7 @@ def fetch(url,src):
         u=urlsplit(url)
         rules=robots(u.scheme+"://"+u.netloc)
         if rules and not rules.can_fetch(UA,url):raise ValueError("robots restricted")
-        r=requests.get(url,timeout=(6,12),headers={"User-Agent":UA,"Accept":"application/json, application/rss+xml, application/atom+xml, application/xml, text/html;q=0.8"},allow_redirects=False,stream=True)
+        r=public_get(url,timeout=(6,12),headers={"User-Agent":UA,"Accept":"application/json, application/rss+xml, application/atom+xml, application/xml, text/html;q=0.8"},allow_redirects=False,stream=True)
         if r.is_redirect:
             url=urljoin(url,r.headers["Location"]);r.close();continue
         with r:
