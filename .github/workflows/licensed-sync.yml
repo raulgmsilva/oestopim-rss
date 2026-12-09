@@ -1,0 +1,29 @@
+name: Expansão editorial - fontes licenciadas
+on:
+  schedule:
+    - cron: '24,54 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - licensed_sync.py
+      - .github/workflows/licensed-sync.yml
+permissions:
+  contents: read
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  licensed-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile licensed_sync.py
+      - run: python -u licensed_sync.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
