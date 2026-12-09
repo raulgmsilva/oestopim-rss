@@ -443,7 +443,7 @@ def verified_recording(url,source):
             if not duration and shutil.which("ffprobe"): duration=recording_duration(original)
             if duration<=0: raise ValueError("Duração da gravação original não confirmada")
         logging.info("Áudio integral confirmado | %s | original=%d bytes | Wix=%d bytes | %.2f s",url,size,wix_size,duration)
-        return wix_url,round(duration)
+        return wix_url,round(duration),digest.hex()
 
 def render_audio(originals,required,source,author):
     if required and not originals:
@@ -451,11 +451,19 @@ def render_audio(originals,required,source,author):
     nodes=[]
     credits=[]
     label="Rádio Senado" if source=="Agência Senado" else source
+    seen_recordings=set()
+    seen_wix_urls=set()
     for url in originals:
         try:
-            wix_url,duration=verified_recording(url,source)
+            wix_url,duration,digest=verified_recording(url,source)
         except (ValueError,RuntimeError,requests.RequestException,subprocess.SubprocessError) as ex:
             raise AudioPending(str(ex)) from ex
+        # Different play/download links may point to exactly the same recording.
+        if digest in seen_recordings or wix_url in seen_wix_urls:
+            logging.info("Áudio duplicado omitido | %s",url)
+            continue
+        seen_recordings.add(digest)
+        seen_wix_urls.add(wix_url)
         nodes.append(para(AUDIO_LABEL+source,wix_url))
         credit=label if norm(label)==norm(author) else label+" | "+author
         if duration: credit+=" | Duração: "+str(duration)+" s"
