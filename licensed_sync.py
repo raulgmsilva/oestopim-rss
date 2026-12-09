@@ -320,7 +320,6 @@ def publish_one(prefix,e,record,pt,en):
             credits.append(("Foto da autoria",record["author"],"https://static.wixstatic.com/media/"+f["id"]))
         except Exception:pass
     if prefix in AUTHORIZED_IMAGES:credits.append(("Observação sobre a imagem","Créditos de origem preservados integralmente.",None))
-    if prefix=="pesquisa":credits.append(("Observação editorial","Créditos de origem preservados integralmente.",None))
     # Metadata is stored once in the final credits block. The custom reader
     # derives its header byline from that block, preserving original authorship.
     nodes=[]
