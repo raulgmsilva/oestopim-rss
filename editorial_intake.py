@@ -1,0 +1,150 @@
+"""Independent editorial intake. Never publishes or republishes unverified material."""
+import concurrent.futures as cf
+import hashlib, json, os, re, time
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.robotparser import RobotFileParser
+from functools import lru_cache
+import requests, feedparser
+from bs4 import BeautifulSoup
+UA="O Estopim editorial RSS reader/1.0"
+ROOT=Path(__file__).parent
+SOURCES=json.loads((ROOT/"editorial_sources.json").read_text())
+NOW=datetime.now(timezone.utc)
+@lru_cache(maxsize=64)
+def robots(origin):
+    r=requests.get(origin+"/robots.txt",timeout=8,headers={"User-Agent":UA})
+    if r.status_code==404:return None
+    r.raise_for_status()
+    p=RobotFileParser();p.parse(r.text.splitlines());return p
+def host(u):return (urlsplit(u).hostname or "").lower().removeprefix("www.")
+def allowed(u,src):
+    h=host(u)
+    return urlsplit(u).scheme=="https" and not urlsplit(u).username and (h==host(src["page"]) or (src["id"]=="stj" and h in ("res.stj.jus.br","stj.jus.br")))
+def fetch(url,src):
+    for _ in range(4):
+        if not allowed(url,src):raise ValueError("outside source")
+        u=urlsplit(url)
+        rules=robots(u.scheme+"://"+u.netloc)
+        if rules and not rules.can_fetch(UA,url):raise ValueError("robots restricted")
+        r=requests.get(url,timeout=(6,12),headers={"User-Agent":UA,"Accept":"application/rss+xml, application/atom+xml, application/xml, text/html;q=0.8"},allow_redirects=False,stream=True)
+        if r.is_redirect:
+            url=urljoin(url,r.headers["Location"]);r.close();continue
+        with r:
+            r.raise_for_status()
+            b=bytearray()
+            for chunk in r.iter_content(65536):
+                b.extend(chunk)
+                if len(b)>4_000_000:raise ValueError("response too large")
+            return bytes(b),url
+    raise ValueError("redirect limit")
+def clean(t):return " ".join(BeautifulSoup(str(t or ""),"html.parser").get_text(" ",strip=True).split())
+def canonical(url):
+    p=urlsplit(url)
+    return urlunsplit(("https",p.netloc,p.path.rstrip("/") or "/",p.query,""))
+def rss_items(data,src,url):
+    f=feedparser.parse(data)
+    if not f.version or not f.entries:return []
+    out=[]
+    for e in f.entries[:30]:
+        title=clean(e.get("title"));link=urljoin(url,e.get("link",""))
+        if not allowed(link,src) or len(title)<20:continue
+        parsed=e.get("published_parsed") or e.get("updated_parsed")
+        if not parsed:continue
+        date=datetime(*parsed[:6],tzinfo=timezone.utc)
+        if not NOW-timedelta(days=3)<=date<=NOW+timedelta(minutes=10):continue
+        out.append({"title":title[:240],"url":canonical(link),"date":date.isoformat(),"author":clean(e.get("author"))[:180],"kind":"rss"})
+    return out
+def html_items(data,src,url):
+    s=BeautifulSoup(data,"html.parser")
+    out=[];seen=set()
+    # Article-level links only; undated candidates are reported, not imported.
+    for a in s.select("main a[href], article a[href], #content a[href], #main-content a[href], .portlet-content a[href], h2 a[href], h3 a[href], h4 a[href]"):
+        target=urljoin(url,a["href"]);title=clean(a.get_text(" ",strip=True))
+        if not allowed(target,src) or len(title)<30 or len(title)>240:continue
+        path=urlsplit(target).path
+        if not re.search(src["pattern"],path,re.I) or target.rstrip("/")==src["page"].rstrip("/"):continue
+        if re.search(r"/(feed|rss|tag|category|categoria|author|autor|page|pagina|busca|search|arquivo|contato|sobre|eventos|agenda|politica-de-privacidade)(/|$)",path,re.I):continue
+        key=canonical(target)
+        if key in seen:continue
+        seen.add(key)
+        out.append({"title":title,"url":key,"date":None,"author":"","kind":"listing_unverified"})
+        if len(out)>=12:break
+    return out
+def collect(src):
+    errors=[];valid_feed=False
+    for url in src["feeds"]:
+        try:
+            data,final=fetch(url,src)
+            f=feedparser.parse(data)
+            if f.version and f.entries:
+                return {"id":src["id"],"name":src["name"],"state":"rss","endpoint":final,"items":rss_items(data,src,final),"errors":errors}
+            errors.append("RSS not recognized")
+        except Exception as ex:errors.append(str(ex)[:180])
+    try:
+        data,final=fetch(src["page"],src)
+        s=BeautifulSoup(data,"html.parser")
+        for a in s.select('link[rel="alternate"][href]'):
+            if not any(t in a.get("type","") for t in ("rss","atom")):continue
+            u=urljoin(final,a["href"])
+            if not allowed(u,src):continue
+            try:
+                payload,endpoint=fetch(u,src);f=feedparser.parse(payload)
+                if f.version and f.entries:return {"id":src["id"],"name":src["name"],"state":"rss","endpoint":endpoint,"items":rss_items(payload,src,endpoint),"errors":errors}
+            except Exception as ex:errors.append(str(ex)[:180])
+        items=html_items(data,src,final)
+        return {"id":src["id"],"name":src["name"],"state":"listing" if items else "no_items","endpoint":final,"items":items,"errors":errors}
+    except Exception as ex:errors.append(str(ex)[:180])
+    return {"id":src["id"],"name":src["name"],"state":"unavailable","endpoint":src["page"],"items":[],"errors":errors}
+def run():
+    with cf.ThreadPoolExecutor(max_workers=6) as pool:
+        results=list(pool.map(collect,SOURCES))
+    for r in results:print(r["id"],r["state"],len(r["items"]),r["endpoint"],flush=True)
+    report={"at":NOW.isoformat(),"sources":results,"drafts":[],"errors":[]}
+    def save():Path("editorial-intake-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    save()
+    if os.environ.get("INTAKE_WRITE")!="true":return
+    import sync
+    # Keep these clearly identified editorial references out of the public blog.
+    existing=list(sync.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))+list(sync.pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
+    slugs={p.get("slug") or p.get("seoSlug") for p in existing}
+    titles={sync.norm(p.get("title","")) for p in existing}
+    urls={canonical(u) for p in existing if (u:=sync.original_source(p.get("richContent",{}).get("nodes",[])))}
+    cats={c["label"]:c["id"] for c in sync.api("GET","blog/v3/categories?paging.limit=100")["categories"] if c.get("language")=="pt"}
+    catalog={s["id"]:s for s in SOURCES}
+    # One new reference per source each run; no backfill of old news or automatic publication.
+    for r in results:
+        src=catalog[r["id"]]
+        for item in sorted(r["items"],key=lambda i:i.get("date") or "",reverse=True):
+            if item["kind"]!="rss" or not item["date"]:continue
+            slug="pauta-"+src["id"]+"-"+hashlib.sha256(item["url"].encode()).hexdigest()[:20]
+            if slug in slugs or item["url"] in urls or sync.norm(item["title"]) in titles:continue
+            category=cats.get(src["category"]) or cats.get("Brasil")
+            if not category:continue
+            nodes=[sync.para("PAUTA INTERNA — referência para apuração. NÃO PUBLICAR sem concluir texto, licença, mídias e checagem."),
+                   sync.para("Consultar publicação original",item["url"]),
+                   sync.para("CRÉDITOS E FONTES ORIGINAIS"),
+                   sync.para("Autoria original: "+(item["author"] or "Verificar na fonte")),
+                   sync.para("Agência de origem: "+src["name"]),
+                   sync.para("Publicação original: "+item["date"]),
+                   sync.para("Curadoria: Redação de O estopim"),
+                   sync.para("Observação editorial: "+src["policy"]),
+                   sync.para("Fonte e matéria original: "+src["name"],item["url"])]
+            if src["policy_url"]:nodes.insert(-1,sync.para("Política de republicação",src["policy_url"]))
+            payload={"title":item["title"],"memberId":sync.AUTHOR,"seoSlug":slug,"language":"pt","categoryIds":[category],"richContent":{"nodes":nodes}}
+            try:
+                draft=sync.api("POST","blog/v3/draft-posts",{"draftPost":payload,"publish":False})["draftPost"]
+                got=sync.api("GET","blog/v3/draft-posts/"+draft["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+                if got.get("status") not in ("DRAFT","UNPUBLISHED") or sync.original_source(got.get("richContent",{}).get("nodes",[]))!=item["url"]:
+                    raise ValueError("draft verification")
+                report["drafts"].append({"source":src["id"],"id":draft["id"],"title":item["title"]})
+                slugs.add(slug);urls.add(item["url"]);titles.add(sync.norm(item["title"]))
+                print("RASCUNHO VERIFICADO",src["id"],draft["id"],flush=True)
+            except Exception as ex:
+                report["errors"].append({"source":src["id"],"error":str(ex)[:180]})
+                print("PENDENTE",src["id"],str(ex)[:180],flush=True)
+            save()
+            break
+    save()
+if __name__=="__main__":run()
