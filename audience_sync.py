@@ -116,7 +116,8 @@ def verified_views(html,url):
     return next(iter(found)) if len(found)==1 else None
 
 CNJ_EVIDENCE="CNJ post-views-counter"
-EVIDENCE_TYPES={"schema.org ViewAction",CNJ_EVIDENCE,REPORT_EVIDENCE,GA4_EVIDENCE}
+USP_EVIDENCE="USP WordPress Popular Posts all-time"
+EVIDENCE_TYPES={"schema.org ViewAction",CNJ_EVIDENCE,USP_EVIDENCE,REPORT_EVIDENCE,GA4_EVIDENCE}
 
 def cnj_views(html,url):
     """Read the CNJ's explicit per-article public counter, not other page metrics."""
@@ -164,6 +165,45 @@ def read_public(url,prefix):
             return bytes(data),url
     raise ValueError("redirecionamento não confirmado")
 
+def usp_post_id(html,url):
+    """Match the site's published canonical URL and WordPress article identity."""
+    if urlsplit(canonical(url)).hostname!="jornal.usp.br":return None
+    doc=BeautifulSoup(html,"html.parser")
+    tags=doc.select('link[rel="canonical"][href]')
+    if len(tags)!=1 or canonical(urljoin(url,tags[0]["href"]))!=canonical(url):return None
+    body=doc.select_one("body.single-post")
+    if body is None:return None
+    ids=[m.group(1) for c in body.get("class",[]) if (m:=re.fullmatch(r"postid-([1-9][0-9]*)",c))]
+    scripts=doc.select("script#wpp-js")
+    if len(ids)!=1 or len(scripts)!=1:return None
+    script=scripts[0]
+    if script.get("data-post")!=ids[0] or script.get("data-api-url","").rstrip("/")!="https://jornal.usp.br/wp-json/wordpress-popular-posts":return None
+    if script.get("data-sampling")=="1" and script.get("data-sampling-rate")!="100":return None
+    return ids[0]
+
+def usp_count(payload):
+    if not isinstance(payload,dict) or not isinstance(payload.get("text"),str):return None
+    return count(payload["text"])
+
+def usp_json(url):
+    origin="https://jornal.usp.br"
+    if urlsplit(url).netloc!="jornal.usp.br" or not url.startswith(origin+"/wp-json/"):raise ValueError("Endpoint USP inválido")
+    rules=robot_rules(origin)
+    if rules and not rules.can_fetch(UA,url):raise ValueError("robots restringe")
+    with public_get(url,timeout=(6,12),headers={"User-Agent":UA,"Accept":"application/json"},allow_redirects=False) as r:
+        if r.is_redirect:raise ValueError("Redirecionamento USP inesperado")
+        r.raise_for_status()
+        if "json" not in r.headers.get("Content-Type","").lower() or len(r.content)>1000000:raise ValueError("Resposta USP inválida")
+        return r.json()
+
+def usp_views(html,url):
+    pid=usp_post_id(html,url)
+    if not pid:return None
+    identity=usp_json("https://jornal.usp.br/wp-json/wp/v2/posts/"+pid+"?_fields=id,link,slug")
+    if not isinstance(identity,dict) or str(identity.get("id"))!=pid or canonical(identity.get("link"))!=canonical(url):return None
+    # GET only. POST would increment views and is deliberately never used.
+    return usp_count(usp_json("https://jornal.usp.br/wp-json/wordpress-popular-posts/v2/views/"+pid+"?range=all&include_views_text=0"))
+
 def self_test():
     url="https://agenciabrasil.ebc.com.br/teste"
     obj={"@type":"NewsArticle","url":url,"interactionStatistic":{"@type":"InteractionCounter","interactionType":{"@type":"ViewAction"},"userInteractionCount":42}}
@@ -189,6 +229,15 @@ def self_test():
     assert cnj_views(cnj_html.replace("postid-123","postid-456"),cnj_url) is None
     assert cnj_views(cnj_html.replace("1.234","1,5 mil"),cnj_url) is None
     assert cnj_views(cnj_html.replace("Número de visualizações:","Curtidas:"),cnj_url) is None
+    usp_url="https://jornal.usp.br/radio-usp/exemplo/"
+    usp_html='<link rel="canonical" href="'+usp_url+'"><body class="single-post postid-123"><script id="wpp-js" data-post="123" data-api-url="https://jornal.usp.br/wp-json/wordpress-popular-posts" data-sampling="1" data-sampling-rate="100"></script></body>'
+    assert usp_post_id(usp_html,usp_url)=="123"
+    assert usp_post_id(usp_html,usp_url+"outro/") is None
+    assert usp_post_id(usp_html.replace('data-post="123"','data-post="456"'),usp_url) is None
+    assert usp_post_id(usp_html.replace('data-sampling-rate="100"','data-sampling-rate="10"'),usp_url) is None
+    assert usp_count({"text":"200"})==200
+    assert usp_count({"text":"200 views"}) is None
+    assert usp_count({"text":True}) is None
     history_post={"id":"p","slug":"original","title":"Notícia","metrics":{"views":2}}
     history_item={"id":"p","data":{"slug":"original","title":"Notícia","views":1246,"snapshot":"2026-12-05"}}
     assert historical_rows([history_item],[history_post])["p"]["views"]==1246
@@ -269,7 +318,7 @@ def run():
     for prefix,rows in groups.items():
         rows.sort(key=lambda t:(t[0].get("firstPublishedDate",""),t[0]["id"]),reverse=True)
         picked=rows[:2]
-        if prefix=="cnj":
+        if prefix in {"cnj","usp"}:
             picked=rows[:5]
             historical=rows[5:]
             if historical:
@@ -299,6 +348,9 @@ def run():
                     data,final=read_public(original,prefix)
                     n=cnj_views(data,final) if prefix=="cnj" else None
                     evidence=CNJ_EVIDENCE if n is not None else "schema.org ViewAction"
+                    if n is None and prefix=="usp":
+                        n=usp_views(data,final)
+                        if n is not None:evidence=USP_EVIDENCE
                     if n is None:n=verified_views(data,final)
                     observed=now()
                 stats["checked"]+=1
