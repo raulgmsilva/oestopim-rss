@@ -337,17 +337,25 @@ def main():
         # Research FAPESP prohibits systematic republication of its entire output:
         # at most one independently licensed article per day, in text-only mode.
         if prefix=="pesquisa" and any((p.get("slug") or "").startswith("agencia-pesquisa-") and str(p.get("firstPublishedDate",""))[:10]==now.date().isoformat() for p in posts):continue
-        attempted=added=0
-        for e in es:
-            if added>=1 or attempted>=6 or time.monotonic()-start>420:break
+        candidates=[];source_start=time.monotonic()
+        for e in es[:10]:
+            if time.monotonic()-source_start>65 or time.monotonic()-start>420:break
             try:
                 date=datetime.fromisoformat(core.date_of(e))
                 if date<now-timedelta(days=5) or date>now+timedelta(minutes=10):continue
+                if prefix=="pesquisa" and date.date()!=now.date():continue
                 key="agencia-"+prefix+"-"+hashlib.sha256(e.link.split("#")[0].encode()).hexdigest()[:14]+"-"
                 if key in stable or norm(e.title) in titles:continue
-                attempted+=1
                 record=extract(prefix,e)
-                slug=publish_one(prefix,e,record,pt,en);stable.add(key);titles.add(norm(e.title));seen.add(slug);published+=1;added+=1
+                candidates.append((e,record,key))
+            except Skip as ex:logging.info("Nova fonte: item não elegível | %s | %s | %s",source,str(ex)[:180],e.title[:100])
+            except Exception as ex:logging.warning("Nova fonte: item pendente técnico | %s | %s",source,str(ex)[:200])
+        candidates.sort(key=lambda c:not bool(c[1]["photos"]))
+        for e,record,key in candidates[:2]:
+            if time.monotonic()-start>420:break
+            try:
+                slug=publish_one(prefix,e,record,pt,en);stable.add(key);titles.add(norm(e.title));seen.add(slug);published+=1
+                break
             except Skip as ex:logging.info("Nova fonte: item não elegível | %s | %s | %s",source,str(ex)[:180],e.title[:100])
             except Exception as ex:logging.warning("Nova fonte: item pendente técnico | %s | %s",source,str(ex)[:200])
     logging.info("Expansão editorial: fontes consultadas=%d/%d; novas publicações verificadas=%d; fontes indisponíveis=%d",ok,len(SOURCES),published,failed)
