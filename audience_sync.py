@@ -97,6 +97,30 @@ def verified_views(html,url):
                 if n is not None:found.add(n)
     return next(iter(found)) if len(found)==1 else None
 
+CNJ_EVIDENCE="CNJ post-views-counter"
+EVIDENCE_TYPES={"schema.org ViewAction",CNJ_EVIDENCE}
+
+def cnj_views(html,url):
+    """Read the CNJ's explicit per-article public counter, not other page metrics."""
+    if urlsplit(canonical(url)).hostname!="www.cnj.jus.br":return None
+    doc=BeautifulSoup(html,"html.parser")
+    tags=doc.select('link[rel="canonical"][href]')
+    if len(tags)!=1 or canonical(urljoin(url,tags[0]["href"]))!=canonical(url):return None
+    body=doc.select_one("body.single-post")
+    if body is None:return None
+    ids=[m.group(1) for c in body.get("class",[]) if (m:=re.fullmatch(r"postid-([0-9]+)",c))]
+    if len(ids)!=1:return None
+    article=body.select_one("article#post-"+ids[0])
+    if article is None:return None
+    counters=article.select("div.post-views.content-post.post-"+ids[0]+".entry-meta")
+    if len(counters)!=1:return None
+    labels=counters[0].select("span.post-views-label")
+    values=counters[0].select("span.post-views-count")
+    if len(labels)!=1 or len(values)!=1 or " ".join(labels[0].stripped_strings)!="Número de visualizações:":return None
+    raw=" ".join(values[0].stripped_strings)
+    if not re.fullmatch(r"(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)",raw):return None
+    return count(raw.replace(".",""))
+
 @lru_cache(maxsize=64)
 def robot_rules(origin):
     with public_get(origin+"/robots.txt",timeout=(5,8),headers={"User-Agent":UA},allow_redirects=False) as r:
@@ -134,6 +158,13 @@ def self_test():
     assert verified_views(page({**obj,"interactionStatistic":{**obj["interactionStatistic"],"userInteractionCount":0}}),url)==0
     assert not allowed("https://agenciabrasil.ebc.com.br.evil.example/teste","brasil")
     assert count(True) is None
+    cnj_url="https://www.cnj.jus.br/materia/"
+    cnj_html='<link rel="canonical" href="'+cnj_url+'"><body class="single-post postid-123"><article id="post-123"><div class="post-views content-post post-123 entry-meta"><span class="post-views-label">Número de visualizações:</span><span class="post-views-count">1.234</span></div></article></body>'
+    assert cnj_views(cnj_html,cnj_url)==1234
+    assert cnj_views(cnj_html,cnj_url+"outro/") is None
+    assert cnj_views(cnj_html.replace("postid-123","postid-456"),cnj_url) is None
+    assert cnj_views(cnj_html.replace("1.234","1,5 mil"),cnj_url) is None
+    assert cnj_views(cnj_html.replace("Número de visualizações:","Curtidas:"),cnj_url) is None
     print("Testes de identificação, contagem, origem e ambiguidade OK")
 
 def load_posts(api):
@@ -153,7 +184,7 @@ def run():
     posts=load_posts(api)
     byid={p["id"]:p for p in posts}
     previous=json.loads(FILE.read_text()) if FILE.exists() else {}
-    ext={pid:v for pid,v in previous.get("external",{}).items() if pid in byid and v.get("slug")==byid[pid].get("slug") and count(v.get("views")) is not None and v.get("evidence")=="schema.org ViewAction"}
+    ext={pid:v for pid,v in previous.get("external",{}).items() if pid in byid and v.get("slug")==byid[pid].get("slug") and count(v.get("views")) is not None and v.get("evidence") in EVIDENCE_TYPES}
     groups=defaultdict(list)
     for p in posts:
         m=re.match(r"^agencia-([a-z]+)-([0-9a-f]{14})-",p.get("slug",""))
@@ -165,7 +196,13 @@ def run():
     for prefix,rows in groups.items():
         rows.sort(key=lambda t:(t[0].get("firstPublishedDate",""),t[0]["id"]),reverse=True)
         picked=rows[:2]
-        if len(rows)>2:picked.append(rows[2+slot%(len(rows)-2)])
+        if prefix=="cnj":
+            picked=rows[:5]
+            historical=rows[5:]
+            if historical:
+                start=(slot*5)%len(historical)
+                picked.extend(historical[(start+i)%len(historical)] for i in range(min(5,len(historical))))
+        elif len(rows)>2:picked.append(rows[2+slot%(len(rows)-2)])
         selections.append((prefix,picked))
     def probe(group):
         prefix,rows=group;results=[];stats={"checked":0,"verified":0,"noCount":0,"unavailable":0}
@@ -176,10 +213,13 @@ def run():
                 if current.get("slug")!=p.get("slug") or not allowed(original,prefix) or hashlib.sha256(original.split("#")[0].encode()).hexdigest()[:14]!=digest:
                     raise ValueError("vínculo original não confirmado")
                 data,final=read_public(original,prefix)
-                n=verified_views(data,final);stats["checked"]+=1
+                n=cnj_views(data,final) if prefix=="cnj" else None
+                evidence=CNJ_EVIDENCE if n is not None else "schema.org ViewAction"
+                if n is None:n=verified_views(data,final)
+                stats["checked"]+=1
                 if n is None:stats["noCount"]+=1;continue
                 stats["verified"]+=1
-                results.append((p["id"],{"slug":p["slug"],"views":n,"sourceUrl":original,"observedAt":now(),"evidence":"schema.org ViewAction"}))
+                results.append((p["id"],{"slug":p["slug"],"views":n,"sourceUrl":original,"observedAt":now(),"evidence":evidence}))
             except Exception as ex:
                 stats["unavailable"]+=1
                 logging.info("Audiência %s %s: %s",prefix,p["id"],type(ex).__name__)
