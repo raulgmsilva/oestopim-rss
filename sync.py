@@ -216,8 +216,8 @@ def search_commons(title):
     # Search only openly licensed repositories; match substantive terms, not arbitrary results.
     stop=set("para com sem sobre entre depois contra pelo pela pelos pelas brasil agencia governo federal nacional nesta neste nesta novo nova novas novos mais sera foram hoje noticia pernambuco estado estados abre abertura credito creditos suplementar suplementares milhao milhoes bilhao bilhoes reais secretaria ministerio recurso recursos valor valores publica publicacao anunciou anuncia divulga divulgou medida medidas programa projeto publica aprovado aprova aprovada".split())
     terms=[t for t in norm(title).split() if len(t)>3 and t not in stop and not t.isdigit()]
-    if len(set(terms))<2: raise ValueError("Tema sem termos de busca específicos suficientes; usar ilustração editorial")
-    queries=[" ".join(terms[:6])," ".join(terms[:3])," ".join(terms[:2])," ".join(terms[:2])+" Brazil"]
+    if len(set(terms))<3: raise ValueError("Tema sem termos específicos suficientes para validar uma capa alternativa")
+    queries=[" ".join(terms[:8])," ".join(terms[:5])]
     for q in dict.fromkeys(queries):
         try:
             r=public_get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":24,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=12)
@@ -233,8 +233,12 @@ def search_commons(title):
                 if urlsplit(file_url).hostname!="upload.wikimedia.org" or urlsplit(page_url).hostname!="commons.wikimedia.org": continue
                 if any(x in norm(val("Restrictions")+" "+val("Permission")) for x in ["non commercial","no derivatives","all rights reserved","copyrighted"]): continue
                 description=item.get("title","").removeprefix("File:")
-                match=set(terms)&set(norm(description+" "+val("ImageDescription")).split())
-                if len(match)<2 or not (match&set(terms[:3])): continue
+                metadata=norm(description+" "+val("ImageDescription"))
+                words=set(metadata.split())
+                match=set(terms)&words
+                # Conservative subject match: three specific words and a consecutive pair from the headline.
+                if len(match)<max(3,(len(set(terms[:8]))+1)//2):continue
+                if not any(re.search(r"\\b"+re.escape(a+" "+b)+r"\\b",metadata) for a,b in zip(terms[:8],terms[1:8])):continue
                 caption=f"Imagem ilustrativa/de arquivo, não registra necessariamente o fato noticiado. Autor: {author}. Fonte: {page_url}. Licença: {name} ({license_url})."
                 return file_url,caption,description
         except Exception as ex:
@@ -264,10 +268,8 @@ def curated_cover(e,source):
         return commons_image("Plenário do Senado (54471612026).jpg","Plenário do Senado Federal em foto de arquivo; não representa a sessão atual")
     raise ValueError("Não há capa alternativa licenciada e pertinente")
 def alternate_cover(e,source):
-    try:
-        return curated_cover(e,source)
-    except Exception:
-        return search_commons(e.title)
+    # Never choose an image solely by publisher, category or broad keyword.
+    return search_commons(e.title)
 def upload_illustration(title,labels):
     # Original graphic, not a synthetic news photograph. No paid AI calls.
     from PIL import Image,ImageDraw,ImageFont
@@ -764,7 +766,9 @@ def original_photo_candidates(s,body,source,url):
             if fig:images+=fig.select("img")
             images+=body.select("figure img")
     else:
-        images=s.select(selectors.get(source,"figure img"))
+        images=(body.select(selectors.get(source,"figure img")) if body else [])
+        # Outside the editorial body accept only figures explicitly matching the article preview.
+        images += [im for im in s.select(selectors.get(source,"figure img")) if any(basename(v) and basename(v)==basename(m) for v in (im.get("src"),im.get("data-src"),im.get("data-original")) for m in meta)]
     for im in images[:12]:
         try:
             raw,credit,_=photo(im,source)
