@@ -25,9 +25,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m py_compile editorial_intake.py sync.py
       - run: python editorial_intake.py
-        env:
-          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
-          INTAKE_WRITE: 'true'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
