@@ -1,0 +1,38 @@
+name: Notícias internacionais
+on:
+  schedule:
+    - cron: '4 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - international_sync.py
+      - .github/workflows/international-sync.yml
+permissions:
+  contents: read
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  international:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.local/share/argos-translate
+            ~/.local/cache/argos-translate
+            ~/.cache/argos-translate
+          key: ${{ runner.os }}-intl-argos-py312-en-pb-1.9-v1
+      - run: pip install -r requirements.txt argostranslate
+      - run: python -m py_compile international_sync.py licensed_sync.py public_transport.py sync.py
+      - run: python -u international_sync.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
+          ARGOS_DEVICE_TYPE: cpu
