@@ -1,0 +1,285 @@
+[
+  {
+    "id": "publica",
+    "name": "Agência Pública",
+    "category": "Brasil",
+    "page": "https://apublica.org/arquivo/",
+    "feeds": [
+      "https://apublica.org/feed/"
+    ],
+    "policy": "Selo de republicação, autoria e texto íntegro; verificar exceções por matéria.",
+    "policy_url": "https://apublica.org/republique/",
+    "pattern": "/20\\d\\d/\\d\\d/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "usp",
+    "name": "Jornal da USP",
+    "category": "Ciência e Tecnologia",
+    "page": "https://jornal.usp.br/",
+    "feeds": [
+      "https://jornal.usp.br/feed/"
+    ],
+    "policy": "Verificar créditos, licença da matéria e direitos das imagens.",
+    "policy_url": "",
+    "pattern": "/(ciencias|cultura|atualidades|educacao|radio-usp|universidade|artigos)/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "pesquisafapesp",
+    "name": "Pesquisa FAPESP",
+    "category": "Ciência e Tecnologia",
+    "page": "https://revistapesquisa.fapesp.br/",
+    "feeds": [
+      "https://revistapesquisa.fapesp.br/feed/"
+    ],
+    "policy": "Pixel de rastreamento obrigatório na republicação integral HTML.",
+    "policy_url": "https://revistapesquisa.fapesp.br/republicacao/",
+    "pattern": "/[^/]+/$",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "conversation",
+    "name": "The Conversation Brasil",
+    "category": "Brasil",
+    "page": "https://theconversation.com/br",
+    "feeds": [
+      "https://theconversation.com/br/articles.atom"
+    ],
+    "policy": "Creative Commons; verificar regras por matéria, código de acompanhamento e terceiros.",
+    "policy_url": "https://theconversation.com/br/republishing-guidelines",
+    "pattern": "-\\d{5,}$",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "fapesp",
+    "name": "Agência FAPESP",
+    "category": "Ciência e Tecnologia",
+    "page": "https://agencia.fapesp.br/",
+    "feeds": [
+      "https://agencia.fapesp.br/rss"
+    ],
+    "policy": "Política de republicação digital e código próprio por matéria.",
+    "policy_url": "",
+    "pattern": "/\\d{4,}/?$",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "ibge",
+    "name": "Agência IBGE Notícias",
+    "category": "Economia",
+    "page": "https://agenciadenoticias.ibge.gov.br/",
+    "feeds": [
+      "https://agenciadenoticias.ibge.gov.br/agencia-rss"
+    ],
+    "policy": "Verificar termos de texto, imagens, gráficos e autoria.",
+    "policy_url": "",
+    "pattern": "/agencia-noticias/\\d+-agencia-de-noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "stf",
+    "name": "STF",
+    "category": "Política",
+    "page": "https://noticias.stf.jus.br/",
+    "feeds": [
+      "https://noticias.stf.jus.br/feed/?post_type=postsnoticias"
+    ],
+    "policy": "Notícia institucional: confirmar direitos e fonte primária; não confundir alegação com decisão.",
+    "policy_url": "",
+    "pattern": "/postsnoticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "stj",
+    "name": "STJ",
+    "category": "Política",
+    "page": "https://www.stj.jus.br/sites/portalp/Comunicacao/Ultimas-noticias",
+    "feeds": [
+      "https://res.stj.jus.br/hrestp-c-portalp/RSS.xml"
+    ],
+    "policy": "Verificar condições de reprodução e decisão original.",
+    "policy_url": "",
+    "pattern": "/Paginas/Comunicacao/Noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "tse",
+    "name": "TSE",
+    "category": "Política",
+    "page": "https://www.tse.jus.br/noticias-em-rss",
+    "feeds": [
+      "https://www.tse.jus.br/rss"
+    ],
+    "policy": "Verificar termos e distinguir comunicação institucional de apuração.",
+    "policy_url": "",
+    "pattern": "/comunicacao/noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "cnj",
+    "name": "Agência CNJ",
+    "category": "Política",
+    "page": "https://www.cnj.jus.br/agencia-cnj/",
+    "feeds": [
+      "https://www.cnj.jus.br/feed/"
+    ],
+    "policy": "Confirmar atribuição e direitos de materiais de terceiros.",
+    "policy_url": "",
+    "pattern": "/[^/]+/$",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "tcu",
+    "name": "TCU",
+    "category": "Política",
+    "page": "https://portal.tcu.gov.br/imprensa/noticias",
+    "feeds": [],
+    "policy": "Verificar direitos e atos oficiais.",
+    "policy_url": "",
+    "pattern": "/imprensa/noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "mpf",
+    "name": "Ministério Público Federal",
+    "category": "Política",
+    "page": "https://www.mpf.mp.br/sala-de-imprensa/noticias",
+    "feeds": [],
+    "policy": "Apuração e contraditório; verificar condições de republicação.",
+    "policy_url": "",
+    "pattern": "/sala-de-imprensa/noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "alepe",
+    "name": "Alepe",
+    "category": "Pernambuco",
+    "page": "https://www.alepe.pe.gov.br/",
+    "feeds": [
+      "https://www.alepe.pe.gov.br/feed/"
+    ],
+    "policy": "Verificar autorização e autoria; evitar material meramente promocional.",
+    "policy_url": "",
+    "pattern": "/20\\d\\d/\\d\\d/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "tcepe",
+    "name": "TCE-PE",
+    "category": "Pernambuco",
+    "page": "https://tcepe.tc.br/internet/index.php/noticias-tce-pe",
+    "feeds": [],
+    "policy": "Verificar decisões, autoria e condições de reprodução.",
+    "policy_url": "",
+    "pattern": "/index.php/(?:noticias|noticias-tce-pe)/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "mppe",
+    "name": "MPPE",
+    "category": "Pernambuco",
+    "page": "https://portal.mppe.mp.br/pt/home",
+    "feeds": [],
+    "policy": "Apuração, contraditório e condições de reprodução.",
+    "policy_url": "",
+    "pattern": "/(?:w|noticias|web/guest)/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "tjpe",
+    "name": "TJPE",
+    "category": "Pernambuco",
+    "page": "https://portal.tjpe.jus.br/web/portal/ultimas-noticias",
+    "feeds": [],
+    "policy": "Verificar decisão e condições de reprodução.",
+    "policy_url": "",
+    "pattern": "/(?:w|noticias|noticia)/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "trepe",
+    "name": "TRE-PE",
+    "category": "Pernambuco",
+    "page": "https://www.tre-pe.jus.br/comunicacao/noticias",
+    "feeds": [
+      "https://www.tre-pe.jus.br/rss"
+    ],
+    "policy": "Verificar condições de reprodução.",
+    "policy_url": "",
+    "pattern": "/comunicacao/noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "pe",
+    "name": "Governo de Pernambuco",
+    "category": "Pernambuco",
+    "page": "https://www.pe.gov.br/",
+    "feeds": [],
+    "policy": "Pauta institucional; aplicar critérios editoriais e verificar direitos.",
+    "policy_url": "",
+    "pattern": "/(?:noticias|noticia)/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "fundaj",
+    "name": "Fundaj",
+    "category": "Cultura",
+    "page": "https://www.gov.br/fundaj/pt-br/assuntos/noticias",
+    "feeds": [
+      "https://www.gov.br/fundaj/pt-br/assuntos/noticias/RSS"
+    ],
+    "policy": "Verificar licença de conteúdo e imagens; preservar autoria.",
+    "policy_url": "",
+    "pattern": "/fundaj/pt-br/assuntos/noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "ufpe",
+    "name": "UFPE",
+    "category": "Pernambuco",
+    "page": "https://www.ufpe.br/agencia",
+    "feeds": [],
+    "policy": "Verificar autoria e licença de texto e imagem.",
+    "policy_url": "",
+    "pattern": "/(?:agencia|noticias|web/guest)/.*(?:/-/|/w/)",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "ufrpe",
+    "name": "UFRPE",
+    "category": "Pernambuco",
+    "page": "https://www.ufrpe.br/br/noticias",
+    "feeds": [
+      "https://www.ufrpe.br/br/rss.xml"
+    ],
+    "policy": "Verificar autoria e licença de texto e imagem.",
+    "policy_url": "",
+    "pattern": "/br/content/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "sudene",
+    "name": "Sudene",
+    "category": "Economia",
+    "page": "https://www.gov.br/sudene/pt-br/assuntos/noticias",
+    "feeds": [
+      "https://www.gov.br/sudene/pt-br/assuntos/noticias/RSS"
+    ],
+    "policy": "Verificar licença e evitar promoção institucional.",
+    "policy_url": "",
+    "pattern": "/sudene/pt-br/assuntos/noticias/",
+    "mode": "draft_reference"
+  },
+  {
+    "id": "bnb",
+    "name": "Banco do Nordeste",
+    "category": "Economia",
+    "page": "https://www.bnb.gov.br/imprensa",
+    "feeds": [],
+    "policy": "Verificar licença, distinguir divulgação empresarial de reportagem.",
+    "policy_url": "",
+    "pattern": "/(?:w|noticias|imprensa)/",
+    "mode": "draft_reference"
+  }
+]
