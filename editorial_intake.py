@@ -56,21 +56,69 @@ def rss_items(data,src,url):
         if not NOW-timedelta(days=3)<=date<=NOW+timedelta(minutes=10):continue
         out.append({"title":title[:240],"url":canonical(link),"date":date.isoformat(),"author":clean(e.get("author"))[:180],"kind":"rss"})
     return out
+REGIONAL_IDS={"alepe","tcepe","mppe","tjpe","trepe","pe","fundaj","ufpe","ufrpe","sudene","bnb"}
+MONTHS={v:i+1 for i,v in enumerate(("janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"))}
+def publication_date(value):
+    v=str(value or "").strip()
+    try:
+        dt=datetime.fromisoformat(v.replace("Z","+00:00"))
+        if dt.tzinfo is None:dt=dt.replace(tzinfo=timezone(timedelta(hours=-3)))
+        return dt.astimezone(timezone.utc)
+    except ValueError:pass
+    m=re.search(r"\b(\d{2})/(\d{2})/(\d{4})\b",v)
+    if m:
+        try:return datetime(int(m[3]),int(m[2]),int(m[1]),tzinfo=timezone.utc)
+        except ValueError:pass
+    m=re.search(r"\b(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(\d{4})\b",v.lower())
+    if m and m[2] in MONTHS:
+        try:return datetime(int(m[3]),MONTHS[m[2]],int(m[1]),tzinfo=timezone.utc)
+        except ValueError:pass
+    return None
 def html_items(data,src,url):
     s=BeautifulSoup(data,"html.parser")
     out=[];seen=set()
-    # Article-level links only; undated candidates are reported, not imported.
-    for a in s.select("main a[href], article a[href], #content a[href], #main-content a[href], .portlet-content a[href], h2 a[href], h3 a[href], h4 a[href]"):
-        target=urljoin(url,a["href"]);title=clean(a.get_text(" ",strip=True))
-        if not allowed(target,src) or len(title)<30 or len(title)>240:continue
+    # Article-level links only. Regional sources may expose dated article cards without RSS.
+    selectors="a[href]" if src["id"] in REGIONAL_IDS else "main a[href], article a[href], #content a[href], #main-content a[href], .portlet-content a[href], h2 a[href], h3 a[href], h4 a[href]"
+    for a in s.select(selectors):
+        target=urljoin(url,a["href"])
+        if target.startswith("http://") and host(target)==host(src["page"]):target="https://"+target[7:]
+        if not allowed(target,src):continue
         path=urlsplit(target).path
         if not re.search(src["pattern"],path,re.I) or target.rstrip("/")==src["page"].rstrip("/"):continue
         if re.search(r"/(feed|rss|tag|category|categoria|author|autor|page|pagina|busca|search|arquivo|contato|sobre|eventos|agenda|politica-de-privacidade)(/|$)",path,re.I):continue
+        # Prefer actual headline, not a card's concatenated category and description.
+        h=a.select_one("h2,h3,h4,.title,.ufpe-card__title")
+        title=clean(h.get_text(" ",strip=True) if h else a.get_text(" ",strip=True))
+        title=re.sub(r"^\d{2}/\d{2}/\d{4}\s*[-–:]?\s*","",title)
+        title=re.sub(r"^Saiba mais sobre\s+","",title,flags=re.I)
+        title=re.sub(r"\s+\d{2}/\d{2}/\d{4}$","",title)
+        if len(title)<20 or len(title)>240:continue
         key=canonical(target)
         if key in seen:continue
         seen.add(key)
-        out.append({"title":title,"url":key,"date":None,"author":"","kind":"listing_unverified"})
-        if len(out)>=12:break
+        dt=None
+        if src["id"] in REGIONAL_IDS:
+            # Explicit publication date only. No date invented from retrieval time.
+            for c in a.select("time[datetime],.data-nova,.documentPublished"):
+                dt=publication_date(c.get("datetime") or c.get_text(" ",strip=True))
+                if dt:break
+            if not dt and src["id"] in {"alepe","bnb"}:dt=publication_date(a.get_text(" ",strip=True))
+            if not dt and src["id"]=="alepe":
+                m=re.search(r"/(20\d\d)/(\d\d)/(\d\d)/",path)
+                if m:dt=publication_date("-".join(m.groups()))
+            # Article-level date and exact title when the listing lacks a date.
+            if not dt and len(out)<5:
+                try:
+                    raw,final=fetch(target,src);doc=BeautifulSoup(raw,"html.parser")
+                    for c in doc.select('meta[property="article:published_time"],meta[itemprop="datePublished"],time[itemprop="datePublished"],.documentPublished,time[datetime]'):
+                        dt=publication_date(c.get("content") or c.get("datetime") or c.get_text(" ",strip=True))
+                        if dt:break
+                    titlemeta=doc.select_one('meta[property="og:title"]')
+                    if dt and titlemeta and 20<=len(clean(titlemeta.get("content")))<=240:title=clean(titlemeta["content"])
+                except Exception:pass
+            if dt and not NOW-timedelta(days=5)<=dt<=NOW+timedelta(minutes=10):continue
+        out.append({"title":title,"url":key,"date":dt.isoformat() if dt else None,"author":"","kind":"listing_dated" if dt else "listing_unverified"})
+        if len(out)>=8:break
     return out
 def collect(src):
     errors=[];valid_feed=False
@@ -117,7 +165,7 @@ def run():
     for r in results:
         src=catalog[r["id"]]
         for item in sorted(r["items"],key=lambda i:i.get("date") or "",reverse=True):
-            if item["kind"]!="rss" or not item["date"]:continue
+            if item["kind"] not in ("rss","listing_dated") or not item["date"]:continue
             slug="pauta-"+src["id"]+"-"+hashlib.sha256(item["url"].encode()).hexdigest()[:20]
             if slug in slugs or item["url"] in urls or sync.norm(item["title"]) in titles:continue
             category=cats.get(src["category"]) or cats.get("Brasil")
