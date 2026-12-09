@@ -316,7 +316,7 @@ def main():
         for prefix,(source,_,_) in SOURCES.items():
             try:
                 es=entries(prefix);ok=0
-                for e in es[:10]:
+                for e in es:
                     try:
                         r=extract(prefix,e);ok+=1
                         print("CHECK_OK",prefix,len(r["blocks"]),"fotos",len(r["photos"]),"audio",len(r["audio"]),"autor",r["author"],e.title[:80])
@@ -325,9 +325,14 @@ def main():
             except Exception as ex:print("CHECK_FAIL",prefix,str(ex)[:200])
         return
     cats=core.api("GET","blog/v3/categories?paging.limit=100")["categories"];pt={c["label"]:c["id"] for c in cats if c.get("language")=="pt"};en={c["label"]:c["id"] for c in cats if c.get("language")=="en"}
-    posts=list(core.pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))+list(core.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
+    live=list(core.pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
+    drafts=list(core.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
+    # Old editorial references are not imported articles and must not suppress licensed originals.
+    # Do not delete or publish these placeholders; retain any actual article draft as a duplicate guard.
+    posts=live+[p for p in drafts if not ((p.get("slug") or p.get("seoSlug") or "").startswith("pauta-") and p.get("status")=="UNPUBLISHED")]
     seen={p.get("slug") or p.get("seoSlug") or "" for p in posts}
     titles={norm(p.get("title","")) for p in posts}
+    urls={u.split("#")[0].rstrip("/") for p in posts if (u:=core.original_source(p.get("richContent",{}).get("nodes",[])))}
     stable={s.split("-",3)[0]+"-"+s.split("-",3)[1]+"-"+s.split("-",3)[2]+"-" for s in seen if re.match(r"agencia-[a-z]+-[0-9a-f]{14}-",s)}
     now=datetime.now(timezone.utc);start=time.monotonic();published=ok=failed=0
     for prefix,(source,_,_) in SOURCES.items():
@@ -345,17 +350,18 @@ def main():
                 if date<now-timedelta(days=5) or date>now+timedelta(minutes=10):continue
                 if prefix=="pesquisa" and date.date()!=now.date():continue
                 key="agencia-"+prefix+"-"+hashlib.sha256(e.link.split("#")[0].encode()).hexdigest()[:14]+"-"
-                if key in stable or norm(e.title) in titles:continue
+                if key in stable or norm(e.title) in titles or e.link.split("#")[0].rstrip("/") in urls:continue
                 record=extract(prefix,e)
                 candidates.append((e,record,key))
             except Skip as ex:logging.info("Nova fonte: item não elegível | %s | %s | %s",source,str(ex)[:180],e.title[:100])
             except Exception as ex:logging.warning("Nova fonte: item pendente técnico | %s | %s",source,str(ex)[:200])
         candidates.sort(key=lambda c:not bool(c[1]["photos"]))
-        for e,record,key in candidates[:2]:
+        for e,record,key in candidates:
             if time.monotonic()-start>420:break
+            if key in stable or norm(e.title) in titles or e.link.split("#")[0].rstrip("/") in urls:continue
             try:
-                slug=publish_one(prefix,e,record,pt,en);stable.add(key);titles.add(norm(e.title));seen.add(slug);published+=1
-                break
+                slug=publish_one(prefix,e,record,pt,en);stable.add(key);titles.add(norm(e.title));seen.add(slug);urls.add(e.link.split("#")[0].rstrip("/"));published+=1
+                if prefix=="pesquisa":break
             except Skip as ex:logging.info("Nova fonte: item não elegível | %s | %s | %s",source,str(ex)[:180],e.title[:100])
             except Exception as ex:logging.warning("Nova fonte: item pendente técnico | %s | %s",source,str(ex)[:200])
     logging.info("Expansão editorial: fontes consultadas=%d/%d; novas publicações verificadas=%d; fontes indisponíveis=%d",ok,len(SOURCES),published,failed)
