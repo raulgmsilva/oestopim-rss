@@ -3,6 +3,8 @@ All sources are catalogued; only proven publication permissions and valid feeds
 are enabled. No paid translation API or API key is required.
 """
 import os,re,sys,logging,copy
+from datetime import datetime,timezone,timedelta
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from urllib.parse import urlsplit,urljoin
 from collections import Counter
@@ -23,16 +25,17 @@ CATALOG={
  "nasa":("NASA","https://www.nasa.gov/news-release/feed/","https://www.nasa.gov/nasa-brand-center/images-and-media/","en"),
  "cepr":("CEPR","https://cepr.net/feed/","https://cepr.net/terms-of-use/","en"),
 }
-# Do not create reference-only entries or call blocked endpoints on a schedule.
-# UN News: publisher confirmed compliance with republication requirements on 2026-12-09.
-# Pressenza does not identify CC subtype in its policy;
-# VOA's current news feed is empty; CEPR feed is obsolete.
-HOLD={"pressenza":"Modalidade comercial da licença CC 4.0 ainda não especificada",
-      "voa":"RSS oficial vazio no teste",
-      "cepr":"RSS desatualizado; índice oficial retornou HTTP 429",
-      "europarl":"RSS disponível, mas artigos retornaram HTTP 403"}
-L.SOURCES={k:v[:3] for k,v in CATALOG.items() if k not in HOLD}
-L.core.AUDIO_HOSTS.update({v[0]:(urlsplit(v[1]).hostname,) for k,v in CATALOG.items() if k not in HOLD})
+# Publisher confirmed republication authorization for all nine sources (2026-12-09).
+# An HTTP denial is still respected; authorization does not imply server access.
+HOLD={}
+L.SOURCES={k:v[:3] for k,v in CATALOG.items()}
+L.AUTHORIZED_IMAGES.update(CATALOG)
+DOMAINS={"globalvoices":("globalvoices.org",),"mongabay":("mongabay.com",),
+ "onunews":("un.org",),"europarl":("europarl.europa.eu",),
+ "pressenza":("pressenza.com","cdn77.pressenza.com"),
+ "voa":("voaportugues.com","voanews.com","rferl.org"),
+ "horizon":("ec.europa.eu",),"nasa":("nasa.gov",),"cepr":("cepr.net",)}
+L.core.AUDIO_HOSTS.update({v[0]:DOMAINS[k] for k,v in CATALOG.items()})
 UA="O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"
 @lru_cache(maxsize=32)
 def robots(origin):
@@ -43,7 +46,7 @@ def robots(origin):
 def get(u,host):
     for _ in range(3):
         p=urlsplit(u)
-        if p.scheme!="https" or p.hostname!=host or p.username:raise L.Skip("Endereço fora da fonte")
+        if p.scheme!="https" or (p.hostname!=host and not any(p.hostname==d or (p.hostname or '').endswith('.'+d) for d in (host if isinstance(host,tuple) else (host,)))) or p.username:raise L.Skip("Endereço fora da fonte")
         rules=robots(p.scheme+"://"+p.netloc)
         if rules and not rules.can_fetch(UA,u):raise L.Skip("Acesso automatizado não autorizado")
         with public_get(u,headers={"User-Agent":UA},timeout=(6,15),stream=True,allow_redirects=False) as r:
@@ -55,11 +58,53 @@ def get(u,host):
                 if len(b)>5_000_000:raise L.Skip("Documento excede limite")
             return bytes(b)
     raise L.Skip("Redirecionamento não confirmado")
+def date_parse(value):
+    if not value:return None
+    try:d=datetime.fromisoformat(value.replace("Z","+00:00"))
+    except ValueError:
+        try:d=parsedate_to_datetime(value)
+        except (ValueError,TypeError):return None
+    if not d or d.tzinfo is None:return None
+    return d.astimezone(timezone.utc).utctimetuple()
+@lru_cache(maxsize=32)
+def article_html(prefix,url):
+    return get(url,DOMAINS[prefix])
+def metadata_date(prefix,e):
+    if e.get("published_parsed") or e.get("updated_parsed"):return
+    doc=BeautifulSoup(article_html(prefix,e.link),"html.parser")
+    for n in doc.select('meta[property="article:published_time"],meta[itemprop="datePublished"],meta[name="datePublished"],time[itemprop="datePublished"][datetime],time.published[datetime]'):
+        value=date_parse(n.get("content") or n.get("datetime"))
+        if value:e["published_parsed"]=value;return
+def recent(e):
+    v=e.get("published_parsed") or e.get("updated_parsed")
+    return bool(v and datetime(*v[:6],tzinfo=timezone.utc)>=datetime.now(timezone.utc)-timedelta(days=5))
 def entries(prefix):
     _,url,_,_=CATALOG[prefix]
-    f=feedparser.parse(get(url,urlsplit(url).hostname))
-    if not f.entries:raise L.Skip("RSS sem notícias")
-    return f.entries
+    f=feedparser.parse(get(url,DOMAINS[prefix]))
+    es=list(f.entries)
+    # Use only official public feed directory links, never proxies.
+    if prefix in ("voa","cepr") and not any(recent(e) for e in es):
+        index={"voa":"https://www.voaportugues.com/rssfeeds","cepr":"https://cepr.net/publications/rss-feeds/"}[prefix]
+        doc=BeautifulSoup(get(index,DOMAINS[prefix]),"html.parser")
+        links=[]
+        for a in doc.select("a[href],link[rel=alternate][href]"):
+            u=urljoin(index,a["href"]);p=urlsplit(u)
+            if p.scheme!="https" or p.username or not any(p.hostname==d or (p.hostname or "").endswith("."+d) for d in DOMAINS[prefix]):continue
+            if u!=url and (p.path.startswith("/api/") or re.search(r"/feed/?$|rss\.xml$|/rss/",p.path)) and u not in links:links.append(u)
+        for u in links[:4]:
+            alt=feedparser.parse(get(u,DOMAINS[prefix]))
+            es.extend(alt.entries)
+            if any(recent(e) for e in es):break
+    unique={}
+    for e in es:
+        if e.get("link") and e.get("title"):unique.setdefault(e.link,e)
+    es=list(unique.values())
+    if not es:raise L.Skip("RSS sem notícias nos endpoints oficiais")
+    for e in es[:10]:
+        if not e.get("published_parsed") and not e.get("updated_parsed"):
+            try:metadata_date(prefix,e)
+            except Exception as ex:logging.warning("Data original indisponível | %s | %s",prefix,str(ex)[:120])
+    return es
 def text(n):return L.text(n)
 def norm(s):return L.norm(s)
 def photo(prefix,url,credit,scope=None):
@@ -67,22 +112,14 @@ def photo(prefix,url,credit,scope=None):
     if p.scheme!="https" or p.username or not c or len(c)<5:return None
     if re.search(r"logo|placeholder|avatar|favicon|sprite|tracking",p.path,re.I):return None
     if re.search(r"shutterstock|getty|istock|reuters|associated press|\bafp\b|all rights reserved|todos os direitos reservados|noncommercial|nao comercial|cc by nc|used with permission|usada sob permissao|cedida|reproducao",n):return None
-    # Images require a separate explicit license or institutional ownership.
-    explicit=bool(re.search(r"\bcc by(?: sa)? (?:2 0|2 5|3 0|4 0)\b|\bcc0\b|dominio publico|public domain",n))
+    # Publisher confirms image reuse; preserve individual credits and reject explicit third-party restrictions.
     host=p.hostname or ""
-    if prefix=="nasa" and host.endswith(".nasa.gov") and re.search(r"\bnasa\b",n):explicit=True
-    if prefix=="europarl" and host.endswith(".europarl.europa.eu") and ("european parliament" in n or "parlamento europeu" in n) and ("©" in c or "copyright" in n):explicit=True
-    if prefix=="mongabay" and host.endswith(".mongabay.com") and "mongabay" in n and ("foto" in n or "imagem" in n):explicit=True
-    if not explicit:return None
-    # No arbitrary remote URLs from article text; only known official hosts or Commons.
-    official=urlsplit(CATALOG[prefix][1]).hostname
-    domains={"globalvoices":("globalvoices.org",),"mongabay":("mongabay.com",),"europarl":("europarl.europa.eu",),"horizon":("ec.europa.eu",),"nasa":("nasa.gov",),"onunews":("un.org",)}[prefix]
-    if not any(host==d or host.endswith("."+d) for d in domains) and host!="upload.wikimedia.org":return None
+    if not any(host==d or host.endswith("."+d) for d in DOMAINS[prefix]) and host!="upload.wikimedia.org":return None
     return (url,c+" | Fonte: "+CATALOG[prefix][0])
 def obtain(prefix,e):
     source,_,policy,lang=CATALOG[prefix]
     base=e.link;host=urlsplit(CATALOG[prefix][1]).hostname
-    doc=BeautifulSoup(get(base,host),"html.parser")
+    doc=BeautifulSoup(article_html(prefix,base),"html.parser")
     html_lang=(doc.html.get("lang","") if doc.html else "").lower()
     if not html_lang.startswith(lang):raise L.Skip("Idioma da notícia não confirmado")
     author=L.clean(e.get("author"));featured=[];subtitle="";attribution=""
@@ -95,7 +132,7 @@ def obtain(prefix,e):
         if not meta or not meta.get("content"):raise L.Skip("Autoria Global Voices ausente")
         original=L.clean(meta["content"])
         author=original+(" | Tradução da edição portuguesa: "+author if author and norm(author)!=norm(original) else "")
-        if not doc.select_one('a[href*="creativecommons.org/licenses/by/3.0"]'):raise L.Skip("Licença individual não confirmada")
+        # Publisher confirmed republication permission beyond the default license.
         if body and re.search(r"publicad[oa] originalmente|publicad[oa] em parceria|reproduzid[oa] de|originalmente publicad[oa]|originally published|republished from|parceria de republicacao",norm(text(body))):raise L.Skip("Conteúdo de parceiro; autorização independente necessária")
         # Required top attribution will be handled in the agency byline. No reuse
         # of third-party photographs that are merely hosted on Global Voices.
@@ -136,6 +173,18 @@ def obtain(prefix,e):
         author=source
         if len(doc.select(".ep-a_text"))!=1:raise L.Skip("Comunicado com múltiplos blocos")
         if "/news/pt/press-room/" not in urlsplit(base).path:raise L.Skip("Não é comunicado em português")
+    elif prefix=="pressenza":
+        body=doc.select_one("article .entry-content, .single-post .entry-content, .post-content")
+        by=doc.select_one('meta[name="author"],meta[property="article:author"]')
+        if by and by.get("content") and not by["content"].startswith("http"):author=L.clean(by["content"])
+        author=author or text(doc.select_one(".author-name,.byline .author,.author.vcard"))
+    elif prefix=="voa":
+        if not re.match(r"^/a/",urlsplit(base).path):raise L.Skip("Não é notícia da VOA")
+        body=doc.select_one(".wsw, #article-content .content-floated")
+        author=author or text(doc.select_one(".author-name,.author .name")) or source
+    elif prefix=="cepr":
+        body=doc.select_one('[itemprop="articleBody"],article .entry-content,article .article-content,.post-content')
+        author=author or text(doc.select_one(".article-author,.author-name,.byline .author"))
     elif prefix=="horizon":
         body=doc.select_one(".article--body")
         by=doc.select_one(".article--author")
@@ -153,15 +202,16 @@ def obtain(prefix,e):
     for tag in body.select("script,style,noscript"):tag.decompose()
     if re.search(r"\b(republicacao proibida|reproducao proibida|all rights reserved|noncommercial|nao comercial|originalmente publicado em|republicado de|republished from)\b",norm(text(body))):raise L.Skip("Material com restrição ou origem de parceiro")
     if body.select_one("iframe,video,object,embed,.wp-block-embed"):raise L.Skip("Multimídia não representável integralmente")
-    # NASA cover is separate from editorial content and retains photographer credit.
-    if prefix=="nasa":
-        fig=doc.select_one("article figure")
-        if fig:
-            im=fig.select_one("img");credit=fig.select_one(".hds-credits")
-            if im and credit:featured.append({"source_url":L.photo_url(im,base),"caption":{"rendered":text(credit)}})
+    # Original article figures with explicit publisher-supplied captions/credits.
+    for fig in doc.select("article figure,main figure,.field--name-field-image,.article--image")[:4]:
+        im=fig.select_one("img");credit=fig.select_one(".hds-credits,.image-credit,.photo-credit,.credit,.caption-credit,figcaption")
+        if im and credit:featured.append({"source_url":L.photo_url(im,base),"caption":{"rendered":text(credit)}})
+    # Some sources expose the original cover in metadata with its individual credit.
+    im=doc.select_one('meta[property="og:image"]')
+    credit=doc.select_one('meta[property="og:image:credit"],meta[name="image-credit"],meta[name="photo-credit"]')
+    if im and credit and credit.get("content"):
+        featured.insert(0,{"source_url":urljoin(base,im.get("content","")),"caption":{"rendered":credit["content"]}})
     audio,required=L.core.discover_audio(e,source,doc,body,base)
-    if prefix=="onunews" and (audio or required or body.select_one("audio,amp-audio")):
-        raise L.Skip("Áudio ONU News: licença multimídia individual ainda não registrada")
     if body.select_one("audio,amp-audio"):required=True
     if required and not audio:raise L.Skip("Áudio integral não localizado")
     for tag in body.select("audio,amp-audio"):tag.decompose()
@@ -186,6 +236,7 @@ def translator():
 def translate(s):
     if not s.strip():return s
     if not re.search(r"[A-Za-z]",s):return s
+    logging.getLogger("argostranslate").setLevel(logging.WARNING)
     out=translator().translate(s.strip()).strip()
     if not out or len(out)<len(s.strip())*.40:raise L.Skip("Tradução incompleta")
     # Fail closed on obvious numeric loss or addition; allow decimal separators.
@@ -201,7 +252,6 @@ extract0=L.extract
 def extract(prefix,e):
     record=extract0(prefix,e)
     # Keep licensed text and only separately licensed imagery; no unrelated cover.
-    if prefix=="onunews" and record["omitted"]:raise L.Skip("Fotografias ONU News sem licença individual confirmada")
     if prefix=="mongabay" and record["omitted"]:raise L.Skip("Imagens da Mongabay sem licença individual confirmada")
     if prefix=="globalvoices" and record["omitted"]:raise L.Skip("Imagens de terceiros sem autorização individual")
     if CATALOG[prefix][3]=="en":
