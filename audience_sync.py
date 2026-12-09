@@ -188,7 +188,13 @@ def self_test():
     assert cnj_views(cnj_html.replace("postid-123","postid-456"),cnj_url) is None
     assert cnj_views(cnj_html.replace("1.234","1,5 mil"),cnj_url) is None
     assert cnj_views(cnj_html.replace("Número de visualizações:","Curtidas:"),cnj_url) is None
-    print("Testes de identificação, contagem, origem e ambiguidade OK")
+    history_post={"id":"p","slug":"original","title":"Notícia","metrics":{"views":2}}
+    history_item={"id":"p","data":{"slug":"original","title":"Notícia","views":1246,"snapshot":"2026-12-05"}}
+    assert historical_rows([history_item],[history_post])["p"]["views"]==1246
+    assert historical_rows([history_item],[{**history_post,"slug":"other"}])=={}
+    assert historical_rows([{**history_item,"data":{**history_item["data"],"snapshot":"2026-12-06"}}],[history_post])=={}
+    assert historical_rows([history_item],[{**history_post,"title":"other"}])=={}
+    print("Testes de identificação, contagem, origem, histórico e ambiguidade OK")
 
 def load_posts(api):
     def page(offset):
@@ -202,9 +208,47 @@ def load_posts(api):
         raise RuntimeError("Métricas nativas incompletas; preservar último ranking")
     return rows
 
+HISTORY_DATE="2026-12-05"
+def historical_rows(records,posts):
+    """Fixed pre-migration snapshot, matched by ID, slug and title only."""
+    matched={}
+    seen=set()
+    byid={p["id"]:p for p in posts}
+    for item in records:
+        pid=item.get("id")
+        if not isinstance(pid,str) or pid in seen:raise RuntimeError("Histórico com identificador ausente ou repetido")
+        seen.add(pid)
+        d=item.get("data",{})
+        p=byid.get(pid)
+        v=count(d.get("views"))
+        if p and d.get("snapshot")==HISTORY_DATE and v is not None and d.get("slug")==p.get("slug") and d.get("title")==p.get("title"):
+            matched[pid]={"slug":p["slug"],"views":v,"snapshot":HISTORY_DATE}
+    return matched
+
+def load_history(api,posts):
+    records=[]
+    offset=0
+    expected=None
+    while True:
+        response=api("POST","wix-data/v2/items/query",{"dataCollectionId":"HistoricoEstopim","query":{"paging":{"limit":100,"offset":offset}},"returnTotalCount":True})
+        total=int(response["pagingMetadata"]["total"])
+        if expected is None:expected=total
+        if total!=expected:raise RuntimeError("Histórico mudou durante leitura")
+        rows=response["dataItems"]
+        records.extend(rows)
+        offset+=len(rows)
+        if offset>=expected:break
+        if not rows:raise RuntimeError("Histórico incompleto")
+    if len(records)!=expected or expected<1:raise RuntimeError("Histórico indisponível")
+    result=historical_rows(records,posts)
+    if not result:raise RuntimeError("Nenhum vínculo histórico confirmado")
+    logging.info("Histórico pré-migração: %d registros; %d vinculados; %d visualizações",len(records),len(result),sum(v["views"] for v in result.values()))
+    return result
+
 def run():
     from sync import api, original_source
     posts=load_posts(api)
+    history=load_history(api,posts)
     byid={p["id"]:p for p in posts}
     previous=json.loads(FILE.read_text()) if FILE.exists() else {}
     ext={pid:v for pid,v in previous.get("external",{}).items() if pid in byid and v.get("slug")==byid[pid].get("slug") and count(v.get("views")) is not None and v.get("evidence") in EVIDENCE_TYPES}
@@ -269,20 +313,22 @@ def run():
     ranked=[]
     for p in posts:
         if not p.get("slug"):continue
-        views=count(p["metrics"]["views"])+ext.get(p["id"],{}).get("views",0)
+        views=count(p["metrics"]["views"])+history.get(p["id"],{}).get("views",0)+ext.get(p["id"],{}).get("views",0)
         if views>0 and views<=MAX_SAFE:ranked.append({"_id":p["id"],"title":p.get("title",""),"slug":p["slug"],"views":views})
     ranked.sort(key=lambda p:(-p["views"],p["_id"]))
     # Only public post identifiers and view totals; no visitor or member information.
     native={p["id"]:p["metrics"]["views"] for p in posts}
-    own_total=sum(native.values())
+    native_total=sum(count(v) for v in native.values())
+    historical_total=sum(v["views"] for v in history.values())
+    own_total=native_total+historical_total
     external_total=sum(v["views"] for v in ext.values())
     if own_total+external_total>MAX_SAFE:raise RuntimeError("Total excede precisão segura")
     source_totals={}
     for prefix in DOMAINS:
         rows=groups.get(prefix,[])
         ids=[p["id"] for p,_ in rows]
-        source_totals[prefix]={"posts":len(ids),"nativeViews":sum(native[i] for i in ids),"externalViews":sum(ext[i]["views"] for i in ids if i in ext),"externalCount":sum(i in ext for i in ids)}
-    snapshot={"version":1,"observedAt":now(),"postCount":len(posts),"externalCount":len(ext),"ranking":ranked[:5],"external":ext,"sourceAudit":audit,"sourceCursor":source_cursor,"unmappedSources":dict(unsupported),"native":native,"totals":{"nativeViews":own_total,"externalViews":external_total,"totalViews":own_total+external_total},"sourceTotals":source_totals}
+        source_totals[prefix]={"posts":len(ids),"nativeViews":sum(count(native[i])+history.get(i,{}).get("views",0) for i in ids),"externalViews":sum(ext[i]["views"] for i in ids if i in ext),"externalCount":sum(i in ext for i in ids)}
+    snapshot={"version":1,"observedAt":now(),"postCount":len(posts),"externalCount":len(ext),"ranking":ranked[:5],"external":ext,"sourceAudit":audit,"sourceCursor":source_cursor,"unmappedSources":dict(unsupported),"native":native,"history":history,"historicalCount":len(history),"totals":{"nativeViews":native_total,"historicalViews":historical_total,"ownViews":own_total,"externalViews":external_total,"totalViews":own_total+external_total},"sourceTotals":source_totals}
     temp=FILE.with_suffix(".tmp");temp.write_text(json.dumps(snapshot,ensure_ascii=False,separators=(",",":"))+"\n");temp.replace(FILE)
     logging.info("Ranking calculado: %d posts; %d métricas externas verificadas, %d fontes com posts",len(posts),len(ext),len(audit))
 
