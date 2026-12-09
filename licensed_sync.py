@@ -319,8 +319,8 @@ def publish_one(prefix,e,record,pt,en):
             f=core.media(record["portrait"],"IMAGE")
             credits.append(("Foto da autoria",record["author"],"https://static.wixstatic.com/media/"+f["id"]))
         except Exception:pass
-    if prefix in AUTHORIZED_IMAGES:credits.append(("Observação sobre a imagem","Autorização para uso das imagens originais informada pela direção editorial de O estopim; créditos da origem preservados.",None))
-    if prefix=="pesquisa":credits.append(("Observação editorial","Corpo da reportagem republicado na modalidade texto; eventual fotografia de capa da origem utilizada conforme autorização informada pela direção editorial.",None))
+    if prefix in AUTHORIZED_IMAGES:credits.append(("Observação sobre a imagem","Créditos de origem preservados integralmente.",None))
+    if prefix=="pesquisa":credits.append(("Observação editorial","Créditos de origem preservados integralmente.",None))
     # Metadata is stored once in the final credits block. The custom reader
     # derives its header byline from that block, preserving original authorship.
     nodes=[]
