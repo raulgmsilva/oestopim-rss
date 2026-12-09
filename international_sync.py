@@ -213,7 +213,17 @@ def obtain(prefix,e):
     if re.search(r"\b(republicacao proibida|reproducao proibida|all rights reserved|noncommercial|nao comercial|originalmente publicado em|republicado de|republished from)\b",norm(text(body))):raise L.Skip("Material com restrição ou origem de parceiro")
     if body.select_one("iframe,video,object,embed,.wp-block-embed"):raise L.Skip("Multimídia não representável integralmente")
     # Original article figures with explicit publisher-supplied captions/credits.
-    for fig in doc.select("article figure,main figure,.field--name-field-image,.article--image")[:4]:
+    # Only current story photos: explicitly associated hero metadata or article body.
+    # Avoid figures from recommendations, unrelated stories, navigation and banners.
+    hero=doc.select_one('meta[property="og:image"]')
+    hero_url=urljoin(base,hero.get("content","")) if hero and hero.get("content") else ""
+    figures=list(body.select("figure,.field--name-field-image,.article--image"))
+    for fig in doc.select("article figure,main figure,.field--name-field-image,.article--image"):
+        im=fig.select_one("img")
+        if im and hero_url and urlsplit(L.photo_url(im,base)).path==urlsplit(hero_url).path:
+            figures.insert(0,fig)
+    for fig in figures[:4]:
+        if fig.find_parent(class_=re.compile("related|recommend|sidebar|advert|banner|promo",re.I)):continue
         im=fig.select_one("img");credit=fig.select_one(".hds-credits,.image-credit,.photo-credit,.credit,.caption-credit,figcaption")
         if im and credit:featured.append({"source_url":L.photo_url(im,base),"caption":{"rendered":text(credit)}})
     # Some sources expose the original cover in metadata with its individual credit.
