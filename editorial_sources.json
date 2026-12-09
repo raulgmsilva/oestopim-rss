@@ -155,24 +155,22 @@
     "id": "alepe",
     "name": "Alepe",
     "category": "Pernambuco",
-    "page": "https://www.alepe.pe.gov.br/",
-    "feeds": [
-      "https://www.alepe.pe.gov.br/feed/"
-    ],
+    "page": "https://www.alepe.pe.gov.br/noticias/",
+    "feeds": [],
     "policy": "Verificar autorização e autoria; evitar material meramente promocional.",
     "policy_url": "",
-    "pattern": "/20\\d\\d/\\d\\d/",
+    "pattern": "/20\\d\\d/\\d\\d/\\d\\d/[^/]+",
     "mode": "draft_reference"
   },
   {
     "id": "tcepe",
     "name": "TCE-PE",
     "category": "Pernambuco",
-    "page": "https://tcepe.tc.br/internet/index.php/noticias-tce-pe",
+    "page": "https://www.tcepe.tc.br/internet/index.php/noticias-tce-pe",
     "feeds": [],
     "policy": "Verificar decisões, autoria e condições de reprodução.",
     "policy_url": "",
-    "pattern": "/index.php/(?:noticias|noticias-tce-pe)/",
+    "pattern": "/index.php/noticias/(?:\\d+-[^/]+/)+\\d+-[^/]+",
     "mode": "draft_reference"
   },
   {
@@ -183,18 +181,18 @@
     "feeds": [],
     "policy": "Apuração, contraditório e condições de reprodução.",
     "policy_url": "",
-    "pattern": "/(?:w|noticias|web/guest)/",
+    "pattern": "/(?:pt/)?w/[^/?#]+",
     "mode": "draft_reference"
   },
   {
     "id": "tjpe",
     "name": "TJPE",
     "category": "Pernambuco",
-    "page": "https://portal.tjpe.jus.br/web/portal/ultimas-noticias",
+    "page": "https://portal.tjpe.jus.br/web/portal/comunicacao/noticias",
     "feeds": [],
     "policy": "Verificar decisão e condições de reprodução.",
     "policy_url": "",
-    "pattern": "/(?:w|noticias|noticia)/",
+    "pattern": "/(?:w/[^/]+|-/asset_publisher/[^/]+/content/[^/]+)",
     "mode": "draft_reference"
   },
   {
@@ -202,12 +200,10 @@
     "name": "TRE-PE",
     "category": "Pernambuco",
     "page": "https://www.tre-pe.jus.br/comunicacao/noticias",
-    "feeds": [
-      "https://www.tre-pe.jus.br/rss"
-    ],
+    "feeds": [],
     "policy": "Verificar condições de reprodução.",
     "policy_url": "",
-    "pattern": "/comunicacao/noticias/",
+    "pattern": "/comunicacao/noticias/20\\d\\d/[^/]+/[^/]+",
     "mode": "draft_reference"
   },
   {
@@ -218,57 +214,53 @@
     "feeds": [],
     "policy": "Pauta institucional; aplicar critérios editoriais e verificar direitos.",
     "policy_url": "",
-    "pattern": "/(?:noticias|noticia)/",
+    "pattern": "/(?:noticias|noticia|blog)/[^/]+",
     "mode": "draft_reference"
   },
   {
     "id": "fundaj",
     "name": "Fundaj",
     "category": "Cultura",
-    "page": "https://www.gov.br/fundaj/pt-br/assuntos/noticias",
+    "page": "https://www.gov.br/fundaj/pt-br",
     "feeds": [
-      "https://www.gov.br/fundaj/pt-br/assuntos/noticias/RSS"
+      "https://www.gov.br/fundaj/RSS"
     ],
     "policy": "Verificar licença de conteúdo e imagens; preservar autoria.",
     "policy_url": "",
-    "pattern": "/fundaj/pt-br/assuntos/noticias/",
+    "pattern": "/fundaj/pt-br/centrais-de-conteudo/noticias-1/[^/]+",
     "mode": "draft_reference"
   },
   {
     "id": "ufpe",
     "name": "UFPE",
     "category": "Pernambuco",
-    "page": "https://www.ufpe.br/agencia",
+    "page": "https://noticias.ufpe.br/",
     "feeds": [],
     "policy": "Verificar autoria e licença de texto e imagem.",
     "policy_url": "",
-    "pattern": "/(?:agencia|noticias|web/guest)/.*(?:/-/|/w/)",
+    "pattern": "/noticia/[^/]+",
     "mode": "draft_reference"
   },
   {
     "id": "ufrpe",
     "name": "UFRPE",
     "category": "Pernambuco",
-    "page": "https://www.ufrpe.br/br/noticias",
-    "feeds": [
-      "https://www.ufrpe.br/br/rss.xml"
-    ],
+    "page": "https://ufrpe.br/not%C3%ADcias/",
+    "feeds": [],
     "policy": "Verificar autoria e licença de texto e imagem.",
     "policy_url": "",
-    "pattern": "/br/content/",
+    "pattern": "/not(?:%C3%AD|í)cias/[^/]+",
     "mode": "draft_reference"
   },
   {
     "id": "sudene",
     "name": "Sudene",
     "category": "Economia",
-    "page": "https://www.gov.br/sudene/pt-br/assuntos/noticias",
-    "feeds": [
-      "https://www.gov.br/sudene/pt-br/assuntos/noticias/RSS"
-    ],
+    "page": "https://www.gov.br/sudene/pt-br/",
+    "feeds": [],
     "policy": "Verificar licença e evitar promoção institucional.",
     "policy_url": "",
-    "pattern": "/sudene/pt-br/assuntos/noticias/",
+    "pattern": "/sudene/pt-br/assuntos/noticias/[^/]+",
     "mode": "draft_reference"
   },
   {
@@ -279,7 +271,7 @@
     "feeds": [],
     "policy": "Verificar licença, distinguir divulgação empresarial de reportagem.",
     "policy_url": "",
-    "pattern": "/(?:w|noticias|imprensa)/",
+    "pattern": "/imprensa/noticias/-/asset_publisher/[^/]+/content/[^/]+",
     "mode": "draft_reference"
   }
 ]
