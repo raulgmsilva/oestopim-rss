@@ -6,6 +6,7 @@ import os,sys,re,hashlib,time,logging
 from datetime import datetime,timezone,timedelta
 from urllib.parse import urljoin,urlsplit
 from collections import Counter
+from public_transport import public_get
 import requests,feedparser
 from bs4 import BeautifulSoup,NavigableString,Comment,Tag
 CHECK="--check" in sys.argv
@@ -30,7 +31,7 @@ def norm(s):return core.norm(s)
 def get(url,host):
     p=urlsplit(url)
     if p.scheme!="https" or p.hostname!=host or p.username:raise Skip("Endereço oficial não confirmado")
-    r=requests.get(url,headers=UA,timeout=(6,15));r.raise_for_status()
+    r=public_get(url,headers=UA,timeout=(6,15));r.raise_for_status()
     if urlsplit(r.url).hostname!=host:raise Skip("Redirecionamento fora da fonte")
     return r
 def entries(prefix):
