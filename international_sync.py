@@ -29,7 +29,8 @@ CATALOG={
 HOLD={"onunews":"Comunicação de uso à ONU ainda não confirmada",
       "pressenza":"Modalidade comercial da licença CC 4.0 ainda não especificada",
       "voa":"RSS oficial vazio no teste",
-      "cepr":"RSS desatualizado; índice oficial retornou HTTP 429"}
+      "cepr":"RSS desatualizado; índice oficial retornou HTTP 429",
+      "europarl":"RSS disponível, mas artigos retornaram HTTP 403"}
 L.SOURCES={k:v[:3] for k,v in CATALOG.items() if k not in HOLD}
 L.core.AUDIO_HOSTS.update({v[0]:(urlsplit(v[1]).hostname,) for k,v in CATALOG.items() if k not in HOLD})
 UA="O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"
@@ -95,6 +96,9 @@ def obtain(prefix,e):
         original=L.clean(meta["content"])
         author=original+(" | Tradução da edição portuguesa: "+author if author and norm(author)!=norm(original) else "")
         if not doc.select_one('a[href*="creativecommons.org/licenses/by/3.0"]'):raise L.Skip("Licença individual não confirmada")
+        if body and re.search(r"publicad[oa] originalmente|publicad[oa] em parceria|reproduzid[oa] de|originalmente publicad[oa]|originally published|republished from|parceria de republicacao",norm(text(body))):raise L.Skip("Conteúdo de parceiro; autorização independente necessária")
+        # Required top attribution will be handled in the agency byline. No reuse
+        # of third-party photographs that are merely hosted on Global Voices.
     elif prefix=="mongabay":
         body=doc.select_one("article.type-post")
         if not body:raise L.Skip("Corpo Mongabay ausente")
@@ -108,7 +112,7 @@ def obtain(prefix,e):
         cl=next((x for x in body.get("class",[]) if x.startswith("byline-")),"")
         if not cl:raise L.Skip("Autoria Mongabay ausente")
         for a in doc.select("a[href*='/byline/'],a[href*='/author/']"):
-            if norm(a.get("href","").rstrip("/").split("/")[-1].replace("-"," "))==norm(cl[7:].replace("-"," ")):
+            if norm(text(a))==norm(cl[7:].replace("-"," ")) or norm(a.get("href","").rstrip("/").split("/")[-1].replace("-"," "))==norm(cl[7:].replace("-"," ")):
                 author=text(a);break
         if not author or author=="Mongabay Editor":raise L.Skip("Nome individual do autor não confirmado")
         for tag in body.select(".bulletpoints-wrapper,.meta-author-circle,.author-avatar,.related-posts,.post-footer"):
@@ -184,6 +188,7 @@ def extract(prefix,e):
     record=extract0(prefix,e)
     # Keep licensed text and only separately licensed imagery; no unrelated cover.
     if prefix=="mongabay" and record["omitted"]:raise L.Skip("Imagens da Mongabay sem licença individual confirmada")
+    if prefix=="globalvoices" and record["omitted"]:raise L.Skip("Imagens de terceiros sem autorização individual")
     if CATALOG[prefix][3]=="en":
         original_title=e.title
         e.title=translate(e.title)
