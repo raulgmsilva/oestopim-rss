@@ -56,6 +56,25 @@ def pages(path,key,fieldsets=()):
         if not rows or offset>=int(d.get("pagingMetadata",{}).get("total",offset)): break
 def norm(s):
     return re.sub(r"\W+"," ",unicodedata.normalize("NFKD",s).encode("ascii","ignore").decode().lower()).strip()
+def senate_chrome(text):
+    """Recognize only non-editorial blocks from the Senado page template."""
+    t=" ".join(text.split())
+    if not t:return False
+    if re.fullmatch(r"(?:Compartilhe este conteúdo no (?:WhatsApp|Facebook|X|Telegram|LinkedIn)\s*)+",t,re.I):return True
+    if re.fullmatch(r"Da Agência Senado\s*\|\s*\d{2}/\d{2}/\d{4},?\s*\d{1,2}h\d{2}",t,re.I):return True
+    return bool(re.fullmatch(r"IMPRIMIR|Opções:\s*Download",t,re.I) or re.match(r"^MAIS NOTÍCIAS SOBRE:",t,re.I))
+def senate_excerpt(title, paragraphs, preferred=""):
+    """Keep the original subtitle, or use a short verbatim lead; never page chrome."""
+    def clean(t):return " ".join((t or "").split())
+    candidate=clean(preferred)
+    if not candidate or senate_chrome(candidate) or re.search(r"Compartilhe este conteúdo no",candidate,re.I):
+        candidate=next((clean(t) for t in paragraphs if len(clean(t))>=35 and norm(clean(t))!=norm(title)
+                        and not senate_chrome(t) and not re.match(r"^(Áudio original|Assistir ao vídeo original|Conteúdo audiovisual original|CRÉDITOS E FONTES|REVISÃO EDITORIAL|Fonte e matéria original)",clean(t),re.I)),"")
+    if len(candidate)>250:
+        ends=[m.end() for m in re.finditer(r"[.!?](?=\s|$)",candidate[:250]) if m.end()>=70]
+        if ends: candidate=candidate[:ends[-1]]
+        else: candidate=candidate[:247].rsplit(" ",1)[0].rstrip(" ,;:")+"…"
+    return candidate
 def para(s,url=None):
     return {"type":"PARAGRAPH","nodes":[{"type":"TEXT","textData":{"text":s,"decorations":[{"type":"LINK","linkData":{"link":{"url":url}}}] if url else []}}],"paragraphData":{}}
 def download(url):
@@ -521,6 +540,10 @@ def extract(e,source,selector,include_cover=True):
     if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo")
     if any(x in page for x in ["reproducao proibida","reproducao nao autorizada"]): raise ValueError("Restrição expressa de reprodução")
     for x in body.select("script, style, nav, aside, noscript, .related, .noticias-relacionadas, audio, amp-audio, .noticia-play-btns"): x.decompose()
+    if source=="Agência Senado":
+        # Remove the template's own controls before extracting or checking blocks.
+        for tag in list(body.select("p,h2,h3,h4,li")):
+            if tag.parent and senate_chrome(text_of(tag)):tag.decompose()
     for x in body.select("img"):
         raw=x.get("src","")
         if re.search(r"/ebc\.(png|gif)(\?|$)",raw) or (x.get("width")=="1" and x.get("height")=="1") or re.search(r"width\s*:\s*1px",x.get("style","")): x.decompose()
@@ -581,7 +604,10 @@ def extract(e,source,selector,include_cover=True):
     if expected-actual:raise ValueError("Extração incompleta: bloco editorial original não preservado")
     if not audio_first and sum(len(t) for t in extracted)<120: raise ValueError("Texto original possivelmente incompleto")
     sub=s.select_one(".materia__subtitulo, .linha-fina-noticia, .resumo-noticia-conteudo, .subtitulo, .subtitle")
-    return blocks,author,urljoin(url,cover) if cover else "",caption,text_of(sub),audio,needs_audio
+    subtitle=text_of(sub)
+    if source=="Agência Senado" and (senate_chrome(subtitle) or re.search(r"Compartilhe este conteúdo no",subtitle,re.I)):
+        subtitle=""
+    return blocks,author,urljoin(url,cover) if cover else "",caption,subtitle,audio,needs_audio
 def render_blocks(blocks,credits):
     nodes=[]
     for b in blocks:
@@ -840,6 +866,48 @@ def insert_audio(old,players,credits):
     index=next((i for i,n in enumerate(nodes) if plain_node(n).startswith("Fonte e matéria original:")),len(nodes))
     nodes[index:index]=[para(k+": "+v,u) for k,v,u in credits]
     return players+nodes
+
+def repair_senate_navigation(posts):
+    """Idempotent historical cleanup: leave images, players and original credit rows intact."""
+    repaired=preserved=failed=0
+    for p in posts:
+        if not p.get("slug","").startswith("agencia-senado-"):continue
+        old=p.get("richContent",{}).get("nodes",[])
+        def clean_nodes(nodes):
+            out=[];credits=False
+            for n in nodes:
+                t=plain_node(n).strip()
+                if t==CREDITS_HEADING:credits=True
+                if not credits and n.get("type") in ("PARAGRAPH","HEADING") and senate_chrome(t):continue
+                out.append(n)
+            return out
+        cleaned=clean_nodes(old)
+        dirty_excerpt=bool(re.search(r"Compartilhe este conteúdo no",p.get("excerpt") or "",re.I))
+        if cleaned==old and not dirty_excerpt:continue
+        try:
+            d=api("GET","blog/v3/draft-posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+            rich=d.get("richContent",{})
+            if d.get("hasUnpublishedChanges") or d.get("status")=="SCHEDULED" or rich.get("nodes",[])!=old:
+                preserved+=1;continue
+            if os.environ.get("ENABLE_PUBLISH")!="true":continue
+            payload={"id":p["id"],"memberId":d["memberId"],"richContent":{**rich,"nodes":cleaned}}
+            if dirty_excerpt or not p.get("customExcerpt"):
+                body=[]
+                for n in cleaned:
+                    if plain_node(n).strip()==CREDITS_HEADING:break
+                    if n.get("type")=="PARAGRAPH":body.append(plain_node(n))
+                excerpt=senate_excerpt(p["title"],body)
+                if excerpt:payload["excerpt"]=excerpt
+            api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":payload,"action":"UPDATE_PUBLISH"})
+            after=verify_body(p["id"],cleaned)
+            if re.search(r"Compartilhe este conteúdo no",after.get("excerpt") or "",re.I):
+                raise RuntimeError("Linha fina ainda contém navegação")
+            if any(after.get(k)!=p.get(k) for k in ("title","slug","memberId","firstPublishedDate","categoryIds","tagIds")):
+                raise RuntimeError("Metadados de publicação divergentes")
+            repaired+=1
+        except Exception as ex:
+            failed+=1;logging.warning("Limpeza Agência Senado pendente %s: %s",p["id"],str(ex))
+    logging.info("Limpeza Agência Senado: corrigidas=%d rascunhos preservados=%d falhas=%d",repaired,preserved,failed)
 
 def repair_incomplete_posts(posts,entries,live_ids):
     text_repaired=audio_repaired=drafts_published=pending=0
@@ -1100,7 +1168,10 @@ def run():
                     nodes.append(para("Fonte e matéria original: "+source,canonical))
                     post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes}}
                     if m: post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
-                    if sub: post["excerpt"]=sub[:500]
+                    if source=="Agência Senado":
+                        excerpt=senate_excerpt(title,["".join(t for t,_ in b[1]) if b[0]=="rich" else b[1] for b in blocks if b[0] in ("rich","text")],sub)
+                        if excerpt:post["excerpt"]=excerpt
+                    elif sub: post["excerpt"]=sub[:500]
                     if os.environ.get("ENABLE_PUBLISH")!="true": logging.info("%s: avaliado em teste, sem publicação",source); continue
                     d=api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":not (pending_audio or pending_cover)})["draftPost"]
                     titles.add(norm(title));slugs.add(slug);hashes.add(stable)
@@ -1124,6 +1195,7 @@ def run():
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex:
             failures+=1;technical+=1;logging.error("%s: %s",source,str(ex))
+    repair_senate_navigation(live_posts)
     repair_incomplete_posts(existing,entries_by_url,live_ids)
     repair_cover_drafts(drafts,live_ids,pt)
     audit_cover_files(live_posts)
