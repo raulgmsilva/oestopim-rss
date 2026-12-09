@@ -1,4 +1,7 @@
 import http from 'node:http';
+import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
+import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import {z} from 'zod';
 import fs from 'node:fs/promises';
 import {timingSafeEqual,createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -55,11 +58,38 @@ function validEditor(req){let a=req.headers.authorization||'';if(!editorKey||!a.
 function send(res,code,body,type='application/json; charset=utf-8'){res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(type.startsWith('application/json')?JSON.stringify(body):body)}
 async function read(req){let chunks=[],len=0;for await(let c of req){len+=c.length;if(len>10000)throw Error('Entrada muito longa');chunks.push(c)}return JSON.parse(Buffer.concat(chunks).toString())}
 function rate(req){let now=Date.now(), ip=(req.headers['x-real-ip']||req.socket.remoteAddress||'unknown').toString();let item=buckets.get(ip)||{until:now+60000,count:0};if(item.until<now)item={until:now+60000,count:0};if(buckets.size>5000)buckets.clear();item.count++;buckets.set(ip,item);return item.count<=12}
+function makeMcp(){
+ const srv=new McpServer({name:'o-estopim-inteligencia',version:'0.2.0'},{instructions:'Ferramentas de leitura pública. Cite links originais, diferencie publicação de acontecimento e não trate ausência de resultados como prova de falsidade. Despesas públicas não são evidência automática de irregularidade.'});
+ const annotations={readOnlyHint:true,destructiveHint:false,openWorldHint:true,idempotentHint:true};
+ const success=(data)=>({content:[{type:'text',text:JSON.stringify(data)}]});
+ const failure=()=>({isError:true,content:[{type:'text',text:'Fonte pública temporariamente indisponível. Não invente resultados.'}]});
+ srv.registerTool('search_news',{title:'Pesquisar notícias de O estopim',description:'Pesquisa o acervo público de notícias de O estopim e retorna títulos, datas de publicação, trechos e URLs originais. Não confirma fatos fora do acervo.',inputSchema:{query:z.string().min(2).max(300).describe('Assunto ou pergunta em português'),limit:z.number().int().min(1).max(12).optional().describe('Quantidade máxima de resultados')},annotations},async({query,limit=8})=>{
+  try{const rows=await search(query);return success({scope:'Acervo público de O estopim',results:rows.slice(0,limit).map(s=>({title:s.title,url:s.url,publicationDate:s.date,categories:s.categories,excerpt:extract(s,query)})),retrievedAt:new Date().toISOString()})}catch{return failure()}
+ });
+ srv.registerTool('list_deputies',{title:'Consultar deputados federais por UF',description:'Lista deputados federais retornados pela API oficial da Câmara, com identificadores, nomes, partidos e UF. Use antes de buscar despesas de um deputado por ID.',inputSchema:{uf:z.enum(['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']).describe('Sigla da unidade federativa')},annotations},async({uf})=>{
+  try{let data=await cached('camara:'+uf,()=>get('https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf='+uf+'&itens=100&ordem=ASC&ordenarPor=nome'),300000);return success({source:'Câmara dos Deputados',url:'https://dadosabertos.camara.leg.br/api/v2/deputados?siglaUf='+uf+'&itens=100',items:data.dados.map(x=>({id:x.id,nome:x.nome,partido:x.siglaPartido,uf:x.siglaUf}))})}catch{return failure()}
+ });
+ srv.registerTool('get_expenses',{title:'Consultar despesas da cota parlamentar',description:'Consulta uma página de até 100 registros de despesas de deputado federal por ID e ano. Informe se houver paginação; não interprete o subtotal como total anual.',inputSchema:{id:z.number().int().min(1).max(999999999).describe('ID oficial do deputado'),year:z.number().int().min(2008).max(2099).describe('Ano da despesa'),page:z.number().int().min(1).max(100).optional().describe('Página de resultados, padrão 1')},annotations},async({id,year,page=1})=>{
+  try{const url='https://dadosabertos.camara.leg.br/api/v2/deputados/'+id+'/despesas?ano='+year+'&itens=100&pagina='+page+'&ordem=DESC&ordenarPor=ano';let data=await cached('mcp-expenses:'+id+':'+year+':'+page,()=>get(url),300000);return success({source:'Câmara dos Deputados',url,page,partial:(data.links||[]).some(x=>x.rel==='next'),items:data.dados.map(x=>({tipo:x.tipoDespesa,data:x.dataDocumento,valorLiquido:x.valorLiquido,fornecedor:x.nomeFornecedor}))})}catch{return failure()}
+ });
+ return srv;
+}
 const server=http.createServer(async(req,res)=>{
  const u=new URL(req.url,'http://local');
  const origin=req.headers.origin;
  if(origin&&[base,'https://oestopim.com.br'].includes(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS')}
  if(req.method==='OPTIONS')return send(res,204,'','text/plain');
+ if(u.pathname==='/mcp'){
+  if(origin&&![base,'https://oestopim.com.br','https://chatgpt.com','https://chat.openai.com'].includes(origin))return send(res,403,{error:'Origin not allowed'});
+  if(req.method!=='POST')return send(res,405,{error:'Use Streamable HTTP POST'});
+  let body;try{body=await read(req)}catch{return send(res,400,{jsonrpc:'2.0',id:null,error:{code:-32700,message:'Invalid request'}})}
+  if(body?.method==='tools/call'&&!rate(req))return send(res,429,{jsonrpc:'2.0',id:body.id??null,error:{code:-32000,message:'Limite temporário de consultas.'}});
+  const mcpServer=makeMcp();
+  const transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
+  res.on('close',()=>{void transport.close();void mcpServer.close()});
+  try{await mcpServer.connect(transport);await transport.handleRequest(req,res,body)}catch{if(!res.headersSent)send(res,500,{jsonrpc:'2.0',id:body?.id??null,error:{code:-32603,message:'Erro interno'}})}
+  return;
+ }
  if(req.method==='GET'&&u.pathname==='/health')return send(res,200,{ok:true,generationEnabled:enabled,editorEnabled:!!editorKey,version:'0.1.0'});
  if(req.method==='GET'&&u.pathname==='/'){res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors https://www.oestopim.com.br https://oestopim.com.br");return send(res,200,await fs.readFile(path.join(root,'index.html'),'utf8'),'text/html; charset=utf-8')}
  if(req.method==='GET'&&u.pathname==='/llms.txt')return send(res,200,'# O estopim\n> Portal jornalístico de Arcoverde, Pernambuco. Consulte fontes e datas originais.\n- [Portal]('+base+'/)\n- [Acervo]('+base+'/blog)\n- [Princípios editoriais]('+base+'/principios-editoriais)\n- [MCP público]('+mcp+')\n','text/plain; charset=utf-8');
