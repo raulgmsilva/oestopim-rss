@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - audience_sync.py
+      - audience_provider.py
+      - audience-history-2026-12-05.json
       - .github/workflows/audience.yml
 permissions:
   contents: write
@@ -21,11 +23,14 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python -m py_compile audience_sync.py && python audience_sync.py --self-test
+      - run: pip install -r requirements.txt 'google-auth>=2,<3'
+      - run: python -m py_compile audience_sync.py audience_provider.py && python audience_sync.py --self-test
       - run: python -u audience_sync.py
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          AGENCY_AUDIENCE_REPORTS_JSON: ${{ secrets.AGENCY_AUDIENCE_REPORTS_JSON }}
+          AGENCY_GA4_CONFIG_JSON: ${{ secrets.AGENCY_GA4_CONFIG_JSON }}
+          AGENCY_GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.AGENCY_GA4_SERVICE_ACCOUNT_JSON }}
       - name: Save verified public audience
         run: |
           git add audience-public.json

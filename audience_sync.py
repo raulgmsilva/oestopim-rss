@@ -1,5 +1,5 @@
 """Public audience snapshot: actual Wix metrics plus verifiable article views.
-No visit simulation. Never write to Wix post counters or use private analytics.
+No visit simulation. Never write to Wix post counters. Private publisher reports require explicit read and publication authorization.
 Only explicit article-bound publisher counters are collected (schema.org and verified CNJ markup).
 Coverage includes sources with no published posts and inaccessible source URLs.
 """
@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
 from bs4 import BeautifulSoup
 from public_transport import public_get
+from audience_provider import Provider, REPORT_EVIDENCE, GA4_EVIDENCE, self_test as provider_self_test
 
 FILE=Path(__file__).with_name("audience-public.json")
 UA="O Estopim audience reader/1.0 (https://www.oestopim.com.br)"
@@ -115,7 +116,7 @@ def verified_views(html,url):
     return next(iter(found)) if len(found)==1 else None
 
 CNJ_EVIDENCE="CNJ post-views-counter"
-EVIDENCE_TYPES={"schema.org ViewAction",CNJ_EVIDENCE}
+EVIDENCE_TYPES={"schema.org ViewAction",CNJ_EVIDENCE,REPORT_EVIDENCE,GA4_EVIDENCE}
 
 def cnj_views(html,url):
     """Read the CNJ's explicit per-article public counter, not other page metrics."""
@@ -194,7 +195,8 @@ def self_test():
     assert historical_rows([history_item],[{**history_post,"slug":"other"}])=={}
     assert historical_rows([{**history_item,"data":{**history_item["data"],"snapshot":"2026-12-06"}}],[history_post])=={}
     assert historical_rows([history_item],[{**history_post,"title":"other"}])=={}
-    print("Testes de identificação, contagem, origem, histórico e ambiguidade OK")
+    provider_self_test(allowed,canonical)
+    print("Testes de identificação, contagem, origem, histórico e relatórios autorizados OK")
 
 def load_posts(api):
     def page(offset):
@@ -243,7 +245,14 @@ def run():
     history=load_history(api,posts)
     byid={p["id"]:p for p in posts}
     previous=json.loads(FILE.read_text()) if FILE.exists() else {}
+    provider=Provider(allowed,canonical)
     ext={pid:v for pid,v in previous.get("external",{}).items() if pid in byid and v.get("slug")==byid[pid].get("slug") and count(v.get("views")) is not None and v.get("evidence") in EVIDENCE_TYPES}
+    # Remove partner-only observations if authorization/configuration is absent.
+    for pid,v in list(ext.items()):
+        if v.get("evidence") not in {REPORT_EVIDENCE,GA4_EVIDENCE}:continue
+        prefix=v.get("slug","").split("-")[1] if v.get("slug","").startswith("agencia-") else ""
+        if v.get("evidence")==REPORT_EVIDENCE and not provider.has_report(prefix,v.get("sourceUrl","")):ext.pop(pid,None)
+        elif v.get("evidence")==GA4_EVIDENCE and not provider.enabled(prefix):ext.pop(pid,None)
     groups=defaultdict(list)
     unsupported=defaultdict(int)
     for p in posts:
@@ -283,14 +292,19 @@ def run():
                 original=original_source(nodes) or credited_original(nodes,prefix,digest)
                 if current.get("slug")!=p.get("slug") or not allowed(original,prefix) or hashlib.sha256(original.split("#")[0].encode()).hexdigest()[:14]!=digest:
                     raise ValueError("vínculo original não confirmado")
-                data,final=read_public(original,prefix)
-                n=cnj_views(data,final) if prefix=="cnj" else None
-                evidence=CNJ_EVIDENCE if n is not None else "schema.org ViewAction"
-                if n is None:n=verified_views(data,final)
+                partner=provider.read(prefix,original) if provider.enabled(prefix) else None
+                if partner is not None:
+                    n,observed,evidence=partner
+                else:
+                    data,final=read_public(original,prefix)
+                    n=cnj_views(data,final) if prefix=="cnj" else None
+                    evidence=CNJ_EVIDENCE if n is not None else "schema.org ViewAction"
+                    if n is None:n=verified_views(data,final)
+                    observed=now()
                 stats["checked"]+=1
                 if n is None:stats["noCount"]+=1;continue
                 stats["verified"]+=1
-                results.append((p["id"],{"slug":p["slug"],"views":n,"sourceUrl":original,"observedAt":now(),"evidence":evidence}))
+                results.append((p["id"],{"slug":p["slug"],"views":n,"sourceUrl":original,"observedAt":observed,"evidence":evidence}))
             except Exception as ex:
                 stats["unavailable"]+=1
                 logging.info("Audiência %s %s: %s",prefix,p["id"],type(ex).__name__)
