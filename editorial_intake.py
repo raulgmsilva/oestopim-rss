@@ -202,50 +202,7 @@ def run():
     report={"at":NOW.isoformat(),"sources":results,"drafts":[],"errors":[]}
     def save():Path("editorial-intake-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     save()
-    if os.environ.get("INTAKE_WRITE")!="true":return
-    import sync
-    # Keep these clearly identified editorial references out of the public blog.
-    existing=list(sync.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))+list(sync.pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
-    slugs={v for p in existing for v in (p.get("slug"),p.get("seoSlug")) if v}
-    titles={sync.norm(p.get("title","")) for p in existing}
-    def identity(u):
-        p=urlsplit(canonical(u))
-        return (host(u),unquote(p.path).rstrip("/"),p.query)
-    urls={identity(u) for p in existing if (u:=sync.original_source(p.get("richContent",{}).get("nodes",[])))}
-    cats={c["label"]:c["id"] for c in sync.api("GET","blog/v3/categories?paging.limit=100")["categories"] if c.get("language")=="pt"}
-    catalog={s["id"]:s for s in SOURCES}
-    # One new reference per source each run; no backfill of old news or automatic publication.
-    for r in results:
-        src=catalog[r["id"]]
-        for item in sorted(r["items"],key=lambda i:i.get("date") or "",reverse=True):
-            if item["kind"] not in ("rss","listing_dated","api_dated") or not item["date"]:continue
-            slug="pauta-"+src["id"]+"-"+hashlib.sha256(repr(identity(item["url"])).encode()).hexdigest()[:20]
-            if slug in slugs or identity(item["url"]) in urls or sync.norm(item["title"]) in titles:continue
-            category=cats.get(src["category"]) or cats.get("Brasil")
-            if not category:continue
-            nodes=[sync.para("PAUTA INTERNA — referência para apuração. NÃO PUBLICAR sem concluir texto, licença, mídias e checagem."),
-                   sync.para("Consultar publicação original",item["url"]),
-                   sync.para("CRÉDITOS E FONTES ORIGINAIS"),
-                   sync.para("Autoria original: "+(item["author"] or "Verificar na fonte")),
-                   sync.para("Agência de origem: "+src["name"]),
-                   sync.para("Publicação original: "+item["date"]),
-                   sync.para("Curadoria: Redação de O estopim"),
-                   sync.para("Observação editorial: "+src["policy"]),
-                   sync.para("Fonte e matéria original: "+src["name"],item["url"])]
-            if src["policy_url"]:nodes.insert(-1,sync.para("Política de republicação",src["policy_url"]))
-            payload={"title":item["title"],"memberId":sync.AUTHOR,"seoSlug":slug,"language":"pt","categoryIds":[category],"richContent":{"nodes":nodes}}
-            try:
-                draft=sync.api("POST","blog/v3/draft-posts",{"draftPost":payload,"publish":False})["draftPost"]
-                got=sync.api("GET","blog/v3/draft-posts/"+draft["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
-                if got.get("status") not in ("DRAFT","UNPUBLISHED") or sync.original_source(got.get("richContent",{}).get("nodes",[]))!=item["url"]:
-                    raise ValueError("draft verification")
-                report["drafts"].append({"source":src["id"],"id":draft["id"],"title":item["title"]})
-                slugs.add(slug);urls.add(identity(item["url"]));titles.add(sync.norm(item["title"]))
-                print("RASCUNHO VERIFICADO",src["id"],draft["id"],flush=True)
-            except Exception as ex:
-                report["errors"].append({"source":src["id"],"error":str(ex)[:180]})
-                print("PENDENTE",src["id"],str(ex)[:180],flush=True)
-            save()
-            break
-    save()
+    # Reference-only monitoring. Incomplete leads never enter Wix Blog.
+    # Full authorized news is handled by sync.py, licensed_sync.py and regional_sync.py.
+    print("Monitoramento somente: nenhum rascunho criado. Publicação exclusiva pelos coletores de matérias integrais.",flush=True)
 if __name__=="__main__":run()
