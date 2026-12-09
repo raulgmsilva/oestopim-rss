@@ -277,13 +277,13 @@ def historical_rows(records,posts):
     return matched
 
 def load_history(api,posts):
-    # This fixed pre-migration snapshot was cross-checked against the published
-    # Wix blog by exact post ID, slug and title on 2026-12-09.
-    # No ongoing CMS access or simulated views is required.
-    data=json.loads(FILE.with_name("audience-history-2026-12-05.json").read_text())
+    # Reconciled directly from the original Wix Blog on 2026-12-09.
+    # Exact title/slug matches plus one verified migration ID suffix.
+    # The former site is unpublished. Counts are not added to the earlier snapshot.
+    data=json.loads(FILE.with_name("audience-history-2026-12-09.json").read_text())
     values=data.get("views",{})
-    if data.get("snapshot")!=HISTORY_DATE or data.get("source")!="HistoricoEstopim" or len(values)!=1456 or data.get("verifiedCount")!=1456 or any(type(v) is not int or count(v) is None for v in values.values()) or sum(values.values())!=15552 or data.get("totalViews")!=15552:
-        raise RuntimeError("Histórico fixo não confere com a extração verificada")
+    if data.get("snapshot")!="2026-12-09" or data.get("source")!="Wix Blog antigo" or len(values)!=1466 or data.get("verifiedCount")!=1466 or any(type(v) is not int or count(v) is None for v in values.values()) or sum(values.values())!=15676 or data.get("totalViews")!=15676 or data.get("originalPostCount")!=1468 or data.get("unmatchedViews")!=0:
+        raise RuntimeError("Histórico reconciliado não confere com a extração verificada")
     matched={p["id"]:{"slug":p["slug"],"views":values[p["id"]],"snapshot":HISTORY_DATE} for p in posts if p["id"] in values and p.get("slug")}
     logging.info("Histórico pré-migração: %d registros vinculados; %d visualizações",len(matched),sum(v["views"] for v in matched.values()))
     return matched
