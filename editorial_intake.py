@@ -3,7 +3,7 @@ import concurrent.futures as cf
 import hashlib, json, os, re, time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode, unquote
 from urllib.robotparser import RobotFileParser
 from functools import lru_cache
 import requests, feedparser
@@ -28,7 +28,7 @@ def fetch(url,src):
         u=urlsplit(url)
         rules=robots(u.scheme+"://"+u.netloc)
         if rules and not rules.can_fetch(UA,url):raise ValueError("robots restricted")
-        r=requests.get(url,timeout=(6,12),headers={"User-Agent":UA,"Accept":"application/rss+xml, application/atom+xml, application/xml, text/html;q=0.8"},allow_redirects=False,stream=True)
+        r=requests.get(url,timeout=(6,12),headers={"User-Agent":UA,"Accept":"application/json, application/rss+xml, application/atom+xml, application/xml, text/html;q=0.8"},allow_redirects=False,stream=True)
         if r.is_redirect:
             url=urljoin(url,r.headers["Location"]);r.close();continue
         with r:
@@ -42,7 +42,8 @@ def fetch(url,src):
 def clean(t):return " ".join(BeautifulSoup(str(t or ""),"html.parser").get_text(" ",strip=True).split())
 def canonical(url):
     p=urlsplit(url)
-    return urlunsplit(("https",p.netloc,p.path.rstrip("/") or "/",p.query,""))
+    q=[(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if not k.lower().startswith(("utm_","_com_liferay_")) and k.lower() not in ("fbclid","gclid","redirect","p_p_id","p_p_lifecycle","p_p_state","p_p_mode","p_r_p_assetentryid")]
+    return urlunsplit(("https",p.netloc.lower(),p.path.rstrip("/") or "/",urlencode(sorted(q)),""))
 def rss_items(data,src,url):
     f=feedparser.parse(data)
     if not f.version or not f.entries:return []
@@ -50,7 +51,7 @@ def rss_items(data,src,url):
     for e in f.entries[:30]:
         title=clean(e.get("title"));link=urljoin(url,e.get("link",""))
         if not allowed(link,src) or len(title)<20:continue
-        parsed=e.get("published_parsed") or e.get("updated_parsed")
+        parsed=e.get("published_parsed")
         if not parsed:continue
         date=datetime(*parsed[:6],tzinfo=timezone.utc)
         if not NOW-timedelta(days=3)<=date<=NOW+timedelta(minutes=10):continue
@@ -65,9 +66,9 @@ def publication_date(value):
         if dt.tzinfo is None:dt=dt.replace(tzinfo=timezone(timedelta(hours=-3)))
         return dt.astimezone(timezone.utc)
     except ValueError:pass
-    m=re.search(r"\b(\d{2})[/-](\d{2})[/-](\d{4})\b",v)
+    m=re.search(r"\b(\d{2})[/-](\d{2})[/-](\d{4}|\d{2})\b",v)
     if m:
-        try:return datetime(int(m[3]),int(m[2]),int(m[1]),tzinfo=timezone.utc)
+        try:return datetime(int(m[3])+(2000 if len(m[3])==2 else 0),int(m[2]),int(m[1]),tzinfo=timezone.utc)
         except ValueError:pass
     m=re.search(r"\b(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(\d{4})\b",v.lower())
     if m and m[2] in MONTHS:
@@ -104,7 +105,7 @@ def html_items(data,src,url):
                 if dt:break
             card=a.find_parent(class_=re.compile(r"^(?:nspArt|ufpe-card|asset-abstract)(?:\s|$)"))
             if not dt and card:
-                for c in card.select("time,.nspInfo1,.metadata-date,.asset-date,.date,.modified-date"):
+                for c in card.select("time,.nspInfo1,.metadata-date,.asset-date,.metadata-author"):
                     dt=publication_date(c.get("datetime") or c.get_text(" ",strip=True))
                     if dt:break
             if not dt and src["id"] in {"alepe","bnb"}:dt=publication_date(a.get_text(" ",strip=True))
@@ -115,9 +116,10 @@ def html_items(data,src,url):
             if not dt and len(out)<5:
                 try:
                     raw,final=fetch(target,src);doc=BeautifulSoup(raw,"html.parser")
-                    for c in doc.select('meta[property="article:published_time"],meta[itemprop="datePublished"],time[itemprop="datePublished"],.documentPublished,time[datetime],.data-publicacao,.dataPublicacao,.noticia-data,.date-publication'):
+                    for c in doc.select('meta[property="article:published_time"],meta[itemprop="datePublished"],time[itemprop="datePublished"],.documentPublished,time[datetime],.data-publicacao,.dataPublicacao,.noticia-data,.date-publication,.data-hora'):
                         dt=publication_date(c.get("content") or c.get("datetime") or c.get_text(" ",strip=True))
                         if dt:break
+                    if not dt:dt=structured_date(doc)
                     titlemeta=doc.select_one('meta[property="og:title"]')
                     if dt and titlemeta and 20<=len(clean(titlemeta.get("content")))<=240:title=clean(titlemeta["content"])
                 except Exception:pass
@@ -125,8 +127,51 @@ def html_items(data,src,url):
         out.append({"title":title,"url":key,"date":dt.isoformat() if dt else None,"author":"","kind":"listing_dated" if dt else "listing_unverified"})
         if len(out)>=8:break
     return out
+def structured_date(doc):
+    for script in doc.select('script[type="application/ld+json"]'):
+        try:
+            v=json.loads(script.string or script.get_text())
+            rows=v if isinstance(v,list) else v.get("@graph",[v])
+            for row in rows:
+                if isinstance(row,dict) and row.get("datePublished") and any(t in str(row.get("@type","")) for t in ("NewsArticle","Article","BlogPosting")):
+                    dt=publication_date(row["datePublished"])
+                    if dt:return dt
+        except (ValueError,TypeError,AttributeError):continue
+    return None
+
+PUBLIC_APIS={
+    "mppe":"https://portal.mppe.mp.br/o/headless-delivery/v1.0/content-structures/126357/structured-contents?pageSize=10&sort=datePublished:desc",
+    "pe":"https://www.pe.gov.br/api/xvia-cms-backend/items/posts?filter[status][_eq]=published&sort=-published_at&limit=10",
+}
+def api_items(src):
+    raw,endpoint=fetch(PUBLIC_APIS[src["id"]],src)
+    data=json.loads(raw)
+    rows=data.get("items" if src["id"]=="mppe" else "data")
+    if not isinstance(rows,list):raise ValueError("unexpected public news API schema")
+    out=[]
+    for row in rows:
+        if not isinstance(row,dict):continue
+        if src["id"]=="mppe":
+            if row.get("contentStructureId")!=126357 or row.get("siteId")!=20121:continue
+            slug=row.get("friendlyUrlPath","");date=row.get("datePublished")
+            base="https://portal.mppe.mp.br/w/"
+        else:
+            if row.get("status")!="published":continue
+            slug=row.get("slug","");date=row.get("published_at")
+            base="https://www.pe.gov.br/app/catalog/noticias/"
+        if not isinstance(slug,str) or not re.fullmatch(r"[\w%.-]{8,350}",slug) or "/" in unquote(slug):continue
+        title=clean(row.get("title"));dt=publication_date(date);url=base+slug
+        if not dt or not NOW-timedelta(days=5)<=dt<=NOW+timedelta(minutes=10) or not allowed(url,src) or len(title)<20:continue
+        out.append({"title":title[:240],"url":canonical(url),"date":dt.isoformat(),"author":"","kind":"api_dated"})
+    return out,endpoint
+
 def collect(src):
     errors=[];valid_feed=False
+    if src["id"] in PUBLIC_APIS:
+        try:
+            items,endpoint=api_items(src)
+            return {"id":src["id"],"name":src["name"],"state":"api","endpoint":endpoint,"items":items,"errors":errors}
+        except Exception as ex:errors.append(str(ex)[:180])
     for url in src["feeds"]:
         try:
             data,final=fetch(url,src)
@@ -161,18 +206,21 @@ def run():
     import sync
     # Keep these clearly identified editorial references out of the public blog.
     existing=list(sync.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))+list(sync.pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
-    slugs={p.get("slug") or p.get("seoSlug") for p in existing}
+    slugs={v for p in existing for v in (p.get("slug"),p.get("seoSlug")) if v}
     titles={sync.norm(p.get("title","")) for p in existing}
-    urls={canonical(u) for p in existing if (u:=sync.original_source(p.get("richContent",{}).get("nodes",[])))}
+    def identity(u):
+        p=urlsplit(canonical(u))
+        return (host(u),unquote(p.path).rstrip("/"),p.query)
+    urls={identity(u) for p in existing if (u:=sync.original_source(p.get("richContent",{}).get("nodes",[])))}
     cats={c["label"]:c["id"] for c in sync.api("GET","blog/v3/categories?paging.limit=100")["categories"] if c.get("language")=="pt"}
     catalog={s["id"]:s for s in SOURCES}
     # One new reference per source each run; no backfill of old news or automatic publication.
     for r in results:
         src=catalog[r["id"]]
         for item in sorted(r["items"],key=lambda i:i.get("date") or "",reverse=True):
-            if item["kind"] not in ("rss","listing_dated") or not item["date"]:continue
-            slug="pauta-"+src["id"]+"-"+hashlib.sha256(item["url"].encode()).hexdigest()[:20]
-            if slug in slugs or item["url"] in urls or sync.norm(item["title"]) in titles:continue
+            if item["kind"] not in ("rss","listing_dated","api_dated") or not item["date"]:continue
+            slug="pauta-"+src["id"]+"-"+hashlib.sha256(repr(identity(item["url"])).encode()).hexdigest()[:20]
+            if slug in slugs or identity(item["url"]) in urls or sync.norm(item["title"]) in titles:continue
             category=cats.get(src["category"]) or cats.get("Brasil")
             if not category:continue
             nodes=[sync.para("PAUTA INTERNA — referência para apuração. NÃO PUBLICAR sem concluir texto, licença, mídias e checagem."),
@@ -192,7 +240,7 @@ def run():
                 if got.get("status") not in ("DRAFT","UNPUBLISHED") or sync.original_source(got.get("richContent",{}).get("nodes",[]))!=item["url"]:
                     raise ValueError("draft verification")
                 report["drafts"].append({"source":src["id"],"id":draft["id"],"title":item["title"]})
-                slugs.add(slug);urls.add(item["url"]);titles.add(sync.norm(item["title"]))
+                slugs.add(slug);urls.add(identity(item["url"]));titles.add(sync.norm(item["title"]))
                 print("RASCUNHO VERIFICADO",src["id"],draft["id"],flush=True)
             except Exception as ex:
                 report["errors"].append({"source":src["id"],"error":str(ex)[:180]})
