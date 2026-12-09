@@ -16,10 +16,14 @@ const geminiKeys=Object.freeze({
   pesquisa:key,
   resumo:process.env.GEMINI_SUMMARY_API_KEY||key,
   contexto:process.env.GEMINI_CONTEXT_API_KEY||key,
-  redacao:process.env.GEMINI_EDITOR_API_KEY||key
+  redacao:process.env.GEMINI_EDITOR_API_KEY||key,
+  verificacao:process.env.GEMINI_VERIFY_API_KEY||key,
+  briefing:process.env.GEMINI_BRIEFING_API_KEY||process.env.GEMINI_CONTEXT_API_KEY||key,
+  revisao:process.env.GEMINI_REVISION_API_KEY||process.env.GEMINI_EDITOR_API_KEY||key,
+  metadados:process.env.GEMINI_METADATA_API_KEY||process.env.GEMINI_EDITOR_API_KEY||key
 });
 const enabled=process.env.ENABLE_GENERATION==='true'&&!!key;
-const workloadFor=mode=>['editorial','revisao','seo','multimedia'].includes(mode)?'redacao':['contexto','briefing'].includes(mode)?'contexto':'pesquisa';
+const workloadFor=mode=>({answer:'pesquisa',verifica:'verificacao',contexto:'contexto',briefing:'briefing',editorial:'redacao',revisao:'revisao',seo:'metadados',multimedia:'metadados'}[mode]||'pesquisa');
 async function validateGeminiCredentials(){
  if(!enabled)return;
  for(const [workload,credential] of Object.entries(geminiKeys)){
@@ -174,7 +178,7 @@ const server=http.createServer(async(req,res)=>{
   try{await mcpServer.connect(transport);await transport.handleRequest(req,res,body)}catch{if(!res.headersSent)send(res,500,{jsonrpc:'2.0',id:body?.id??null,error:{code:-32603,message:'Erro interno'}})}
   return;
  }
- if(req.method==='GET'&&u.pathname==='/health')return send(res,200,{ok:true,generationEnabled:enabled,provider:'gemini',model,editorEnabled:!!editorKey,version:'0.4.1'});
+ if(req.method==='GET'&&u.pathname==='/health')return send(res,200,{ok:true,generationEnabled:enabled,provider:'gemini',model,editorEnabled:!!editorKey,version:'0.4.2'});
  if(req.method==='GET'&&u.pathname==='/'){res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors https://www.oestopim.com.br https://oestopim.com.br");return send(res,200,await fs.readFile(path.join(root,'index.html'),'utf8'),'text/html; charset=utf-8')}
  if(req.method==='GET'&&u.pathname==='/llms.txt')return send(res,200,'# O estopim\n> Portal jornalístico de Arcoverde, Pernambuco. Consulte fontes e datas originais.\n- [Portal]('+base+'/)\n- [Acervo]('+base+'/blog)\n- [Princípios editoriais]('+base+'/principios-editoriais)\n- [MCP público]('+mcp+')\n','text/plain; charset=utf-8');
  if(req.method==='GET'&&u.pathname==='/api/article-summary'){
