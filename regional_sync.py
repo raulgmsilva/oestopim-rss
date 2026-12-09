@@ -1,7 +1,7 @@
 """Regional public-sector news under verified CC BY-ND 3.0.
 No source requiring prior authorization is copied. Uses isolated scheduler.
 """
-import re,sys,logging,concurrent.futures as cf
+import re,sys,json,logging,concurrent.futures as cf
 from datetime import datetime,timezone,timedelta
 from urllib.parse import urljoin,urlsplit
 from urllib.robotparser import RobotFileParser
@@ -48,13 +48,37 @@ def article(prefix,url):
     body=doc.select_one("#parent-fieldname-text")
     date=txt(doc.select_one(".documentPublished"))
     m=re.search(r"(\d{2}/\d{2}/\d{4})\s+(\d{2})h(\d{2})",date)
-    if not heading or not body or not m:raise L.Skip("Título, texto ou data ausente")
-    dt=datetime.strptime(m[1]+" "+m[2]+":"+m[3],"%d/%m/%Y %H:%M").replace(tzinfo=timezone(timedelta(hours=-3))).astimezone(timezone.utc)
+    dt=datetime.strptime(m[1]+" "+m[2]+":"+m[3],"%d/%m/%Y %H:%M").replace(tzinfo=timezone(timedelta(hours=-3))).astimezone(timezone.utc) if m else None
+    cover_credit=""
+    if not body and prefix=="sudene":
+        wrapper=doc.select_one("#page-document.newsitem-view")
+        if wrapper:
+            # New GOV.BR news template. Separate only explicit heading, date and lead image
+            # from article paragraphs. Reject unknown layout rather than dropping editorial text.
+            for script in doc.select('script[type="application/ld+json"]'):
+                try:
+                    meta=json.loads(script.string or script.get_text())
+                    if meta.get("@type")!="NewsArticle" or L.norm(meta.get("headline",""))!=L.norm(txt(heading)):continue
+                    dt=datetime.fromisoformat(meta["datePublished"].replace("Z","+00:00")).astimezone(timezone.utc)
+                    break
+                except (ValueError,TypeError,KeyError,AttributeError):continue
+            children=wrapper.find_all(recursive=False)
+            first=next((i for i,t in enumerate(children) if t.name=="p" and txt(t) and not t.get("class")),None)
+            if first is not None:
+                # The leading figure is represented independently, with caption.
+                fig=next((t for t in children[:first] if t.select_one("img")),None)
+                if fig:cover_credit=txt(fig.select_one("figcaption,.image-caption,.photo-credit")) or txt(fig)
+                body=BeautifulSoup("<div>"+"".join(str(t) for t in children[first:])+"</div>","html.parser")
+    if not heading or not body or not dt:raise L.Skip("Título, texto ou data ausente")
     if dt<datetime.now(timezone.utc)-timedelta(days=5) or dt>datetime.now(timezone.utc)+timedelta(minutes=10):raise L.Skip("Fora da janela de notícias recentes")
     # Ignore page chrome, never rewrite the source's text or headline.
     author=txt(doc.select_one(".documentAuthor,.author-name,[itemprop=author]"))
     meta=doc.select_one('meta[name=author]')
     if not author and meta:author=meta.get("content","").strip()
+    if not author and prefix=="sudene":
+        for p in body.select("p"):
+            ma=re.match(r"Reportagem:\s*([^,|]+)",txt(p),re.I)
+            if ma:author=ma[1].strip();break
     if not author:author=name
     if re.search(r"\b(reuters|afp|associated press|direitos reservados|reproducao proibida|reproducao nao autorizada)\b",L.norm(author+" "+txt(body))):raise L.Skip("Conteúdo de terceiro ou restrito")
     if body.select_one("iframe,video,audio,object,embed,svg"):raise L.Skip("Multimídia integral não representável")
@@ -64,10 +88,10 @@ def article(prefix,url):
     if image:
         raw=image.get("content","");p=urlsplit(raw)
         if p.scheme=="https" and p.hostname=="www.gov.br" and p.path.startswith(urlsplit(final).path.rstrip("/")+"/") and "/@@images/" in p.path:
-            caption=txt(doc.select_one(".newsImageCaption,.newsImageContainer figcaption,.photo-credit,.image-caption"))
+            caption=cover_credit or txt(doc.select_one(".newsImageCaption,.newsImageContainer figcaption,.photo-credit,.image-caption"))
             if not re.search(r"\b(reuters|afp|getty|shutterstock|arquivo pessoal|reproducao|terceiros|direitos reservados|facebook|instagram)\b",L.norm(caption)):
                 photos.append((raw,(caption+" | " if caption else "")+"Imagem da publicação institucional — "+name+" | CC BY-ND 3.0; "+("crédito individual informado na fonte." if caption else "sem crédito individual indicado.")))
-    return feedparser.FeedParserDict(title=txt(heading),link=final.split("#")[0],published_parsed=dt.utctimetuple(),author=author,official_body=str(body),subtitle=txt(doc.select_one(".documentDescription")),photos=photos,tags=[{"term":txt(x)} for x in doc.select(".subject a,.tags a") if txt(x)])
+    return feedparser.FeedParserDict(title=txt(heading),link=final.split("#")[0],published_parsed=dt.utctimetuple(),author=author,official_body=str(body),subtitle=txt(doc.select_one(".documentDescription,.document-description")),photos=photos,tags=[{"term":txt(x)} for x in doc.select(".subject a,.tags a") if txt(x)])
 def entries(prefix):
     _,home,path,_=ROOTS[prefix]
     doc,final=fetch(home)
