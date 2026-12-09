@@ -875,6 +875,45 @@ def insert_audio(old,players,credits):
     nodes[index:index]=[para(k+": "+v,u) for k,v,u in credits]
     return players+nodes
 
+def repair_duplicate_audio(posts):
+    """Remove only confirmed identical recordings from published agency articles."""
+    repaired=preserved=failed=0
+    for p in posts:
+        if not p.get("slug","").startswith(("agencia-senado-","agencia-camara-")):continue
+        old=p.get("richContent",{}).get("nodes",[])
+        players=[(i,n) for i,n in enumerate(old) if plain_node(n).startswith(AUDIO_LABEL)]
+        if len(players)<2:continue
+        try:
+            seen=set()
+            remove=set()
+            with TemporaryDirectory(prefix="estopim-dedup-") as temp:
+                for i,n in players:
+                    links=list(node_links(n))
+                    if len(links)!=1:continue
+                    url=audio_url(links[0],"https://music.wixstatic.com",("wixstatic.com",))
+                    if not url:continue
+                    digest,_,_=download_recording(url,("wixstatic.com",),Path(temp)/"recording")
+                    if digest in seen:remove.add(i)
+                    else:seen.add(digest)
+            if not remove:continue
+            updated=[n for i,n in enumerate(old) if i not in remove]
+            d=api("GET","blog/v3/draft-posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["draftPost"]
+            live=api("GET","blog/v3/posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["post"]
+            rich=d.get("richContent",{})
+            if d.get("hasUnpublishedChanges") or d.get("status")!="PUBLISHED" or rich.get("nodes",[])!=old or live.get("richContent",{}).get("nodes",[])!=old:
+                preserved+=1;continue
+            if os.environ.get("ENABLE_PUBLISH")!="true":continue
+            api("PATCH","blog/v3/draft-posts/"+p["id"],{"draftPost":{"id":p["id"],"memberId":d["memberId"],"richContent":{**rich,"nodes":updated}},"action":"UPDATE_PUBLISH"})
+            after=verify_body(p["id"],updated)
+            if any(after.get(k)!=p.get(k) for k in ("title","slug","memberId","firstPublishedDate","categoryIds","tagIds")):
+                raise RuntimeError("Metadados de publicação divergentes")
+            repaired+=1
+            logging.info("Áudios duplicados removidos=%d | %s",len(remove),p["slug"])
+        except Exception as ex:
+            failed+=1
+            logging.warning("Deduplicação de áudio pendente %s: %s",p["id"],str(ex))
+    logging.info("Deduplicação histórica de áudio: corrigidas=%d rascunhos preservados=%d falhas=%d",repaired,preserved,failed)
+
 def repair_senate_navigation(posts):
     """Idempotent historical cleanup: leave images, players and original credit rows intact."""
     repaired=preserved=failed=0
@@ -1203,6 +1242,7 @@ def run():
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex:
             failures+=1;technical+=1;logging.error("%s: %s",source,str(ex))
+    repair_duplicate_audio(live_posts)
     repair_senate_navigation(live_posts)
     repair_incomplete_posts(existing,entries_by_url,live_ids)
     repair_cover_drafts(drafts,live_ids,pt)
