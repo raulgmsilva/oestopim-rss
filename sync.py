@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from email.utils import parsedate_to_datetime
 import requests, feedparser
+from public_transport import public_get
 from bs4 import BeautifulSoup
 logging.basicConfig(level=logging.INFO,format="%(levelname)s %(message)s")
 SITE="2aaa41fb-6b96-40bb-a341-e8d13a677342"
@@ -80,7 +81,7 @@ def para(s,url=None):
 def download(url):
     for attempt in range(3):
         try:
-            r=requests.get(url,timeout=20,headers={"User-Agent":"O Estopim editorial RSS reader/1.0","Accept":"*/*"})
+            r=public_get(url,timeout=20,headers={"User-Agent":"O Estopim editorial RSS reader/1.0","Accept":"*/*"})
             r.raise_for_status()
             return r
         except requests.RequestException:
@@ -108,7 +109,7 @@ def validate_image_file(f):
     if f.get("operationStatus")!="READY" or not f.get("id") or not int(f.get("sizeInBytes") or 0) or not int(info.get("width") or 0) or not int(info.get("height") or 0):
         raise ValueError("Imagem sem arquivo ou dimensões válidas")
     url="https://static.wixstatic.com/media/"+f["id"]
-    with requests.get(url,timeout=15,stream=True,headers={"Range":"bytes=0-2047"}) as r:
+    with public_get(url,timeout=15,stream=True,headers={"Range":"bytes=0-2047"}) as r:
         r.raise_for_status()
         if not r.headers.get("Content-Type","").lower().startswith("image/") or not next(r.iter_content(2048),b""):
             raise ValueError("Imagem indisponível no CDN Wix")
@@ -118,7 +119,7 @@ def upload_original_image(url):
     from PIL import Image,ImageOps
     from io import BytesIO
     # Public original URL only; preserve original bytes when compatible.
-    with requests.get(url,timeout=(8,25),stream=True,headers={"User-Agent":"Mozilla/5.0 (compatible; O Estopim editorial reader/1.0)","Accept":"image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8"}) as r:
+    with public_get(url,timeout=(8,25),stream=True,headers={"User-Agent":"Mozilla/5.0 (compatible; O Estopim editorial reader/1.0)","Accept":"image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8"}) as r:
         r.raise_for_status()
         if urlsplit(r.url).scheme!="https":raise ValueError("Redirecionamento de imagem inseguro")
         data=bytearray()
@@ -197,7 +198,7 @@ def photo(img,source):
 # page. Confirm the current license and creator again before downloading.
 @lru_cache(maxsize=32)
 def commons_image(filename,description):
-    r=requests.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","titles":"File:"+filename,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=20)
+    r=public_get("https://commons.wikimedia.org/w/api.php",params={"action":"query","titles":"File:"+filename,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=20)
     r.raise_for_status()
     info=r.json()["query"]["pages"][0]["imageinfo"][0]
     meta=info["extmetadata"]
@@ -219,7 +220,7 @@ def search_commons(title):
     queries=[" ".join(terms[:6])," ".join(terms[:3])," ".join(terms[:2])," ".join(terms[:2])+" Brazil"]
     for q in dict.fromkeys(queries):
         try:
-            r=requests.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":24,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=12)
+            r=public_get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":24,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=12)
             r.raise_for_status()
             for item in r.json().get("query",{}).get("pages",[]):
                 info=(item.get("imageinfo") or [{}])[0]
@@ -241,6 +242,14 @@ def search_commons(title):
     raise ValueError("Nenhuma fotografia licenciada com pertinência confirmada")
 def curated_cover(e,source):
     headline=norm(e.title)
+    if re.search(r"\b(criosfera|geleiras|recuo das areas congeladas|derretimento do gelo)\b",headline):
+        return commons_image("20210125 The Cryosphere - Floating and grounded ice - imbalance - climate change.png","Ilustração científica de arquivo sobre a criosfera e o desequilíbrio das massas de gelo")
+    if source=="Agência CNJ de Notícias" and re.search(r"\b(cnj|judiciario|justica|tribunais)\b",headline):
+        return commons_image("Sede cnj premium.jpg","Sede do Conselho Nacional de Justiça em fotografia de arquivo; não representa o evento noticiado")
+    if source=="Tribunal de Contas da União":
+        return commons_image("130 anos de atividade do Tribunal de Contas da União (TCU) (52691015693).jpg","Solenidade dos 130 anos do TCU, imagem de arquivo; não representa o evento atual")
+    if source=="Jornal da USP" and re.search(r"\b(usp|universidade de sao paulo)\b",headline):
+        return commons_image("University of Sao Paulo campus 2016 008.jpg","Campus da Universidade de São Paulo em fotografia de arquivo de 2016; não representa a pesquisa ou o evento atual")
     if re.search(r"\b(violencia contra (as )?mulheres|violencia contra a mulher|laco branco|feminicidio)\b",headline):
         return commons_image("Violência Contra Mulher (52732425094).jpg","Imagem ilustrativa sobre violência contra a mulher")
     if re.search(r"\b(lula|presidente lula)\b",headline):
@@ -403,7 +412,7 @@ def upload_verified_audio(original,digest,size,kind):
 def download_recording(url,hosts,filename):
     digest=hashlib.sha256()
     size=0
-    with requests.get(url,stream=True,timeout=30,headers={"Accept-Encoding":"identity"}) as response:
+    with public_get(url,stream=True,timeout=30,headers={"Accept-Encoding":"identity","User-Agent":"O Estopim editorial reader/1.0 (https://www.oestopim.com.br)","Accept":"audio/*,*/*;q=0.8"}) as response:
         response.raise_for_status()
         if response.status_code!=200 or not audio_url(response.url,url,hosts):
             raise ValueError("Download integral em endereço autorizado não confirmado")
