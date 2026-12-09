@@ -7,7 +7,7 @@ from datetime import datetime,timezone,timedelta
 from urllib.parse import urljoin,urlsplit
 from collections import Counter
 import requests,feedparser
-from bs4 import BeautifulSoup,NavigableString
+from bs4 import BeautifulSoup,NavigableString,Comment,Tag
 CHECK="--check" in sys.argv
 if CHECK:os.environ.setdefault("WIX_API_KEY","read-only-local-test")
 import sync as core
@@ -143,7 +143,14 @@ def obtain(prefix,e):
     if re.search(r"\b(reproducao proibida|reproducao nao autorizada|republicacao proibida)\b",norm(text(body))):raise Skip("Restrição expressa")
     body=BeautifulSoup(str(body),"html.parser")
     for tag in body.select("script,style,noscript"):tag.decompose()
+    if prefix=="usp":
+        # Original byline is displayed separately, not omitted.
+        for tag in body.select("span.autor"):
+            if norm(text(tag)).removeprefix("por ")==norm(author):tag.decompose()
     if prefix=="pesquisa":
+        # Remove only the publisher UI, while retaining all editorial sections and boxes.
+        for tag in body.select("#cc-republish,a.cc-republish,.post-icons,.post-tags,.tags,.republish-code"):
+            if tag.parent:tag.decompose()
         # Text-only means no publisher photos, infographics, embeds or tracking code.
         for tag in body.select("figure,video,audio,iframe,svg,object,embed,.media-credits,.media-credits-inline"):
             if tag.parent:tag.decompose()
@@ -160,7 +167,9 @@ def obtain(prefix,e):
 def rich_leaf(tag,base,kind):
     nodes=[]
     for t in tag.descendants:
-        if not isinstance(t,NavigableString):continue
+        if isinstance(t,Tag) and t.name=="br":
+            nodes.append({"type":"TEXT","textData":{"text":"\n","decorations":[]}});continue
+        if not isinstance(t,NavigableString) or isinstance(t,Comment):continue
         raw=str(t)
         if not raw.strip():raw=" "
         deco=[]
@@ -181,9 +190,9 @@ def extract(prefix,e):
     body,author,subtitle,featured,doc,audio,required,attribution=obtain(prefix,e)
     base=e.link; blocks=[];photos=[];omitted=[]
     # Preserve complete prose and table rows in reading order. Never truncate.
-    selected="p,h1,h2,h3,h4,h5,h6,blockquote,li,figcaption,table,img"
+    selected="p,h1,h2,h3,h4,h5,h6,blockquote,li,figcaption,table,img,.box-lateral"
     for tag in body.select(selected):
-        if tag.find_parent("table"):continue
+        if tag.find_parent("table") or tag.find_parent(class_="box-lateral"):continue
         if tag.name=="img":
             fig=tag.find_parent("figure")
             caption=text(fig.select_one("figcaption")) if fig else ""
@@ -193,6 +202,14 @@ def extract(prefix,e):
                     c=parent.select_one("figcaption,.wp-caption-text,.credito-foto,.credito,.caption")
                     caption=text(c)
             raw=photo_url(tag,base)
+            if prefix=="publica" and doc:
+                image_id=next((v.removeprefix("wp-image-") for v in tag.get("class",[]) if re.fullmatch(r"wp-image-\d+",v)),"")
+                credit=doc.select_one("#image-credits .image-credit[data-id=\""+image_id+"\"]") if image_id else None
+                if not credit:raise Skip("Crédito individual da imagem não localizado")
+                individual=text(credit)
+                # The policy grants republication of source photographs with the report. Do not infer permission for independent suppliers.
+                if "agencia publica" not in norm(individual):raise Skip("Fotografia de terceiro: autorização não confirmada")
+                caption=clean(caption+" | "+individual) if caption else individual
             p=source_photo(prefix,raw,caption,fig)
             if p:blocks.append(("image",p[0],p[1],tag.get("alt","")));photos.append(p)
             elif prefix=="publica":raise Skip("Fotografia da reportagem sem crédito/licença verificável")
@@ -208,8 +225,8 @@ def extract(prefix,e):
         kind="HEADING" if re.fullmatch("h[1-6]",tag.name) else "BLOCKQUOTE" if tag.name=="blockquote" else "PARAGRAPH"
         blocks.append(("node",rich_leaf(tag,base,kind)))
     # Full normalized text comparison detects missing text in unexpected HTML layouts.
-    expected=norm(text(body))
-    actual=norm(" ".join(core.plain_node(b[1]) for b in blocks if b[0]=="node"))
+    expected=re.sub(r"\s+","",norm(text(body)))
+    actual=re.sub(r"\s+","",norm(" ".join(core.plain_node(b[1]) for b in blocks if b[0]=="node")))
     if expected!=actual:raise Skip("Estrutura de texto não preservada integralmente")
     if len(actual)<120:raise Skip("Texto curto ou incompleto")
     for f in featured:
@@ -268,6 +285,7 @@ def publish_one(prefix,e,record,pt,en):
         credits.append(("Licença de republicação","Creative Commons CC BY-ND","https://creativecommons.org/licenses/by-nd/4.0/"))
     players,audio_credits=core.render_audio(record["audio"],record["required"],source,record["author"])
     nodes.extend(players);credits.extend(audio_credits)
+    if prefix=="usp" and players:credits.append(("Áudio original","Rádio USP | "+record["author"],canonical))
     for b in record["blocks"]:
         if b[0]=="node":nodes.append(b[1]);continue
         try:
@@ -298,7 +316,7 @@ def main():
         for prefix,(source,_,_) in SOURCES.items():
             try:
                 es=entries(prefix);ok=0
-                for e in es[:8]:
+                for e in es[:10]:
                     try:
                         r=extract(prefix,e);ok+=1
                         print("CHECK_OK",prefix,len(r["blocks"]),"fotos",len(r["photos"]),"audio",len(r["audio"]),"autor",r["author"],e.title[:80])
