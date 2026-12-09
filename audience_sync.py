@@ -1,6 +1,7 @@
 """Public audience snapshot: actual Wix metrics plus verifiable article views.
 No visit simulation. Never write to Wix post counters or use private analytics.
-Only explicit, article-bound schema.org ViewAction counts are collected.
+Only explicit article-bound publisher counters are collected (schema.org and verified CNJ markup).
+Coverage includes sources with no published posts and inaccessible source URLs.
 """
 import json, re, sys, logging, hashlib
 from pathlib import Path
@@ -23,7 +24,8 @@ DOMAINS={
  "globalvoices":("globalvoices.org",), "mongabay":("mongabay.com",), "onunews":("un.org",),
  "europarl":("europarl.europa.eu",), "pressenza":("pressenza.com",), "voa":("voaportugues.com","voanews.com"),
  "horizon":("ec.europa.eu",), "nasa":("nasa.gov",), "cepr":("cepr.net",),
- "fundaj":("gov.br",), "sudene":("gov.br",), "hcufpe":("gov.br",)
+ "fundaj":("gov.br",), "sudene":("gov.br",), "hcufpe":("gov.br",),
+ "stf":("noticias.stf.jus.br",), "pesquisafapesp":("revistapesquisa.fapesp.br",)
 }
 ARTICLE_TYPES={"Article","NewsArticle","ReportageNewsArticle","AnalysisNewsArticle","OpinionNewsArticle","BlogPosting","Report"}
 MAX_SAFE=9007199254740991
@@ -54,6 +56,21 @@ def allowed(url,prefix):
     if not any(p.hostname==d or p.hostname.endswith("."+d) for d in DOMAINS[prefix]):return False
     regional={"fundaj":"/fundaj/","sudene":"/sudene/","hcufpe":"/hubrasil/pt-br/hospitais-universitarios/regiao-nordeste/hc-ufpe/"}
     return prefix not in regional or p.path.startswith(regional[prefix])
+
+def credited_original(nodes, prefix, digest):
+    """Match only the explicit original-publication credit and importer hash."""
+    matches=set()
+    for node in objects(nodes):
+        if node.get("type")!="TEXT":continue
+        data=node.get("textData",{})
+        label=data.get("text","")
+        if not isinstance(label,str) or not re.match(r"^Fonte e (?:matéria|publicação) original:",label):continue
+        for decoration in data.get("decorations",[]):
+            if decoration.get("type")!="LINK":continue
+            u=decoration.get("linkData",{}).get("link",{}).get("url")
+            if isinstance(u,str) and allowed(u,prefix) and hashlib.sha256(u.split("#")[0].encode()).hexdigest()[:14]==digest:
+                matches.add(u.split("#")[0])
+    return next(iter(matches)) if len(matches)==1 else None
 
 def objects(node):
     if isinstance(node,dict):
@@ -158,6 +175,12 @@ def self_test():
     assert verified_views(page({**obj,"interactionStatistic":{**obj["interactionStatistic"],"userInteractionCount":0}}),url)==0
     assert not allowed("https://agenciabrasil.ebc.com.br.evil.example/teste","brasil")
     assert count(True) is None
+    stf_url="https://noticias.stf.jus.br/postsnoticias/exemplo/"
+    stf_nodes=[{"type":"TEXT","textData":{"text":"Fonte e publicação original: STF","decorations":[{"type":"LINK","linkData":{"link":{"url":stf_url}}}]}}]
+    digest=hashlib.sha256(stf_url.encode()).hexdigest()[:14]
+    assert credited_original(stf_nodes,"stf",digest)==stf_url
+    assert credited_original(stf_nodes,"stf","0"*14) is None
+    assert credited_original(stf_nodes,"cnj",digest) is None
     cnj_url="https://www.cnj.jus.br/materia/"
     cnj_html='<link rel="canonical" href="'+cnj_url+'"><body class="single-post postid-123"><article id="post-123"><div class="post-views content-post post-123 entry-meta"><span class="post-views-label">Número de visualizações:</span><span class="post-views-count">1.234</span></div></article></body>'
     assert cnj_views(cnj_html,cnj_url)==1234
@@ -186,13 +209,18 @@ def run():
     previous=json.loads(FILE.read_text()) if FILE.exists() else {}
     ext={pid:v for pid,v in previous.get("external",{}).items() if pid in byid and v.get("slug")==byid[pid].get("slug") and count(v.get("views")) is not None and v.get("evidence") in EVIDENCE_TYPES}
     groups=defaultdict(list)
+    unsupported=defaultdict(int)
     for p in posts:
         m=re.match(r"^agencia-([a-z]+)-([0-9a-f]{14})-",p.get("slug",""))
-        if m and m[1] in DOMAINS:groups[m[1]].append((p,m[2]))
+        if m:
+            if m[1] in DOMAINS:groups[m[1]].append((p,m[2]))
+            else:unsupported[m[1]]+=1
     slot=int(datetime.now(timezone.utc).timestamp()//1800)
-    # Fetch two newest and one rotating historical article per source.
-    # Sequential within each origin; bounded concurrency across sources.
+    # Fetch two newest and a rotating historical article per source.
+    # Keep a persistent cursor to avoid missing older posts after delayed runs.
     selections=[]
+    previous_cursor=previous.get("sourceCursor",{})
+    source_cursor={}
     for prefix,rows in groups.items():
         rows.sort(key=lambda t:(t[0].get("firstPublishedDate",""),t[0]["id"]),reverse=True)
         picked=rows[:2]
@@ -200,16 +228,23 @@ def run():
             picked=rows[:5]
             historical=rows[5:]
             if historical:
-                start=(slot*5)%len(historical)
-                picked.extend(historical[(start+i)%len(historical)] for i in range(min(5,len(historical))))
-        elif len(rows)>2:picked.append(rows[2+slot%(len(rows)-2)])
+                start=int(previous_cursor.get(prefix,0))%len(historical)
+                batch=min(5,len(historical))
+                picked.extend(historical[(start+i)%len(historical)] for i in range(batch))
+                source_cursor[prefix]=(start+batch)%len(historical)
+        elif len(rows)>2:
+            historical=rows[2:]
+            start=int(previous_cursor.get(prefix,0))%len(historical)
+            picked.append(historical[start])
+            source_cursor[prefix]=(start+1)%len(historical)
         selections.append((prefix,picked))
     def probe(group):
         prefix,rows=group;results=[];stats={"checked":0,"verified":0,"noCount":0,"unavailable":0}
         for p,digest in rows:
             try:
                 current=api("GET","blog/v3/posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["post"]
-                original=original_source(current.get("richContent",{}).get("nodes",[]))
+                nodes=current.get("richContent",{}).get("nodes",[])
+                original=original_source(nodes) or credited_original(nodes,prefix,digest)
                 if current.get("slug")!=p.get("slug") or not allowed(original,prefix) or hashlib.sha256(original.split("#")[0].encode()).hexdigest()[:14]!=digest:
                     raise ValueError("vínculo original não confirmado")
                 data,final=read_public(original,prefix)
@@ -226,7 +261,7 @@ def run():
         return prefix,results,stats
     # Wix requests use the existing shared session. Serialize probes to avoid
     # concurrent requests to the same agency and respect the importer.
-    audit={}
+    audit={prefix:{"checked":0,"verified":0,"noCount":0,"unavailable":0} for prefix in DOMAINS}
     for group in selections:
         prefix,results,stats=probe(group)
         audit[prefix]=stats;ext.update(results)
@@ -243,10 +278,11 @@ def run():
     external_total=sum(v["views"] for v in ext.values())
     if own_total+external_total>MAX_SAFE:raise RuntimeError("Total excede precisão segura")
     source_totals={}
-    for prefix,rows in groups.items():
+    for prefix in DOMAINS:
+        rows=groups.get(prefix,[])
         ids=[p["id"] for p,_ in rows]
         source_totals[prefix]={"posts":len(ids),"nativeViews":sum(native[i] for i in ids),"externalViews":sum(ext[i]["views"] for i in ids if i in ext),"externalCount":sum(i in ext for i in ids)}
-    snapshot={"version":1,"observedAt":now(),"postCount":len(posts),"externalCount":len(ext),"ranking":ranked[:5],"external":ext,"sourceAudit":audit,"native":native,"totals":{"nativeViews":own_total,"externalViews":external_total,"totalViews":own_total+external_total},"sourceTotals":source_totals}
+    snapshot={"version":1,"observedAt":now(),"postCount":len(posts),"externalCount":len(ext),"ranking":ranked[:5],"external":ext,"sourceAudit":audit,"sourceCursor":source_cursor,"unmappedSources":dict(unsupported),"native":native,"totals":{"nativeViews":own_total,"externalViews":external_total,"totalViews":own_total+external_total},"sourceTotals":source_totals}
     temp=FILE.with_suffix(".tmp");temp.write_text(json.dumps(snapshot,ensure_ascii=False,separators=(",",":"))+"\n");temp.replace(FILE)
     logging.info("Ranking calculado: %d posts; %d métricas externas verificadas, %d fontes com posts",len(posts),len(ext),len(audit))
 
