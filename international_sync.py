@@ -82,6 +82,11 @@ def entries(prefix):
     _,url,_,_=CATALOG[prefix]
     f=feedparser.parse(get(url,DOMAINS[prefix]))
     es=list(f.entries)
+    if prefix=="onunews":
+        for e in es:
+            u=e.get("link","");p=urlsplit(u)
+            if p.hostname=="news.un.org" and re.fullmatch(r"/feed/view/pt/story/\d{4}/\d{2}/\d+/?",p.path):
+                e.link="https://news.un.org"+p.path.removeprefix("/feed/view")
     # Use only official public feed directory links, never proxies.
     if prefix in ("voa","cepr") and not any(recent(e) for e in es):
         index={"voa":"https://www.voaportugues.com/rssfeeds","cepr":"https://cepr.net/publications/rss-feeds/"}[prefix]
@@ -99,6 +104,8 @@ def entries(prefix):
     for e in es:
         if e.get("link") and e.get("title"):unique.setdefault(e.link,e)
     es=list(unique.values())
+    # Prefer newest dated items from alternate feeds, not stale initial entries.
+    es.sort(key=lambda e:tuple(e.get("published_parsed") or e.get("updated_parsed") or (0,)*9),reverse=True)
     if not es:raise L.Skip("RSS sem notícias nos endpoints oficiais")
     for e in es[:10]:
         if not e.get("published_parsed") and not e.get("updated_parsed"):
@@ -143,7 +150,10 @@ def obtain(prefix,e):
         # as required by Mongabay. Never truncate or invent a new claim.
         lead=body.select_one(".bulletpoints li")
         headline=text(lead).rstrip(".")
-        if not 35<=len(headline)<=150 or norm(headline)==norm(e.title):raise L.Skip("Título alternativo fiel não localizado")
+        if not 35<=len(headline)<=150 or norm(headline)==norm(e.title):
+            # Select another complete publisher-authored key point rather than truncate.
+            headline=next((text(x).rstrip(".") for x in body.select(".bulletpoints li") if 35<=len(text(x).rstrip("."))<=150 and norm(text(x).rstrip("."))!=norm(e.title)),"")
+        if not headline:raise L.Skip("Título alternativo fiel não localizado")
         e.title=headline
         # The site gives the original author via the article byline taxonomy.
         cl=next((x for x in body.get("class",[]) if x.startswith("byline-")),"")
@@ -251,6 +261,7 @@ def translate_node(n):
 extract0=L.extract
 def extract(prefix,e):
     record=extract0(prefix,e)
+    record["portal_date"]=datetime.now(timezone.utc).isoformat()
     # Keep licensed text and only separately licensed imagery; no unrelated cover.
     if prefix=="mongabay" and record["omitted"]:raise L.Skip("Imagens da Mongabay sem licença individual confirmada")
     if prefix=="globalvoices" and record["omitted"]:raise L.Skip("Imagens de terceiros sem autorização individual")
@@ -264,7 +275,7 @@ def extract(prefix,e):
     return record
 def labels(prefix,e,pt):
     cat={"mongabay":"Clima e Meio Ambiente","horizon":"Tecnologia","nasa":"Ciência","cepr":"Economia"}.get(prefix,"Mundo")
-    out={x for x in ("Mundo",cat) if x in pt}
+    out={x for x in ("Notícias","Mundo",cat) if x in pt}
     if not out and "Notícias" in pt:out.add("Notícias")
     return out
 L.entries=entries
