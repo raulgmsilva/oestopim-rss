@@ -1,6 +1,61 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/c%C3%A2mara-de-arcoverde-aprova-t%C3%ADtulo-de-patrim%C3%B4nio-cultural-imaterial-para-a-caminhada-do-forr%C3%B3</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T21:50:20.534000+00:00</news:publication_date>
+      <news:title>Câmara de Arcoverde aprova título de Patrimônio Cultural Imaterial para a Caminhada do Forró</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/mestra-severina-lopes-receber%C3%A1-medalha-de-honra-ao-m%C3%A9rito-cardeal-arcoverde</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T20:51:17.454000+00:00</news:publication_date>
+      <news:title>Mestra Severina Lopes receberá Medalha de Honra ao Mérito Cardeal Arcoverde</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-credito-2-milhoes-seguranca-alimentar-61838-61839</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T19:30:02.369000+00:00</news:publication_date>
+      <news:title>Pernambuco abre R$ 2 milhões em créditos para ampliar rede de segurança alimentar</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-credito-barragens-prevencao-enchentes-61835</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T17:30:03.244000+00:00</news:publication_date>
+      <news:title>Pernambuco remaneja R$ 5,47 milhões para barragens e obras de prevenção de enchentes</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-credito-11-milhoes-subsidio-transporte-grande-recife-61834</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-08T15:00:12.678000+00:00</news:publication_date>
+      <news:title>Pernambuco abre crédito de R$ 11 milhões para subsidiar transporte público na Grande Recife</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/c%C3%A2mara-de-vereadores-de-arcoverde-aprova-aumento-do-n%C3%BAmero-de-cadeiras-para-2029</loc>
     <news:news>
       <news:publication>
@@ -86,28 +141,6 @@
       </news:publication>
       <news:publication_date>2026-12-07T11:33:24.105000+00:00</news:publication_date>
       <news:title>Governo de Pernambuco abre crédito suplementar de R$ 7 milhões para infraestrutura hídrica rural</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/prefeitura-de-petrol%C3%A2ndia-ainda-aguarda-processo-de-tombamento-da-igreja-submersa-que-amea%C3%A7a-desabar</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-06T19:35:15.464000+00:00</news:publication_date>
-      <news:title>Prefeitura de Petrolândia ainda aguarda processo de tombamento da “igreja submersa” que ameaça desabar</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/motociclistas-cobram-isen%C3%A7%C3%A3o-do-ipva-prometida-pela-governadora-raquel-lyra-em-campanha</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-06T16:39:06.905000+00:00</news:publication_date>
-      <news:title>Motociclistas cobram isenção do IPVA prometida pela governadora Raquel Lyra em campanha</news:title>
     </news:news>
   </url>
 </urlset>
