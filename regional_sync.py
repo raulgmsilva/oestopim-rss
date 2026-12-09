@@ -6,6 +6,7 @@ from datetime import datetime,timezone,timedelta
 from urllib.parse import urljoin,urlsplit
 from urllib.robotparser import RobotFileParser
 from functools import lru_cache
+from public_transport import public_get
 import requests,feedparser
 from bs4 import BeautifulSoup
 import licensed_sync as L
@@ -23,7 +24,7 @@ def txt(n):return n.get_text(" ",strip=True) if n else ""
 def licensed(doc):return bool(doc.select_one('a[href*="creativecommons.org/licenses/by-nd/3.0"]'))
 @lru_cache(maxsize=1)
 def robots():
-    r=requests.get("https://www.gov.br/robots.txt",timeout=10,headers={"User-Agent":UA})
+    r=public_get("https://www.gov.br/robots.txt",timeout=10,headers={"User-Agent":UA})
     if r.status_code==404:return None
     r.raise_for_status()
     p=RobotFileParser();p.parse(r.text.splitlines());return p
@@ -33,7 +34,7 @@ def fetch(u):
         if p.scheme!="https" or p.hostname!="www.gov.br" or p.username:raise L.Skip("Endereço oficial não confirmado")
         rules=robots()
         if rules and not rules.can_fetch(UA,u):raise L.Skip("Acesso automatizado não permitido")
-        with requests.get(u,headers={"User-Agent":UA,"Accept":"text/html"},timeout=(8,18),allow_redirects=False,stream=True) as r:
+        with public_get(u,headers={"User-Agent":UA,"Accept":"text/html"},timeout=(8,18),allow_redirects=False,stream=True) as r:
             if r.is_redirect:u=urljoin(u,r.headers["Location"]);continue
             r.raise_for_status();buf=bytearray()
             for chunk in r.iter_content(65536):
