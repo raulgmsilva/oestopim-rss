@@ -14,6 +14,7 @@ if CHECK:os.environ.setdefault("WIX_API_KEY","read-only-local-test")
 import sync as core
 
 SOURCES={
+ "tcu":("Tribunal de Contas da União","https://portal.tcu.gov.br/rss.xml","https://portal.tcu.gov.br/sobre-o-portal/termos-de-uso"),
  "usp":("Jornal da USP","https://jornal.usp.br/feed/","https://jornal.usp.br/icone_politica_de_uso_jornal_da_uspbr/"),
  "ibge":("Agência de Notícias IBGE","https://agenciadenoticias.ibge.gov.br/agencia-rss","https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2080-agencia-de-noticias/an-artigos-diversos/9277-licenca.html"),
  "cnj":("Agência CNJ de Notícias","https://www.cnj.jus.br/wp-json/wp/v2/posts?categories=1419&per_page=10&_embed=wp:featuredmedia","https://www.cnj.jus.br/agencia-cnj/"),
@@ -22,7 +23,7 @@ SOURCES={
 }
 SEAL="https://apublica.org/wp-content/uploads/2019/08/selonovo.png"
 UA={"User-Agent":"O Estopim editorial reader/1.0 (https://www.oestopim.com.br)","Accept":"*/*"}
-core.AUDIO_HOSTS.update({"Jornal da USP":("usp.br",),"Agência de Notícias IBGE":("ibge.gov.br",),"Agência CNJ de Notícias":("cnj.jus.br",),"Agência Pública":("apublica.org",),"Pesquisa FAPESP":("revistapesquisa.fapesp.br",)})
+core.AUDIO_HOSTS.update({"Tribunal de Contas da União":("tcu.gov.br",),"Jornal da USP":("usp.br",),"Agência de Notícias IBGE":("ibge.gov.br",),"Agência CNJ de Notícias":("cnj.jus.br",),"Agência Pública":("apublica.org",),"Pesquisa FAPESP":("revistapesquisa.fapesp.br",)})
 class Skip(ValueError):pass
 
 def text(n):return n.get_text(" ",strip=True) if n else ""
@@ -42,6 +43,8 @@ def entries(prefix):
         return [feedparser.FeedParserDict(title=text(BeautifulSoup(x["title"]["rendered"],"html.parser")),link=x["link"],published_parsed=datetime.fromisoformat(x["date_gmt"]).timetuple(),official_html=x["content"]["rendered"],featured=x.get("_embedded",{}).get("wp:featuredmedia",[]),tags=[{"term":"justiça"}]) for x in rows if x.get("status")=="publish" and 1419 in x.get("categories",[]) and not x.get("content",{}).get("protected")]
     f=feedparser.parse(r.content)
     if not f.entries:raise Skip("Feed vazio ou não reconhecido")
+    if prefix=="tcu":
+        for e in f.entries:e.title=text(BeautifulSoup(e.title,"html.parser"))
     return f.entries
 def photo_url(img,base):
     raw=next((x for x in (img.get("data-original"),img.get("data-src"),img.get("data-lazy-src"),img.get("src")) if isinstance(x,str) and not x.startswith(("data:","blob:"))),"")
@@ -56,13 +59,14 @@ def source_photo(prefix,url,credit,scope=None):
     """No assumption that a new publisher's third-party image is licensed."""
     p=urlsplit(url); host=p.hostname or ""
     if p.scheme!="https" or p.username or re.search(r"logo|placeholder|avatar|favicon|sprite|blank\.gif|tracking|/themes/",p.path,re.I):return None
-    own={"usp":host=="jornal.usp.br" or host.endswith(".usp.br"),"cnj":host=="www.cnj.jus.br","ibge":host=="agenciadenoticias.ibge.gov.br","publica":host=="apublica.org" or (host in ("i0.wp.com","i1.wp.com","i2.wp.com") and p.path.startswith("/apublica.org/wp-content/")),"pesquisa":False}[prefix]
+    own={"usp":host=="jornal.usp.br" or host.endswith(".usp.br"),"cnj":host=="www.cnj.jus.br","ibge":host=="agenciadenoticias.ibge.gov.br","publica":host=="apublica.org" or (host in ("i0.wp.com","i1.wp.com","i2.wp.com") and p.path.startswith("/apublica.org/wp-content/")),"pesquisa":False,"tcu":host=="portal.tcu.gov.br" and p.path.startswith("/uploads/noticias/")}[prefix]
     if not own:return None
     c=clean(credit);n=norm(c)
     if any(w in n for w in ("shutterstock","getty","istock","freepik","magnific","rawpixel","reuters","afp","associated press","linkedin","arquivo pessoal","facebook","instagram","reproducao proibida","reproducao nao autorizada","direitos reservados","imagem gerada por ia")):return None
     if prefix=="ibge" and "/images/agenciadenoticias/releases/" in p.path and not c:
         return (url,"Arte institucional do release estatístico — Agência de Notícias IBGE")
     if not c or len(c)<5:return None
+    if prefix=="tcu" and not re.search(r"\b(?:tcu|tribunal de contas da uniao|secom tcu)\b",n):return None
     if prefix=="cnj" and not re.search(r"\b(?:cnj|conselho nacional de justica)\b",n):return None
     if prefix=="usp" and not re.search(r"\b(?:usp|jornal da usp)\b",n):return None
     if prefix=="ibge" and not re.search(r"\b(?:ibge|agencia de noticias ibge)\b",n):return None
@@ -112,7 +116,21 @@ def obtain(prefix,e):
         doc=BeautifulSoup(get(base,urlsplit(base).hostname).content,"html.parser")
         canonical=doc.select_one('link[rel="canonical"]')
         if canonical and urlsplit(canonical.get("href","")).hostname!=urlsplit(base).hostname:raise Skip("Origem canônica divergente")
-        if prefix=="usp":
+        if prefix=="tcu":
+            # Official institutional text under the TCU terms of use; do not copy
+            # external photos or third-party materials without their own authorization.
+            policy_doc=BeautifulSoup(get(policy,urlsplit(policy).hostname).content,"html.parser")
+            if "a republicacao e divulgacao de conteudos publicos sao permitidas" not in norm(text(policy_doc)):raise Skip("Política de republicação TCU não confirmada")
+            article=doc.select_one("article")
+            heading=article.select_one("header h1") if article else None
+            if not heading or norm(text(heading))!=norm(text(BeautifulSoup(e.title,"html.parser"))):raise Skip("Título original TCU divergente")
+            body=article.select_one(":scope > div.overflow-visible")
+            by=article.select_one("header p.font-semibold")
+            author=clean(re.sub(r"^Por\s+","",text(by),flags=re.I))
+            if not author:raise Skip("Autoria TCU não identificada")
+            if author.lower()=="secom":author="Secom do TCU"
+            e.title=text(heading)
+        elif prefix=="usp":
             if not "a reproducao de materias e fotografias e livre" in norm(text(doc)):raise Skip("Política de republicação não confirmada na página")
             if any(norm(t.get("term",""))=="colunistas" for t in e.get("tags",[])):raise Skip("Coluna, não reportagem noticiosa")
             body=doc.select_one('.entry-content[itemprop="text"]')
@@ -248,7 +266,8 @@ def labels_for(prefix,e,pt):
     tags={norm(x.get("term","")) for x in e.get("tags",[])}
     candidates={"politica":"Política","economia":"Economia","educacao":"Educação","saude":"Saúde","cultura":"Cultura","esportes":"Esportes","tecnologia":"Tecnologia","justica":"Judiciário","meio ambiente":"Clima e Meio Ambiente","ambiente":"Clima e Meio Ambiente","direitos humanos":"Sociedade","internacional":"Mundo","ciencias ambientais":"Clima e Meio Ambiente","ciencias da saude":"Saúde","ciencia e inovacao":"Tecnologia","inteligencia artificial":"Tecnologia","ciencias":"Ciência","ciencia":"Ciência","universidade":"Educação","campus ribeirao preto":"Educação","desigualdade social":"Sociedade"}
     labels={v for k,v in candidates.items() if k in tags and v in pt}
-    if prefix=="cnj" and "Judiciário" in pt:labels.add("Judiciário")
+    if prefix in ("cnj","tcu") and "Judiciário" in pt:labels.add("Judiciário")
+    if prefix=="tcu" and "Política" in pt:labels.add("Política")
     if prefix=="ibge" and "Economia" in pt:labels.add("Economia")
     if prefix=="pesquisa" and not labels:
         labels.add("Ciência" if "Ciência" in pt else "Tecnologia")
