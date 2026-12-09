@@ -65,7 +65,7 @@ def publication_date(value):
         if dt.tzinfo is None:dt=dt.replace(tzinfo=timezone(timedelta(hours=-3)))
         return dt.astimezone(timezone.utc)
     except ValueError:pass
-    m=re.search(r"\b(\d{2})/(\d{2})/(\d{4})\b",v)
+    m=re.search(r"\b(\d{2})[/-](\d{2})[/-](\d{4})\b",v)
     if m:
         try:return datetime(int(m[3]),int(m[2]),int(m[1]),tzinfo=timezone.utc)
         except ValueError:pass
@@ -88,7 +88,7 @@ def html_items(data,src,url):
         if re.search(r"/(feed|rss|tag|category|categoria|author|autor|page|pagina|busca|search|arquivo|contato|sobre|eventos|agenda|politica-de-privacidade)(/|$)",path,re.I):continue
         # Prefer actual headline, not a card's concatenated category and description.
         h=a.select_one("h2,h3,h4,.title,.ufpe-card__title")
-        title=clean(h.get_text(" ",strip=True) if h else a.get_text(" ",strip=True))
+        title=clean(h.get_text(" ",strip=True) if h else a.get("aria-label") or a.get_text(" ",strip=True))
         title=re.sub(r"^\d{2}/\d{2}/\d{4}\s*[-–:]?\s*","",title)
         title=re.sub(r"^Saiba mais sobre\s+","",title,flags=re.I)
         title=re.sub(r"\s+\d{2}/\d{2}/\d{4}$","",title)
@@ -102,6 +102,11 @@ def html_items(data,src,url):
             for c in a.select("time[datetime],.data-nova,.documentPublished"):
                 dt=publication_date(c.get("datetime") or c.get_text(" ",strip=True))
                 if dt:break
+            card=a.find_parent(class_=re.compile(r"^(?:nspArt|ufpe-card|asset-abstract)(?:\s|$)"))
+            if not dt and card:
+                for c in card.select("time,.nspInfo1,.metadata-date,.asset-date,.date,.modified-date"):
+                    dt=publication_date(c.get("datetime") or c.get_text(" ",strip=True))
+                    if dt:break
             if not dt and src["id"] in {"alepe","bnb"}:dt=publication_date(a.get_text(" ",strip=True))
             if not dt and src["id"]=="alepe":
                 m=re.search(r"/(20\d\d)/(\d\d)/(\d\d)/",path)
@@ -110,7 +115,7 @@ def html_items(data,src,url):
             if not dt and len(out)<5:
                 try:
                     raw,final=fetch(target,src);doc=BeautifulSoup(raw,"html.parser")
-                    for c in doc.select('meta[property="article:published_time"],meta[itemprop="datePublished"],time[itemprop="datePublished"],.documentPublished,time[datetime]'):
+                    for c in doc.select('meta[property="article:published_time"],meta[itemprop="datePublished"],time[itemprop="datePublished"],.documentPublished,time[datetime],.data-publicacao,.dataPublicacao,.noticia-data,.date-publication'):
                         dt=publication_date(c.get("content") or c.get("datetime") or c.get_text(" ",strip=True))
                         if dt:break
                     titlemeta=doc.select_one('meta[property="og:title"]')
