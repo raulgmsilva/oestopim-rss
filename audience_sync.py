@@ -197,7 +197,16 @@ def run():
         views=count(p["metrics"]["views"])+ext.get(p["id"],{}).get("views",0)
         if views>0 and views<=MAX_SAFE:ranked.append({"_id":p["id"],"title":p.get("title",""),"slug":p["slug"],"views":views})
     ranked.sort(key=lambda p:(-p["views"],p["_id"]))
-    snapshot={"version":1,"observedAt":now(),"postCount":len(posts),"externalCount":len(ext),"ranking":ranked[:5],"external":ext,"sourceAudit":audit}
+    # Only public post identifiers and view totals; no visitor or member information.
+    native={p["id"]:p["metrics"]["views"] for p in posts}
+    own_total=sum(native.values())
+    external_total=sum(v["views"] for v in ext.values())
+    if own_total+external_total>MAX_SAFE:raise RuntimeError("Total excede precisão segura")
+    source_totals={}
+    for prefix,rows in groups.items():
+        ids=[p["id"] for p,_ in rows]
+        source_totals[prefix]={"posts":len(ids),"nativeViews":sum(native[i] for i in ids),"externalViews":sum(ext[i]["views"] for i in ids if i in ext),"externalCount":sum(i in ext for i in ids)}
+    snapshot={"version":1,"observedAt":now(),"postCount":len(posts),"externalCount":len(ext),"ranking":ranked[:5],"external":ext,"sourceAudit":audit,"native":native,"totals":{"nativeViews":own_total,"externalViews":external_total,"totalViews":own_total+external_total},"sourceTotals":source_totals}
     temp=FILE.with_suffix(".tmp");temp.write_text(json.dumps(snapshot,ensure_ascii=False,separators=(",",":"))+"\n");temp.replace(FILE)
     logging.info("Ranking calculado: %d posts; %d métricas externas verificadas, %d fontes com posts",len(posts),len(ext),len(audit))
 
