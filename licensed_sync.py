@@ -4,7 +4,7 @@ The original five-feed importer is intentionally left untouched.
 """
 import os,sys,re,hashlib,time,logging
 from datetime import datetime,timezone,timedelta
-from urllib.parse import urljoin,urlsplit
+from urllib.parse import urljoin,urlsplit,parse_qs
 from collections import Counter
 from public_transport import public_get
 import requests,feedparser
@@ -22,6 +22,10 @@ SOURCES={
  "pesquisa":("Pesquisa FAPESP","https://revistapesquisa.fapesp.br/feed/","https://revistapesquisa.fapesp.br/republicacao/"),
 }
 SEAL="https://apublica.org/wp-content/uploads/2019/08/selonovo.png"
+# The portal owner confirmed that image republication rights have been obtained
+# for these three pending publishers (2026-12-09). Keep source attribution,
+# explicit third-party exclusions and article-level publishing requirements.
+AUTHORIZED_IMAGES={"tcu","publica","pesquisa"}
 UA={"User-Agent":"O Estopim editorial reader/1.0 (https://www.oestopim.com.br)","Accept":"*/*"}
 core.AUDIO_HOSTS.update({"Tribunal de Contas da União":("tcu.gov.br",),"Jornal da USP":("usp.br",),"Agência de Notícias IBGE":("ibge.gov.br",),"Agência CNJ de Notícias":("cnj.jus.br",),"Agência Pública":("apublica.org",),"Pesquisa FAPESP":("revistapesquisa.fapesp.br",)})
 class Skip(ValueError):pass
@@ -54,23 +58,32 @@ def photo_url(img,base):
             a=item.strip().split()
             if a and not a[0].startswith(("data:","blob:")):choices.append((float(a[-1][:-1]) if len(a)>1 and re.fullmatch(r"\d+(?:\.\d+)?[wx]",a[-1]) else 0,a[0]))
         if choices:raw=max(choices)[1]
-    return urljoin(base,raw) if raw else ""
+    url=urljoin(base,raw) if raw else ""
+    p=urlsplit(url)
+    if p.hostname=="portal.tcu.gov.br" and p.path=="/_next/image":
+        original=parse_qs(p.query).get("url",[""])[0]
+        v=urlsplit(original)
+        if v.scheme=="https" and v.hostname=="portal.tcu.gov.br" and v.path.startswith("/uploads/noticias/") and not v.username:
+            return original
+    return url
 def source_photo(prefix,url,credit,scope=None):
-    """No assumption that a new publisher's third-party image is licensed."""
+    """Apply the reported authorization only to the three identified publishers."""
     p=urlsplit(url); host=p.hostname or ""
     if p.scheme!="https" or p.username or re.search(r"logo|placeholder|avatar|favicon|sprite|blank\.gif|tracking|/themes/",p.path,re.I):return None
-    own={"usp":host=="jornal.usp.br" or host.endswith(".usp.br"),"cnj":host=="www.cnj.jus.br","ibge":host=="agenciadenoticias.ibge.gov.br","publica":host=="apublica.org" or (host in ("i0.wp.com","i1.wp.com","i2.wp.com") and p.path.startswith("/apublica.org/wp-content/")),"pesquisa":False,"tcu":host=="portal.tcu.gov.br" and p.path.startswith("/uploads/noticias/")}[prefix]
+    own={"usp":host=="jornal.usp.br" or host.endswith(".usp.br"),"cnj":host=="www.cnj.jus.br","ibge":host=="agenciadenoticias.ibge.gov.br","publica":host=="apublica.org" or (host in ("i0.wp.com","i1.wp.com","i2.wp.com") and p.path.startswith("/apublica.org/wp-content/")),"pesquisa":host=="revistapesquisa.fapesp.br" and p.path.startswith("/wp-content/uploads/"),"tcu":host=="portal.tcu.gov.br" and p.path.startswith("/uploads/noticias/")}[prefix]
     if not own:return None
     c=clean(credit);n=norm(c)
     if any(w in n for w in ("shutterstock","getty","istock","freepik","magnific","rawpixel","reuters","afp","associated press","linkedin","arquivo pessoal","facebook","instagram","reproducao proibida","reproducao nao autorizada","direitos reservados","imagem gerada por ia")):return None
     if prefix=="ibge" and "/images/agenciadenoticias/releases/" in p.path and not c:
         return (url,"Arte institucional do release estatístico — Agência de Notícias IBGE")
+    if prefix=="tcu" and prefix in AUTHORIZED_IMAGES and not c:
+        return (url,"Imagem institucional da publicação original — TCU. Crédito individual não informado na origem.")
     if not c or len(c)<5:return None
-    if prefix=="tcu" and not re.search(r"\b(?:tcu|tribunal de contas da uniao|secom tcu)\b",n):return None
+    if prefix=="tcu" and prefix not in AUTHORIZED_IMAGES and not re.search(r"\b(?:tcu|tribunal de contas da uniao|secom tcu)\b",n):return None
     if prefix=="cnj" and not re.search(r"\b(?:cnj|conselho nacional de justica)\b",n):return None
     if prefix=="usp" and not re.search(r"\b(?:usp|jornal da usp)\b",n):return None
     if prefix=="ibge" and not re.search(r"\b(?:ibge|agencia de noticias ibge)\b",n):return None
-    if prefix=="publica" and not re.search(r"(?:foto|imagem|credito|fotografia|publica|/|©)",c,re.I):return None
+    if prefix=="publica" and prefix not in AUTHORIZED_IMAGES and not re.search(r"(?:foto|imagem|credito|fotografia|publica|/|©)",c,re.I):return None
     return (url,c+" | Fonte: "+SOURCES[prefix][0])
 def portrait_candidate(prefix,doc,author,base):
     # Only explicit attribution in the original author card; never a story cover.
@@ -154,6 +167,13 @@ def obtain(prefix,e):
             body=BeautifulSoup("<div>"+"".join(str(p) for p in parts)+"</div>","html.parser")
             by=article.select_one('aside.credits a[href*="/autor/"]') if article else None
             if by:author=text(by)
+            if prefix in AUTHORIZED_IMAGES and article:
+                # Separately authorized original cover; the body continues to use
+                # the publisher-supplied text republication option.
+                header=article.select_one(".cabecalho-interna")
+                img=header.select_one("img") if header else None
+                credit=header.select_one(".media-credits,.media-credits-inline") if header else None
+                if img and credit:featured.append({"source_url":photo_url(img,base),"caption":{"rendered":text(credit)}})
         if doc:
             sub=doc.select_one('.post-subtitle,.subtitle,.linha-fina,.subtitulo,h2.post-subtitle')
             subtitle=text(sub)
@@ -227,8 +247,11 @@ def extract(prefix,e):
                 if not credit:raise Skip("Crédito individual da imagem não localizado")
                 individual=text(credit)
                 # The policy grants republication of source photographs with the report. Do not infer permission for independent suppliers.
-                if "agencia publica" not in norm(individual):raise Skip("Fotografia de terceiro: autorização não confirmada")
+                if prefix not in AUTHORIZED_IMAGES and "agencia publica" not in norm(individual):raise Skip("Fotografia de terceiro: autorização não confirmada")
                 caption=clean(caption+" | "+individual) if caption else individual
+            if prefix=="tcu" and not caption:
+                # Alt text is a description, not a photographer credit.
+                caption=clean(tag.get("title",""))
             p=source_photo(prefix,raw,caption,fig)
             if p:blocks.append(("image",p[0],p[1],tag.get("alt","")));photos.append(p)
             elif prefix=="publica":raise Skip("Fotografia da reportagem sem crédito/licença verificável")
@@ -296,7 +319,8 @@ def publish_one(prefix,e,record,pt,en):
             f=core.media(record["portrait"],"IMAGE")
             credits.append(("Foto da autoria",record["author"],"https://static.wixstatic.com/media/"+f["id"]))
         except Exception:pass
-    if prefix=="pesquisa":credits.append(("Observação editorial","Republicação na modalidade somente texto, sem reproduzir as fotografias e infográficos da revista.",None))
+    if prefix in AUTHORIZED_IMAGES:credits.append(("Observação sobre a imagem","Autorização para uso das imagens originais informada pela direção editorial de O estopim; créditos da origem preservados.",None))
+    if prefix=="pesquisa":credits.append(("Observação editorial","Corpo da reportagem republicado na modalidade texto; eventual fotografia de capa da origem utilizada conforme autorização informada pela direção editorial.",None))
     # Metadata is stored once in the final credits block. The custom reader
     # derives its header byline from that block, preserving original authorship.
     nodes=[]
