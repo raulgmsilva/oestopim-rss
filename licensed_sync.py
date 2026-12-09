@@ -277,8 +277,9 @@ def publish_one(prefix,e,record,pt,en):
             credits.append(("Foto da autoria",record["author"],"https://static.wixstatic.com/media/"+f["id"]))
         except Exception:pass
     if prefix=="pesquisa":credits.append(("Observação editorial","Republicação na modalidade somente texto, sem reproduzir as fotografias e infográficos da revista.",None))
-    # Top attribution stays visible even on the native Wix article reader.
-    nodes=[core.para("Autoria original: "+record["author"]),core.para("Agência de origem: "+source,canonical),core.para("Curadoria: Redação de O estopim")]
+    # Metadata is stored once in the final credits block. The custom reader
+    # derives its header byline from that block, preserving original authorship.
+    nodes=[]
     if prefix=="publica":
         seal=core.media(SEAL,"IMAGE")
         nodes.append(img_node(seal,"Selo de republicação Agência Pública"))
@@ -297,7 +298,7 @@ def publish_one(prefix,e,record,pt,en):
             credits.append(("Observação editorial","Imagem original não reproduzida; consulte o original. "+b[2],None))
     for omitted in record["omitted"]:
         credits.append(("Observação editorial","Imagem não reproduzida por falta de autorização ou crédito confirmado. "+omitted,None))
-    if record["attribution"]:nodes.append(core.para(record["attribution"]))
+    if record["attribution"]:credits.append(("Licença de republicação",record["attribution"],policy))
     nodes.append(core.para(core.CREDITS_HEADING))
     nodes.extend(core.para(k+": "+v,u) for k,v,u in credits)
     nodes.append(core.para("Fonte e matéria original: "+source,canonical))
