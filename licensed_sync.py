@@ -347,7 +347,7 @@ def publish_one(prefix,e,record,pt,en):
     nodes.extend(core.para(k+": "+v,u) for k,v,u in credits)
     nodes.append(core.para("Fonte e matéria original: "+source,canonical))
     ids=[pt[l] for l in sorted(labels)];ids+=([en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
-    post={"title":title,"memberId":core.AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":cover["id"]}},"displayed":True,"custom":True}}
+    post={"title":title,"memberId":core.AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":record.get("portal_date",date),"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":cover["id"]}},"displayed":True,"custom":True}}
     if record["subtitle"]:post["excerpt"]=record["subtitle"][:500]
     if os.environ.get("ENABLE_PUBLISH")!="true":raise Skip("Publicação não habilitada")
     d=core.api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
