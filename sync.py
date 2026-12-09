@@ -470,6 +470,49 @@ def render_audio(originals,required,source,author):
         credits.append((AUDIO_CREDIT[:-1],credit,url))
     return nodes,credits
 
+def author_portrait(s,author,source,base):
+    """Only portraits explicitly attached to a matching author by the source."""
+    def person_name(value):
+        return norm(re.sub(r"^\s*(por|reportagem\s*:|de)\s+","",str(value or ""),flags=re.I).split(" - ")[0].strip())
+    target=person_name(author)
+    if not target or target==person_name(source) or re.match(r"^(da |agencia |radio |tv |redacao )",target):return ""
+    candidates=[]
+    def visit(value):
+        if isinstance(value,list):
+            for item in value:visit(item)
+        elif isinstance(value,dict):
+            types=value.get("@type",[])
+            if isinstance(types,str):types=[types]
+            if any(str(t).rsplit("/",1)[-1]=="Person" for t in types) and person_name(value.get("name"))==target:
+                image=value.get("image")
+                if isinstance(image,dict):image=image.get("url") or image.get("contentUrl")
+                if isinstance(image,str):candidates.append(image)
+            for item in value.values():
+                if isinstance(item,(dict,list)):visit(item)
+    for script in s.select('script[type="application/ld+json"]'):
+        try:visit(json.loads(script.string or script.get_text()))
+        except (ValueError,TypeError,RecursionError):pass
+    for card in s.select('[itemprop="author"], [rel="author"], .autor-noticia, .autor, .author, .documentByLine, .materia__creditos'):
+        name=card.select_one('[itemprop="name"]')
+        actual=person_name(text_of(name) if name else text_of(card))
+        for img in card.select('img[src], img[data-src], [itemprop="image"][content]'):
+            alt=person_name(img.get("alt"))
+            if (actual==target and img.get("itemprop")=="image") or alt==target:
+                candidates.append(img.get("content") or img.get("data-src") or img.get("src"))
+    host=urlsplit(base).hostname or ""
+    allowed=(host,"ebc.com.br","senado.leg.br","senado.gov.br","camara.leg.br","wixstatic.com")
+    for raw in candidates:
+        if not isinstance(raw,str):continue
+        url=urljoin(base,raw);parts=urlsplit(url)
+        if parts.scheme!="https" or parts.username or not any(parts.hostname==h or (parts.hostname or "").endswith("."+h) for h in allowed if h):continue
+        try:
+            file=verified_image(url)
+            if file.get("id"):
+                return "https://static.wixstatic.com/media/"+file["id"]
+        except Exception as ex:
+            logging.warning("Retrato autoral não confirmado | %s | %s",source,type(ex).__name__)
+    return ""
+
 def extract(e,source,selector,include_cover=True):
     url=e.link
     if urlsplit(url).scheme!="https": raise ValueError("URL não HTTPS")
@@ -495,7 +538,7 @@ def extract(e,source,selector,include_cover=True):
         blocks.append(("rich",[("Assistir ao vídeo original — "+source,target)],"p"))
         candidates=original_photo_candidates(s,root,source,page_response.url) if include_cover else []
         cover,caption=candidates[0] if candidates else ("","")
-        return blocks,("TV Senado" if source=="Agência Senado" else "Agência Gov"),cover,caption,summary,[],False
+        return blocks,("TV Senado" if source=="Agência Senado" else "Agência Gov"),cover,caption,summary,[],False,""
     special_credit=""
     # Senate's special long-form reports use a separate template.
     if source=="Agência Senado" and "/especiais/" in url:
@@ -615,7 +658,8 @@ def extract(e,source,selector,include_cover=True):
     subtitle=text_of(sub)
     if source=="Agência Senado" and (senate_chrome(subtitle) or re.search(r"Compartilhe este conteúdo no",subtitle,re.I)):
         subtitle=""
-    return blocks,author,urljoin(url,cover) if cover else "",caption,subtitle,audio,needs_audio
+    portrait=author_portrait(s,author,source,page_response.url)
+    return blocks,author,urljoin(url,cover) if cover else "",caption,subtitle,audio,needs_audio,portrait
 def render_blocks(blocks,credits):
     nodes=[]
     for b in blocks:
@@ -986,11 +1030,12 @@ def repair_incomplete_posts(posts,entries,live_ids):
             current=rich.get("nodes",[])
             if original_source(current)!=canonical or (audio_draft and (not current or plain_node(current[0])!=AUDIO_PENDING)):
                 continue
-            blocks,author,_,_,sub,audio,required=extract(e,source,selector,include_cover=False)
+            blocks,author,_,_,sub,audio,required,portrait=extract(e,source,selector,include_cover=False)
             players,credits=render_audio(audio,required or missing_audio or audio_draft,source,author)
             if marker:
                 oldcredits=[n for n in current if plain_node(n).startswith(("Publicação original:","Imagem de capa:"))]
-                credits[:0]=[("Autoria original",author,None),("Agência de origem",source,canonical)]
+                credits[:0]=[("Autoria original",author,None),("Curadoria","Redação de O estopim",None),("Agência de origem",source,canonical)]
+                if portrait:credits.append(("Foto da autoria",author,portrait))
                 body=([para(sub)] if sub else [])+render_blocks(blocks,credits)
                 if not body and not players:raise ValueError("Corpo recuperado vazio")
                 nodes=players+body+[para(CREDITS_HEADING)]+[para(k+": "+v,u) for k,v,u in credits]+oldcredits+[para("Fonte e matéria original: "+source,canonical)]
@@ -1162,7 +1207,7 @@ def run():
                     if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
                     try:
-                        blocks,author,cover,caption,sub,audio,required=extract(e,source,selector)
+                        blocks,author,cover,caption,sub,audio,required,portrait=extract(e,source,selector)
                     except ValueError as ex:
                         # Keep rights-pending items in the native editorial queue, never as
                         # publicly visible generic articles or unauthorized full-text copies.
@@ -1197,7 +1242,8 @@ def run():
                         continue
                     date=date_of(e)
                     m,caption=resolve_cover(e,source,cover,caption,labels)
-                    credits=[("Autoria original",author,None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
+                    credits=[("Autoria original",author,None),("Curadoria","Redação de O estopim",None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
+                    if portrait:credits.append(("Foto da autoria",author,portrait))
                     pending_cover=not bool(m)
                     pending_audio=False
                     try:
