@@ -1,0 +1,207 @@
+"""Public audience snapshot: actual Wix metrics plus verifiable article views.
+No visit simulation. Never write to Wix post counters or use private analytics.
+Only explicit, article-bound schema.org ViewAction counts are collected.
+"""
+import json, re, sys, logging, hashlib
+from pathlib import Path
+from datetime import datetime, timezone
+from urllib.parse import urlsplit, urljoin, urlunsplit
+from urllib.robotparser import RobotFileParser
+from functools import lru_cache
+from concurrent.futures import ThreadPoolExecutor
+from collections import defaultdict
+from bs4 import BeautifulSoup
+from public_transport import public_get
+
+FILE=Path(__file__).with_name("audience-public.json")
+UA="O Estopim audience reader/1.0 (https://www.oestopim.com.br)"
+DOMAINS={
+ "brasil":("agenciabrasil.ebc.com.br",), "radio":("agenciabrasil.ebc.com.br",),
+ "camara":("camara.leg.br",), "senado":("senado.leg.br",), "gov":("agenciagov.ebc.com.br",),
+ "tcu":("tcu.gov.br",), "usp":("usp.br",), "ibge":("ibge.gov.br",),
+ "cnj":("cnj.jus.br",), "publica":("apublica.org",), "pesquisa":("revistapesquisa.fapesp.br",),
+ "globalvoices":("globalvoices.org",), "mongabay":("mongabay.com",), "onunews":("un.org",),
+ "europarl":("europarl.europa.eu",), "pressenza":("pressenza.com",), "voa":("voaportugues.com","voanews.com"),
+ "horizon":("ec.europa.eu",), "nasa":("nasa.gov",), "cepr":("cepr.net",),
+ "fundaj":("gov.br",), "sudene":("gov.br",), "hcufpe":("gov.br",)
+}
+ARTICLE_TYPES={"Article","NewsArticle","ReportageNewsArticle","AnalysisNewsArticle","OpinionNewsArticle","BlogPosting","Report"}
+MAX_SAFE=9007199254740991
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+def count(value):
+    if isinstance(value,str) and re.fullmatch(r"[0-9]+",value):value=int(value)
+    return value if type(value) is int and 0<=value<=MAX_SAFE else None
+
+def kind(value):
+    return value.rsplit("/",1)[-1].rsplit("#",1)[-1] if isinstance(value,str) else ""
+
+def kinds(value):
+    return {kind(v) for v in (value if isinstance(value,list) else [value])}
+
+def canonical(url):
+    try:
+        p=urlsplit(url)
+        if p.scheme!="https" or not p.hostname or p.username or p.password or p.port not in (None,443):return ""
+        return urlunsplit(("https",p.hostname.lower(),p.path.rstrip("/") or "/",p.query,""))
+    except (ValueError,TypeError,AttributeError):return ""
+
+def allowed(url,prefix):
+    p=urlsplit(canonical(url))
+    if not p.hostname:return False
+    if not any(p.hostname==d or p.hostname.endswith("."+d) for d in DOMAINS[prefix]):return False
+    regional={"fundaj":"/fundaj/","sudene":"/sudene/","hcufpe":"/hubrasil/pt-br/hospitais-universitarios/regiao-nordeste/hc-ufpe/"}
+    return prefix not in regional or p.path.startswith(regional[prefix])
+
+def objects(node):
+    if isinstance(node,dict):
+        yield node
+        for v in node.values():yield from objects(v)
+    elif isinstance(node,list):
+        for v in node:yield from objects(v)
+
+def identities(node,base):
+    out=set()
+    for key in ("url","@id","mainEntityOfPage"):
+        values=node.get(key,[])
+        for v in values if isinstance(values,list) else [values]:
+            if isinstance(v,dict):v=v.get("@id") or v.get("url")
+            if isinstance(v,str) and not v.startswith("#"):
+                c=canonical(urljoin(base,v))
+                if c:out.add(c)
+    return out
+
+def verified_views(html,url):
+    """Require publisher's explicit view counter bound to the exact article URL."""
+    doc=BeautifulSoup(html,"html.parser")
+    target=canonical(url)
+    if not target:return None
+    tags=doc.select('link[rel="canonical"][href]')
+    if tags and any(canonical(urljoin(url,t["href"]))!=target for t in tags):return None
+    found=set()
+    for tag in doc.select('script[type="application/ld+json"]'):
+        try:root=json.loads(tag.string or tag.get_text())
+        except (ValueError,TypeError):continue
+        for obj in objects(root):
+            if not (kinds(obj.get("@type"))&ARTICLE_TYPES) or target not in identities(obj,url):continue
+            counters=obj.get("interactionStatistic",[])
+            for stat in counters if isinstance(counters,list) else [counters]:
+                if not isinstance(stat,dict) or "InteractionCounter" not in kinds(stat.get("@type")):continue
+                action=stat.get("interactionType")
+                if isinstance(action,dict):action=action.get("@type") or action.get("@id")
+                # A social/video platform's counter is not an article page view.
+                if kinds(action)!={"ViewAction"} or stat.get("interactionService"):continue
+                n=count(stat.get("userInteractionCount"))
+                if n is not None:found.add(n)
+    return next(iter(found)) if len(found)==1 else None
+
+@lru_cache(maxsize=64)
+def robot_rules(origin):
+    with public_get(origin+"/robots.txt",timeout=(5,8),headers={"User-Agent":UA},allow_redirects=False) as r:
+        if r.status_code==404:return None
+        r.raise_for_status()
+        if r.is_redirect or len(r.content)>500000:raise ValueError("robots não confirmado")
+        rules=RobotFileParser();rules.parse(r.text.splitlines());return rules
+
+def read_public(url,prefix):
+    for _ in range(3):
+        if not allowed(url,prefix):raise ValueError("origem não autorizada")
+        p=urlsplit(url);rules=robot_rules(p.scheme+"://"+p.netloc)
+        if rules and not rules.can_fetch(UA,url):raise ValueError("robots restringe")
+        with public_get(url,timeout=(6,12),headers={"User-Agent":UA,"Accept":"text/html"},allow_redirects=False,stream=True) as r:
+            if r.is_redirect:
+                url=urljoin(url,r.headers["Location"]);continue
+            r.raise_for_status()
+            if "html" not in r.headers.get("Content-Type","").lower():raise ValueError("não é artigo HTML")
+            data=bytearray()
+            for chunk in r.iter_content(65536):
+                data.extend(chunk)
+                if len(data)>4000000:raise ValueError("documento excede limite")
+            return bytes(data),url
+    raise ValueError("redirecionamento não confirmado")
+
+def self_test():
+    url="https://agenciabrasil.ebc.com.br/teste"
+    obj={"@type":"NewsArticle","url":url,"interactionStatistic":{"@type":"InteractionCounter","interactionType":{"@type":"ViewAction"},"userInteractionCount":42}}
+    def page(data):return '<script type="application/ld+json">'+json.dumps(data)+"</script>"
+    assert verified_views(page(obj),url)==42
+    assert verified_views(page(obj),url+"/outro") is None
+    assert verified_views(page({**obj,"interactionStatistic":{**obj["interactionStatistic"],"interactionType":"LikeAction"}}),url) is None
+    assert verified_views(page({**obj,"interactionStatistic":{**obj["interactionStatistic"],"interactionService":"YouTube"}}),url) is None
+    assert verified_views(page({**obj,"interactionStatistic":[obj["interactionStatistic"],{**obj["interactionStatistic"],"userInteractionCount":55}]}),url) is None
+    assert verified_views(page({**obj,"interactionStatistic":{**obj["interactionStatistic"],"userInteractionCount":0}}),url)==0
+    assert not allowed("https://agenciabrasil.ebc.com.br.evil.example/teste","brasil")
+    assert count(True) is None
+    print("Testes de identificação, contagem, origem e ambiguidade OK")
+
+def load_posts(api):
+    def page(offset):
+        return api("POST","blog/v3/posts/query",{"fieldsets":["METRICS"],"query":{"paging":{"limit":100,"offset":offset}}})
+    first=page(0);total=int(first["pagingMetadata"]["total"]);rows=list(first["posts"])
+    for offset in range(100,total,100):rows.extend(page(offset)["posts"])
+    final=page(0)
+    if int(final["pagingMetadata"]["total"])!=total or [x["id"] for x in final["posts"]]!=[x["id"] for x in first["posts"]] or len(rows)!=total or len({p["id"] for p in rows})!=total:
+        raise RuntimeError("Acervo mudou durante a leitura; preservar último ranking")
+    if any(count(p.get("metrics",{}).get("views")) is None for p in rows):
+        raise RuntimeError("Métricas nativas incompletas; preservar último ranking")
+    return rows
+
+def run():
+    from sync import api, original_source
+    posts=load_posts(api)
+    byid={p["id"]:p for p in posts}
+    previous=json.loads(FILE.read_text()) if FILE.exists() else {}
+    ext={pid:v for pid,v in previous.get("external",{}).items() if pid in byid and v.get("slug")==byid[pid].get("slug") and count(v.get("views")) is not None and v.get("evidence")=="schema.org ViewAction"}
+    groups=defaultdict(list)
+    for p in posts:
+        m=re.match(r"^agencia-([a-z]+)-([0-9a-f]{14})-",p.get("slug",""))
+        if m and m[1] in DOMAINS:groups[m[1]].append((p,m[2]))
+    slot=int(datetime.now(timezone.utc).timestamp()//1800)
+    # Fetch two newest and one rotating historical article per source.
+    # Sequential within each origin; bounded concurrency across sources.
+    selections=[]
+    for prefix,rows in groups.items():
+        rows.sort(key=lambda t:(t[0].get("firstPublishedDate",""),t[0]["id"]),reverse=True)
+        picked=rows[:2]
+        if len(rows)>2:picked.append(rows[2+slot%(len(rows)-2)])
+        selections.append((prefix,picked))
+    def probe(group):
+        prefix,rows=group;results=[];stats={"checked":0,"verified":0,"noCount":0,"unavailable":0}
+        for p,digest in rows:
+            try:
+                current=api("GET","blog/v3/posts/"+p["id"]+"?fieldsets=RICH_CONTENT")["post"]
+                original=original_source(current.get("richContent",{}).get("nodes",[]))
+                if current.get("slug")!=p.get("slug") or not allowed(original,prefix) or hashlib.sha256(original.split("#")[0].encode()).hexdigest()[:14]!=digest:
+                    raise ValueError("vínculo original não confirmado")
+                data,final=read_public(original,prefix)
+                n=verified_views(data,final);stats["checked"]+=1
+                if n is None:stats["noCount"]+=1;continue
+                stats["verified"]+=1
+                results.append((p["id"],{"slug":p["slug"],"views":n,"sourceUrl":original,"observedAt":now(),"evidence":"schema.org ViewAction"}))
+            except Exception as ex:
+                stats["unavailable"]+=1
+                logging.info("Audiência %s %s: %s",prefix,p["id"],type(ex).__name__)
+        return prefix,results,stats
+    # Wix requests use the existing shared session. Serialize probes to avoid
+    # concurrent requests to the same agency and respect the importer.
+    audit={}
+    for group in selections:
+        prefix,results,stats=probe(group)
+        audit[prefix]=stats;ext.update(results)
+        logging.info("Audiência %s: %s",prefix,stats)
+    ranked=[]
+    for p in posts:
+        if not p.get("slug"):continue
+        views=count(p["metrics"]["views"])+ext.get(p["id"],{}).get("views",0)
+        if views>0 and views<=MAX_SAFE:ranked.append({"_id":p["id"],"title":p.get("title",""),"slug":p["slug"],"views":views})
+    ranked.sort(key=lambda p:(-p["views"],p["_id"]))
+    snapshot={"version":1,"observedAt":now(),"postCount":len(posts),"externalCount":len(ext),"ranking":ranked[:5],"external":ext,"sourceAudit":audit}
+    temp=FILE.with_suffix(".tmp");temp.write_text(json.dumps(snapshot,ensure_ascii=False,separators=(",",":"))+"\n");temp.replace(FILE)
+    logging.info("Ranking calculado: %d posts; %d métricas externas verificadas, %d fontes com posts",len(posts),len(ext),len(audit))
+
+if __name__=="__main__":
+    logging.basicConfig(level=logging.INFO,format="%(levelname)s %(message)s")
+    if "--self-test" in sys.argv:self_test()
+    else:run()

@@ -1,0 +1,37 @@
+name: Audiência consolidada
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - audience_sync.py
+      - .github/workflows/audience.yml
+permissions:
+  contents: write
+concurrency:
+  group: estopim-audience
+  cancel-in-progress: false
+jobs:
+  audience:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile audience_sync.py && python audience_sync.py --self-test
+      - run: python -u audience_sync.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+      - name: Save verified public audience
+        run: |
+          git add audience-public.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "O Estopim Audience"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update verified public audience"
+          git pull --rebase origin main
+          git push origin HEAD:main
