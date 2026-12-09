@@ -383,6 +383,23 @@ def audio_format(header):
     if header[:4]==b"RIFF" and header[8:12]==b"WAVE": return "wav"
     raise ValueError("Arquivo de áudio original em formato não reconhecido")
 
+def upload_verified_audio(original,digest,size,kind):
+    """Upload already downloaded original bytes, if remote Wix import fails."""
+    mime=AUDIO_MIME[kind]
+    name="estopim-audio-"+digest.hex()[:24]+"."+kind
+    signed=api("POST","site-media/v1/files/generate-upload-url",{"mimeType":mime,"fileName":name,"sizeInBytes":str(size),"private":False})["uploadUrl"]
+    with original.open("rb") as stream:
+        r=requests.put(signed,data=stream,headers={"Content-Type":mime,"Content-Length":str(size)},timeout=(10,90))
+    r.raise_for_status()
+    f=r.json()["file"]
+    for _ in range(12):
+        if f.get("operationStatus")=="READY" and f.get("media") and int(f.get("sizeInBytes") or 0)>0:return f
+        if f.get("operationStatus")=="FAILED":break
+        time.sleep(2)
+        rows=api("POST","site-media/v1/files/get-files",{"fileIds":[f["id"]]}).get("files",[])
+        if rows:f=rows[0]
+    raise ValueError("Upload integral do áudio não confirmado")
+
 def download_recording(url,hosts,filename):
     digest=hashlib.sha256()
     size=0
@@ -422,7 +439,11 @@ def verified_recording(url,source):
         original=Path(temp)/"original"
         hosted=Path(temp)/"wix"
         digest,size,kind=download_recording(url,AUDIO_HOSTS[source],original)
-        file=media(url,"AUDIO",kind)
+        try:
+            file=media(url,"AUDIO",kind)
+        except (ValueError,RuntimeError,requests.RequestException) as ex:
+            logging.warning("Transferência remota do áudio falhou; upload do original validado | %s",type(ex).__name__)
+            file=upload_verified_audio(original,digest,size,kind)
         wix_url=audio_url(file.get("url"),"https://music.wixstatic.com",("wixstatic.com",))
         if urlsplit(wix_url).path.rsplit(".",1)[-1].lower() not in AUDIO_MIME:
             wix_url=audio_url("https://music.wixstatic.com/mp3/"+file["id"],"https://music.wixstatic.com",("wixstatic.com",))
