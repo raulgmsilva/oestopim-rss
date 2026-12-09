@@ -78,19 +78,6 @@
     "mode": "draft_reference"
   },
   {
-    "id": "stf",
-    "name": "STF",
-    "category": "Política",
-    "page": "https://noticias.stf.jus.br/",
-    "feeds": [
-      "https://noticias.stf.jus.br/feed/?post_type=postsnoticias"
-    ],
-    "policy": "Notícia institucional: confirmar direitos e fonte primária; não confundir alegação com decisão.",
-    "policy_url": "",
-    "pattern": "/postsnoticias/",
-    "mode": "draft_reference"
-  },
-  {
     "id": "stj",
     "name": "STJ",
     "category": "Política",
@@ -101,19 +88,6 @@
     "policy": "Verificar condições de reprodução e decisão original.",
     "policy_url": "",
     "pattern": "/Paginas/Comunicacao/Noticias/",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "tse",
-    "name": "TSE",
-    "category": "Política",
-    "page": "https://www.tse.jus.br/noticias-em-rss",
-    "feeds": [
-      "https://www.tse.jus.br/rss"
-    ],
-    "policy": "Verificar termos e distinguir comunicação institucional de apuração.",
-    "policy_url": "",
-    "pattern": "/comunicacao/noticias/",
     "mode": "draft_reference"
   },
   {
@@ -138,28 +112,6 @@
     "policy": "Verificar direitos e atos oficiais.",
     "policy_url": "",
     "pattern": "/imprensa/noticias/",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "mpf",
-    "name": "Ministério Público Federal",
-    "category": "Política",
-    "page": "https://www.mpf.mp.br/sala-de-imprensa/noticias",
-    "feeds": [],
-    "policy": "Apuração e contraditório; verificar condições de republicação.",
-    "policy_url": "",
-    "pattern": "/sala-de-imprensa/noticias/",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "alepe",
-    "name": "Alepe",
-    "category": "Pernambuco",
-    "page": "https://www.alepe.pe.gov.br/noticias/",
-    "feeds": [],
-    "policy": "Verificar autorização e autoria; evitar material meramente promocional.",
-    "policy_url": "",
-    "pattern": "/20\\d\\d/\\d\\d/\\d\\d/[^/]+",
     "mode": "draft_reference"
   },
   {
@@ -196,17 +148,6 @@
     "mode": "draft_reference"
   },
   {
-    "id": "trepe",
-    "name": "TRE-PE",
-    "category": "Pernambuco",
-    "page": "https://www.tre-pe.jus.br/comunicacao/noticias",
-    "feeds": [],
-    "policy": "Verificar condições de reprodução.",
-    "policy_url": "",
-    "pattern": "/comunicacao/noticias/20\\d\\d/[^/]+/[^/]+",
-    "mode": "draft_reference"
-  },
-  {
     "id": "pe",
     "name": "Governo de Pernambuco",
     "category": "Pernambuco",
@@ -239,17 +180,6 @@
     "policy": "Verificar autoria e licença de texto e imagem.",
     "policy_url": "",
     "pattern": "/noticia/[^/]+",
-    "mode": "draft_reference"
-  },
-  {
-    "id": "ufrpe",
-    "name": "UFRPE",
-    "category": "Pernambuco",
-    "page": "https://ufrpe.br/not%C3%ADcias/",
-    "feeds": [],
-    "policy": "Verificar autoria e licença de texto e imagem.",
-    "policy_url": "",
-    "pattern": "/not(?:%C3%AD|í)cias/[^/]+",
     "mode": "draft_reference"
   },
   {
