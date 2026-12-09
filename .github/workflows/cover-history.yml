@@ -1,0 +1,29 @@
+name: Recuperação de capas antigas
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - cover_history.py
+      - .github/workflows/cover-history.yml
+  schedule:
+    - cron: '35 7 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile cover_history.py sync.py licensed_sync.py international_sync.py
+      - run: python -u cover_history.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
