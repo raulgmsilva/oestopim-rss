@@ -239,14 +239,14 @@ def main():
             if official(r.get("url","")) and r.get("title"):
                 rows.append({j:r.get(j) for j in ("title","url","publishedAt")})
         if x["status"]!="ok" and previous.get(k,{}).get("rows"):
-            snapshot[k]=dict(previous[k],status="stale",lastAttempt=NOW.isoformat())
+            snapshot[k]=dict(previous[k],status="stale",lastAttempt=NOW.isoformat(),error=x.get("error"))
         else:
-            snapshot[k]={"status":x["status"],"url":x["url"],"count":x.get("count"),"scope":x.get("scope"),"observedAt":NOW.isoformat() if x["status"]=="ok" else None,"rows":rows}
+            snapshot[k]={"status":x["status"],"url":x["url"],"count":x.get("count"),"scope":x.get("scope"),"observedAt":NOW.isoformat() if x["status"]=="ok" else None,"rows":rows,"error":x.get("error")}
     # Reuse the already configured widget institution slots. The actual
     # endpoint and scope remain visible; this does not relabel an API as a portal.
     for original,alternative in (("cnj","cnj_news_api"),("mppe","mppe_news_api"),("mpf_pe","mpf_news_api"),("stf","stf_informativo")):
         d=snapshot.get(alternative)
-        if d and d.get("status")=="ok" and d.get("rows") and not snapshot.get(original,{}).get("rows"):
+        if d and d.get("status")=="ok" and d.get("rows") and snapshot.get(original,{}).get("status")!="ok":
             snapshot[original]=dict(d)
     output.write_text(json.dumps({"version":1,"checkedAt":NOW.isoformat(),"sources":snapshot},ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
     for x in results:
