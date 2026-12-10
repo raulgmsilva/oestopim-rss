@@ -56,7 +56,7 @@ def api(method,path,body=None):
                 except Exception as ex:
                     logging.warning("Índice editorial indisponível; usar destinos oficiais confirmados: %s",type(ex).__name__)
                     _editorial_index={}
-            linked,count=EL.enrich(nodes,post.get("title",""),_editorial_index,post.get("seoSlug",""))
+            linked,count=EL.enrich(nodes,post.get("title",""),_editorial_index,post.get("seoSlug",""),post.get("firstPublishedDate",""))
             nodes[:]=linked
             logging.info("HIPERLINKS pré-publicação | %d novos | %s",count,post.get("title",""))
     r=w.request(method,"https://www.wixapis.com/"+path,json=body,timeout=40)
