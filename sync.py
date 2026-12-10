@@ -279,9 +279,12 @@ def search_commons(title):
                 match=set(terms)&words
                 # Conservative subject match: three specific words and a consecutive pair from the headline.
                 if len(match)<max(3,(len(set(terms[:8]))+1)//2):continue
-                if not any(re.search(r"\\b"+re.escape(a+" "+b)+r"\\b",metadata) for a,b in zip(terms[:8],terms[1:8])):continue
+                if not any(re.search(r"\b"+re.escape(a+" "+b)+r"\b",metadata) for a,b in zip(terms[:8],terms[1:8])):continue
                 caption=f"Imagem ilustrativa/de arquivo, não registra necessariamente o fato noticiado. Autor: {author}. Fonte: {page_url}. Licença: {name} ({license_url})."
                 return file_url,caption,description
+        except requests.HTTPError as ex:
+            if ex.response is not None and ex.response.status_code in (403,429):raise
+            logging.warning("Busca Commons indisponível: %s",type(ex).__name__)
         except Exception as ex:
             logging.warning("Busca Commons indisponível: %s",type(ex).__name__)
     raise ValueError("Nenhuma fotografia licenciada com pertinência confirmada")
