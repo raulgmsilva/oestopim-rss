@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - editorial_links_repair.py
+      - editorial_links.py
+      - test_editorial_links.py
       - .github/workflows/editorial-links.yml
   schedule:
     - cron: '2,12,22,32,42,52 * * * *'
