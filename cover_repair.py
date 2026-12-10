@@ -231,7 +231,7 @@ def main():
         if any(other!=mid and similar(idx[mid],idx[other]) for other in kept):
             queue.append(p);already.add(p["id"])
         else:kept.append(mid)
-    queue.sort(key=lambda p:(p.get("slug") not in CURATED,p["id"]!=BROKEN_POST,not str(p.get("slug","")).startswith("alepe-api-"),str(p.get("firstPublishedDate",""))))
+    queue.sort(key=lambda p:(p.get("slug") not in CURATED,p["id"]!=BROKEN_POST,not str(p.get("slug","")).startswith("alepe-api-projetos-"),str(p.get("firstPublishedDate",""))))
     ok=[];pending=[];start=time.monotonic()
     for p in queue:
         if len(ok)>=30 or time.monotonic()-start>780:break
