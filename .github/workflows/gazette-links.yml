@@ -1,0 +1,27 @@
+name: Hiperlinks dos Diários Oficiais
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/gazette-links.yml
+permissions:
+  contents: read
+concurrency:
+  group: estopim-gazette-links
+  cancel-in-progress: false
+jobs:
+  gazette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile gazette_links.py gazette_links_backfill.py legal_links.py editorial_links.py
+      - run: python -m unittest -v test_gazette_links test_legal_links test_editorial_links
+      - run: python -u gazette_links_backfill.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
