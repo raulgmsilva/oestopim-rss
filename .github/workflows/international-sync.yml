@@ -1,11 +1,12 @@
 name: Notícias internacionais
 on:
   schedule:
-    - cron: '4 * * * *'
+    - cron: '4,34 * * * *'
   workflow_dispatch:
   push:
     paths:
       - international_sync.py
+      - licensed_sync.py
       - .github/workflows/international-sync.yml
       - international-refresh.txt
 permissions:
@@ -31,7 +32,7 @@ jobs:
             ~/.cache/argos-translate
           key: ${{ runner.os }}-intl-argos-py312-en-pb-1.9-v1
       - run: pip install -r requirements.txt argostranslate
-      - run: python -m py_compile international_sync.py licensed_sync.py public_transport.py sync.py
+      - run: python -m py_compile international_sync.py licensed_sync.py public_transport.py sync.py cover_guard.py cover_repair.py
       - run: python -u international_sync.py
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
