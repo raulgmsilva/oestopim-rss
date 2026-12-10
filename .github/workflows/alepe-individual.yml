@@ -7,6 +7,9 @@ on:
     paths:
       - alepe_individual.py
       - editorial_ready.py
+      - cover_guard.py
+      - cover_repair.py
+      - test_alepe_cover_guard.py
       - .github/workflows/alepe-individual.yml
       - alepe-individual-refresh.txt
 permissions:
@@ -25,6 +28,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m py_compile alepe_individual.py editorial_ready.py cover_guard.py sync.py
+      - run: python -m unittest -v test_alepe_cover_guard
       - run: python -u alepe_individual.py
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
