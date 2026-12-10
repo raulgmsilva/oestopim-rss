@@ -253,9 +253,12 @@ def style(url,decorations):
     out.append({"type":"COLOR","colorData":{"foreground":RED}})
     if "UNDERLINE" not in types:out.append({"type":"UNDERLINE"})
     return out
-def enrich(nodes,title,index,slug=""):
+def enrich(nodes,title,index,slug="",reference=""):
+    from gazette_links import enrich as enrich_gazette
     from legal_links import enrich_legal, document
+    nodes,gazette_count=enrich_gazette(nodes,title,slug,reference)
     nodes,legal_count,unresolved=enrich_legal(nodes,title,slug)
+    legal_count+=gazette_count
     terms=terms_for(nodes,title,index,slug)
     # Longest exact phrase wins; no number of links imposed. Existing links remain intact.
     pats=[]
