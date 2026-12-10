@@ -114,6 +114,40 @@ def render(k,r,observed):
         nodes.append(core.para("A presença do projeto na base de proposições não comprova sua aprovação, sanção ou vigência. A consulta individual permite verificar o texto do ato; a fase atual deve ser confirmada nos registros de tramitação."))
     nodes.extend(analysis(k,subtype,ementa,restricted,authors))
     return slug,title,lead,nodes,url,restricted
+def select_unique_cover(d,slug):
+    """Check all published and draft covers before selecting a licensed photo."""
+    from cover_guard import Guard,CoverPending
+    from cover_repair import candidates
+    if core._cover_guard is None:core._cover_guard=Guard(core)
+    guard=core._cover_guard
+    target={**d,"seoSlug":slug,"slug":slug}
+    try:
+        guard.check(target,reserve=False,strict=True)
+        return d["media"],d["richContent"]
+    except CoverPending as e:
+        if "Auditoria de capas" in str(e):raise
+    # Candidate discovery does not modify the original draft. Reuse the
+    # licensed photographic search and the global fingerprint gate.
+    failures=[]
+    seen=set()
+    for url,credit in candidates(target,d):
+        if url in seen:continue
+        seen.add(url)
+        if len(seen)>12:break
+        try:
+            image=core.media(url,"IMAGE")
+            media={"wixMedia":{"image":{"id":image["id"]}},"displayed":True,"custom":True}
+            guard.check({**target,"media":media},reserve=False,strict=True)
+            nodes=list(d["richContent"]["nodes"])
+            idx=next((i for i,n in enumerate(nodes) if core.plain_node(n).startswith(("Imagem de capa:","Crédito da imagem:"))),None)
+            if idx is None:raise CoverPending("Crédito de capa ausente no rascunho")
+            nodes[idx]=core.para("Imagem de capa: "+credit)
+            return media,{**d["richContent"],"nodes":nodes}
+        except Exception as e:
+            failures.append(str(e)[:100])
+            if "429" in str(e) or "Auditoria de capas" in str(e):raise
+    raise CoverPending("Nenhuma fotografia licenciada inédita e pronta: "+("; ".join(failures[-2:]) or "sem candidatos"))
+
 def main():
     """Publish only independently researched editorial drafts, not templates."""
     report=json.loads(Path("legislative-state.json").read_text(encoding="utf-8"))
@@ -147,7 +181,7 @@ def main():
         if item["state"]!="ready_draft":continue
         slug=item["slug"];d=draft_by[slug];nodes=d.get("richContent",{}).get("nodes",[]);pid=d["id"]
         try:
-            if not d.get("title") or not core.cover_id(d):raise ValueError("reviewed draft missing cover/title")
+            if not d.get("title"):raise ValueError("reviewed draft missing title")
             text=[core.plain_node(n) for n in nodes]
             head=text.index(core.CREDITS_HEADING)
             body=[x for x in text[:head] if len(x)>=80]
@@ -158,11 +192,17 @@ def main():
             if len({u for u in links if u.startswith("https://") and "oestopim.com.br" not in u})<2:raise ValueError("independent supporting source missing")
             p=live_by.get(slug)
             if p and p.get("id")!=pid:raise ValueError("draft would duplicate existing post")
-            # Publishing through shared gateway runs complete cover check.
-            payload={"id":pid,"memberId":d["memberId"],"title":d["title"],"excerpt":d.get("excerpt",""),"richContent":d["richContent"],"media":d["media"],"categoryIds":d.get("categoryIds",[])}
+            # Strict preflight checks READY and all archive fingerprints.
+            # The shared gateway independently reserves the selected image.
+            item["state"]="pending_unique_cover"
+            media,rich=select_unique_cover(d,slug)
+            nodes=rich["nodes"]
+            payload={"id":pid,"memberId":d["memberId"],"title":d["title"],"excerpt":d.get("excerpt",""),"richContent":rich,"media":media,"categoryIds":d.get("categoryIds",[])}
             core.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":payload,"action":"UPDATE_PUBLISH"})
             saved=core.verify_body(pid,nodes)
-            if saved.get("slug")!=slug or core.cover_id(saved)!=core.cover_id(d):raise RuntimeError("published identity/cover mismatch")
+            if saved.get("slug")!=slug or core.cover_id(saved)!=core.cover_id(payload):raise RuntimeError("published identity/cover mismatch")
+            from cover_guard import assert_ready
+            assert_ready(core,core.cover_id(saved))
             results.append({"id":pid,"slug":slug,"updated":bool(p)})
             print("ALEPE ANALYSIS VERIFIED",pid,slug,flush=True)
         except Exception as e:
