@@ -5,6 +5,19 @@ import json, hashlib, re
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
+
+ALEPE_PREFIXES=("alepe-api-projetos-","dados-alepe-api-")
+class CoverPending(ValueError):
+    """A cover is not eligible; keep the editorial item pending."""
+
+def alepe_cover(post):
+    return str(post.get("seoSlug") or post.get("slug") or "").startswith(ALEPE_PREFIXES)
+
+def assert_ready(core,mid):
+    f=core.api("GET","site-media/v1/files/get-file-by-id?fileId="+quote(mid,safe="._~-"))["file"]
+    if f.get("operationStatus")!="READY" or f.get("mediaType")!="IMAGE" or not f.get("hash"):
+        raise CoverPending("Capa não confirmada como READY no Wix")
+    return f
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageOps
 import requests
@@ -37,8 +50,8 @@ def fingerprint(mid):
         pix=list(im.convert("L").resize((9,8),Image.Resampling.LANCZOS).getdata())
         bits=sum((pix[y*9+x]>pix[y*9+x+1])<<(y*8+x) for y in range(8) for x in range(8))
         return {"sha":hashlib.sha256(normalized.tobytes()).hexdigest(),"dhash":f"{bits:016x}"}
-def similar(a,b):
-    return a["sha"]==b["sha"] or (int(a["dhash"],16)^int(b["dhash"],16)).bit_count()<=4
+def similar(a,b,threshold=4):
+    return a["sha"]==b["sha"] or (int(a["dhash"],16)^int(b["dhash"],16)).bit_count()<=threshold
 def archive(core):
     out={}
     for path,key in (("blog/v3/posts/query","posts"),("blog/v3/draft-posts/query","draftPosts")):
@@ -49,19 +62,21 @@ def archive(core):
 class Guard:
     def __init__(self,core):
         self.core=core;self.owners=archive(core);self.index=load()
-    def check(self,post):
+    def check(self,post,*,reserve=True,strict=False):
         mid=media_id(post);pid=post.get("id")
-        if not mid:raise ValueError("Capa não confirmada")
+        strict=strict or alepe_cover(post)
+        if not mid:raise CoverPending("Capa não confirmada")
+        if strict:assert_ready(self.core,mid)
         others={k for k,v in self.owners.items() if v-{pid}}
-        if mid in others:raise ValueError("Capa já utilizada em outra matéria")
+        if mid in others:raise CoverPending("Capa já utilizada em outra matéria")
         missing=others-self.index.keys()
-        if len(missing)>40:raise ValueError("Auditoria de capas ainda incompleta: "+str(len(missing))+" imagens sem assinatura")
+        if len(missing)>40:raise CoverPending("Auditoria de capas ainda incompleta: "+str(len(missing))+" imagens sem assinatura")
         for k in missing:self.index[k]=fingerprint(k)
         fp=self.index.get(mid) or fingerprint(mid)
-        if any(similar(fp,self.index[k]) for k in others):raise ValueError("Capa visualmente repetida no acervo")
+        if any(similar(fp,self.index[k],6 if strict else 4) for k in others):raise CoverPending("Capa visualmente repetida no acervo")
         self.index[mid]=fp
         # Reserve even when the subsequent write fails ambiguously.
-        self.owners.setdefault(mid,set()).add(pid or "reserved:"+str(post.get("seoSlug","")))
+        if reserve:self.owners.setdefault(mid,set()).add(pid or "reserved:"+str(post.get("seoSlug","")))
     def check_candidate(self,mid):
         self.check({"media":{"wixMedia":{"image":{"id":mid}}}})
 def main():
