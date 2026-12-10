@@ -40,7 +40,7 @@ ALIASES={
 KIND={"lei complementar":"lc","lc":"lc","decreto lei":"decreto-lei","decreto-lei":"decreto-lei","decreto legislativo":"decreto legislativo","emenda constitucional":"ec","ec":"ec","medida provisoria":"mpv","mpv":"mpv","mp":"mpv","projeto de lei complementar":"plp","plp":"plp","projeto de lei":"pl","pl":"pl","proposta de emenda a constituicao":"pec","pec":"pec","projeto de decreto legislativo":"pdl","pdl":"pdl","projeto de resolucao":"prs","prs":"prs","plc":"plc","pls":"pls","plv":"plv","lei ordinaria":"lei","lei federal":"lei","lei":"lei","decreto":"decreto","resolucao":"resolucao","portaria":"portaria","instrucao normativa":"instrucao normativa","nota tecnica":"nota tecnica","nota oficial":"nota oficial","relatorio":"relatorio","parecer":"parecer","processo":"processo","inquerito":"inquerito","acao penal":"ap","ap":"ap","adi":"adi","adpf":"adpf","adc":"adc","ado":"ado","recurso extraordinario":"re","re":"re","habeas corpus":"hc","hc":"hc","sumula vinculante":"sv","sumula":"sumula"}
 TYPE=r"Projeto de Lei Complementar|Projeto de Decreto Legislativo|Projeto de Lei|Projeto de Resolução|Proposta de Emenda à Constituição|Lei Complementar|Lei Ordinária|Lei Federal|Decreto[- ]Lei|Decreto Legislativo|Emenda Constitucional|Medida Provisória|Instrução Normativa|Nota Técnica|Nota Oficial|Ação Penal|Recurso Extraordinário|Habeas Corpus|Súmula Vinculante|Lei|Decreto|Resolução|Portaria|Relatório|Parecer|Processo|Inquérito|Súmula|PLP|PLV|PLC|PLS|PEC|PDL|PRS|MPV|PL|LC|EC|MP|ADI|ADPF|ADC|ADO|AP|RE|HC"
 NUM=r"(?:\d{1,3}(?:\.\d{3})+|\d{1,8})"
-PAT=re.compile(r"(?<![\w-])(?P<kind>"+TYPE+r")\s*(?:n(?:[º°o.]|úmero|úm\.)?\s*\.?\s*)?(?P<num>"+NUM+r")(?![\d.])(?:\s*(?:/|,\s*de\s+|de\s+)(?:(?:\d{1,2}\s+de\s+[a-zç]+\s+de\s+)?(?P<year>18\d{2}|19\d{2}|20\d{2})))?(?![\w-])",re.I)
+PAT=re.compile(r"(?<![\w-])(?P<kind>"+TYPE+r")\s*(?:n(?:[º°o.]|úmero|úm\.)?\s*\.?\s*)?(?P<num>"+NUM+r")(?![\d.])(?:\s*(?:/|,\s*de\s+|de\s+)(?:(?:\d{1,2}\s+de\s+[a-zç]+\s+de\s+)?(?P<year>18\d{2}|19\d{2}|20\d{2}|\d{2})(?!\d)))?(?![\w-])",re.I)
 ALIAS=re.compile(r"(?<![\w-])(?:"+"|".join(re.escape(x) for x in sorted(ALIASES,key=len,reverse=True))+r")(?![\w-])",re.I)
 CASE=re.compile(r"(?<!\d)\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}(?!\d)")
 DESCRIPTIVE=re.compile(r"(?i)\b(?:relat[oó]rio (?:final )?(?:da Pol[ií]cia Federal|da PF|do Minist[eé]rio P[uú]blico(?: Federal)?|do MPF?|da PGR)|nota (?:t[eé]cnica|oficial|p[uú]blica)|den[uú]ncia (?:da PGR|do MPF?|do Minist[eé]rio P[uú]blico)|parecer|ac[oó]rd[aã]o|decis[aã]o judicial)\b")
@@ -160,12 +160,17 @@ def legal_mentions(s):
         if not kind:continue
         if typ in ("pl","plp","pec","mp","mpv","ec","lc","adi","adpf","adc","ado","ap","re","hc","pdl","prs","plc","pls","plv") and m.group("kind")!=m.group("kind").upper():continue
         num=digits(m.group("num"));year=m.group("year") or ""
+        if len(year)==2:
+            known=[k.rsplit(":",1)[1] for k in SEEDS if k.startswith(kind+":"+num+":") and k.endswith(year)]
+            if len(known)!=1:continue
+            year=known[0]
         out.append((m.start(),m.end(),kind+":"+num+":"+year))
     for m in CASE.finditer(s):out.append((m.start(),m.end(),"processo:"+m.group()))
+    for m in DESCRIPTIVE.finditer(s):out.append((m.start(),m.end(),"publico:"+norm(m.group())))
     return sorted(out,key=lambda v:(v[0],-(v[1]-v[0])))
 def resolve(key,context,slug=""):
     if key in SEEDS:
-        if ":" in key and re.search(r"\\b(?:municipal|estadual|distrital)\\b",context,re.I) and not re.search(r"\\bfederal\\b",context,re.I):return None
+        if ":" in key and re.search(r"\b(?:municipal|estadual|distrital)\b",context,re.I) and not re.search(r"\bfederal\b",context,re.I):return None
         return pdf_or_page(SEEDS[key]) or SEEDS[key]
     parts=key.split(":")
     if len(parts)!=3:return None
@@ -243,7 +248,8 @@ def enrich_legal(nodes,title="",slug=""):
                     if dest and link_of(ds)==dest and editorial(ds) and any(d.get("linkData",{}).get("link",{}).get("target")=="BLANK" for d in ds if d.get("type")=="LINK"):part["textData"]["decorations"]=ds
                     out.append(part)
             q["nodes"]=out;return q
-        q["nodes"]=[transform(c) for c in children];return q
+        if children:q["nodes"]=[transform(c) for c in children]
+        return q
     out=[];credits=False
     for n in nodes:
         v=text(n).strip()
