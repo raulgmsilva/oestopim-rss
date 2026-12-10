@@ -8,6 +8,8 @@ def main():
     published=0
     for d in C.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)):
         if published>=10:break
+        # ALEPE propositions must pass the bill-only, strict photographic queue.
+        if str(d.get("slug") or d.get("seoSlug") or "").startswith("alepe-api-"):continue
         pid=d["id"];nodes=d.get("richContent",{}).get("nodes",[])
         if not any(C.plain_node(n)==MARK for n in nodes):continue
         if pid in live and any(C.plain_node(n)==MARK for n in live[pid].get("richContent",{}).get("nodes",[])):continue
