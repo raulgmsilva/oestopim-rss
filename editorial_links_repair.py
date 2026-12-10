@@ -22,7 +22,7 @@ def repair(p,index):
     if live.get("hasUnpublishedChanges") is not False:return "preservado",0
     old=live.get("richContent",{}).get("nodes",[])
     if not old:return "preservado",0
-    updated,count=E.enrich(old,live.get("title",""),index,live.get("slug",""))
+    updated,count=E.enrich(old,live.get("title",""),index,live.get("slug",""),live.get("firstPublishedDate",""))
     if not count:return "sem mudanças",0
     # Read the editable copy immediately before writing. Do not publish pending edits.
     draft=C.api("GET","blog/v3/draft-posts/"+pid+"?fieldsets=RICH_CONTENT")["draftPost"]
