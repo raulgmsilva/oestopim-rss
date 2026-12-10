@@ -5,7 +5,7 @@ manually edited unpublished draft. ALEPE articles are revised via their own queu
 import json,re,time,os
 from pathlib import Path
 import sync as C
-from cover_guard import archive,load,similar
+from cover_guard import archive,load,similar,alepe_cover,assert_ready,CoverPending
 BROKEN="9999c9_4f3e14a17f214a8c8bf31ad12d77cad9~mv2.avif"
 BROKEN_POST="757fb388-65f1-4cc6-be49-8983600e5c24"
 from functools import lru_cache
@@ -208,6 +208,7 @@ def repair(p):
     C.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":{"id":pid,"memberId":d["memberId"],"richContent":{**rich,"nodes":nodes},"media":{"wixMedia":{"image":{"id":new["id"]}},"displayed":True,"custom":True}},"action":"UPDATE_PUBLISH"})
     saved=C.verify_body(pid,nodes)
     if C.cover_id(saved)!=new["id"] or saved.get("slug")!=p.get("slug"):raise RuntimeError("cover repair mismatch")
+    if alepe_cover(p):assert_ready(C,new["id"])
     if old in C._cover_guard.owners:C._cover_guard.owners[old].discard(pid)
     return {"id":pid,"slug":p.get("slug"),"old":old,"new":new["id"]}
 def main():
@@ -219,18 +220,31 @@ def main():
         if mid:groups.setdefault(mid,[]).append(p)
     queue=[]
     for mid,ps in groups.items():
-        ps.sort(key=lambda p:str(p.get("firstPublishedDate") or ""))
+        ps.sort(key=lambda p:(alepe_cover(p),str(p.get("firstPublishedDate") or "")))
         if mid==BROKEN:queue.extend(ps)
         elif len(ps)>1:queue.extend(ps[1:])
     # Detect matching/near-matching images imported with different Wix IDs.
     idx=load();already={p["id"] for p in queue}
     kept=[]
-    for p in sorted(allposts,key=lambda p:str(p.get("firstPublishedDate") or "")):
+    alepe_mids={C.cover_id(p) for p in allposts if alepe_cover(p)}
+    for p in sorted(allposts,key=lambda p:(alepe_cover(p),str(p.get("firstPublishedDate") or ""))):
         mid=C.cover_id(p)
         if not mid or mid not in idx or p["id"] in already:continue
-        if any(other!=mid and similar(idx[mid],idx[other]) for other in kept):
+        if any(other!=mid and similar(idx[mid],idx[other],6 if mid in alepe_mids or other in alepe_mids else 4) for other in kept):
             queue.append(p);already.add(p["id"])
         else:kept.append(mid)
+    # A unique identifier does not guarantee a functioning image. Audit
+    # every ALEPE cover before considering this publication healthy.
+    for p in allposts:
+        if not alepe_cover(p) or p["id"] in already:continue
+        try:
+            mid=C.cover_id(p)
+            if not mid:raise CoverPending("Capa não confirmada")
+            assert_ready(C,mid)
+        except CoverPending:
+            queue.append(p);already.add(p["id"])
+        except Exception as e:
+            print("ALEPE COVER STATUS UNVERIFIED",p["id"],str(e)[:160],flush=True)
     queue.sort(key=lambda p:(p.get("slug") not in CURATED,p["id"]!=BROKEN_POST,not str(p.get("slug","")).startswith("alepe-api-projetos-"),str(p.get("firstPublishedDate",""))))
     ok=[];pending=[];start=time.monotonic()
     for p in queue:
