@@ -1,0 +1,33 @@
+name: Monitor do Judiciário
+on:
+  schedule:
+    - cron: '19 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - judiciary_monitor.py
+      - .github/workflows/judiciary-monitor.yml
+      - judiciary-refresh.txt
+permissions:
+  contents: read
+concurrency:
+  group: estopim-judiciary
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install requests feedparser beautifulsoup4
+      - run: python -m py_compile judiciary_monitor.py
+      - run: python -u judiciary_monitor.py
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('judiciary-report.json') != ''
+        with:
+          name: judiciary-report
+          path: judiciary-report.json
+          retention-days: 7
