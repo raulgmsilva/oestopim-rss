@@ -217,6 +217,8 @@ def terms_for(nodes,title,index,slug):
         for x in n.get("nodes",[]):walk(x)
     for n in body_nodes(nodes):walk(n)
     return terms
+def search_url(term):
+    return SITE+"/search?ai=1&q="+quote(term.strip(),safe="")
 def style(url,decorations):
     types={x.get("type") for x in decorations}
     out=[copy.deepcopy(d) for d in decorations if d.get("type") not in ("COLOR",)]
@@ -243,7 +245,20 @@ def enrich(nodes,title,index,slug=""):
         nonlocal added
         if n.get("type")=="TEXT":
             td=n.get("textData",{});s=td.get("text","");dec=td.get("decorations",[])
-            if any(d.get("type")=="LINK" for d in dec):return [copy.deepcopy(n)]
+            if any(d.get("type")=="LINK" for d in dec):
+                # Rewrite our prior editorial marks only. Keep original citations intact.
+                types={d.get("type") for d in dec}
+                editorial={"LINK","BOLD","COLOR","UNDERLINE"}.issubset(types) and any(d.get("type")=="COLOR" and d.get("colorData",{}).get("foreground","").lower()==RED for d in dec)
+                if editorial and s.strip():
+                    q=copy.deepcopy(n)
+                    for d in q["textData"]["decorations"]:
+                        if d.get("type")=="LINK":
+                            link=d.setdefault("linkData",{}).setdefault("link",{})
+                            target=search_url(s)
+                            if link.get("url")!=target or link.get("target")!="SELF":
+                                link.update(url=target,target="SELF");added+=1
+                    return [q]
+                return [copy.deepcopy(n)]
             hits=list(rx.finditer(s))
             if not hits:return [copy.deepcopy(n)]
             result=[];pos=0
@@ -253,7 +268,7 @@ def enrich(nodes,title,index,slug=""):
                 url=lookup.get(m.group().casefold())
                 if not url:continue
                 if m.start()>pos:result.append(chunk(s[pos:m.start()],copy.deepcopy(dec)))
-                result.append(chunk(m.group(),style(url,dec)));added+=1;pos=m.end()
+                result.append(chunk(m.group(),style(search_url(m.group()),dec)));added+=1;pos=m.end()
             if not result:return [copy.deepcopy(n)]
             if pos<len(s):result.append(chunk(s[pos:],copy.deepcopy(dec)))
             return result
