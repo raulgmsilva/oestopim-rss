@@ -1,0 +1,56 @@
+name: ALEPE - coletor especializado
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - alepe_sync.py
+      - .github/workflows/alepe-sync.yml
+permissions:
+  contents: read
+concurrency:
+  group: estopim-alepe-specialized
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install requests lxml
+      - uses: actions/cache/restore@v4
+        with:
+          path: .alepe-cache
+          key: alepe-public-v1-${{ github.run_id }}
+          restore-keys: alepe-public-v1-
+      - run: python -m py_compile alepe_sync.py
+      - name: Test XML and CSV parser with synthetic records
+        run: |
+          python - <<'PY'
+          import csv,io
+          import alepe_sync as a
+          fragment='<projeto docid="123" numero="100" ano="2024" ementa="Teste"><autores><autor nome="Autor de teste"/></autores></projeto>'
+          buf=io.StringIO()
+          w=csv.writer(buf);w.writerow(["dados"]);w.writerow([fragment])
+          x=a.proposition_rows(buf.getvalue().encode(),"projetos","csv")
+          y=a.proposition_rows(("<projetos>"+fragment+"</projetos>").encode(),"projetos","xml")
+          assert x==y and x[0]["autores"]==["Autor de teste"] and x[0]["docid"]=="123"
+          assert a.json_rows(b'[{"nome":"Teste","cpf":"omit"}]')==[{"nome":"Teste"}]
+          print("Parser synthetic checks OK")
+          PY
+      - run: python -u alepe_sync.py
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.alepe-cache/*.json') != ''
+        with:
+          path: .alepe-cache
+          key: alepe-public-v1-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alepe-report
+          path: alepe-report.json
+          retention-days: 7
