@@ -37,7 +37,14 @@ jobs:
           git commit -m "Update public cover fingerprints"
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase origin/main || { git rebase --abort; exit 1; }
+            if ! git rebase origin/main; then
+              test "$(git diff --name-only --diff-filter=U)" = cover-fingerprints.json || { git rebase --abort; exit 1; }
+              git show :2:cover-fingerprints.json > /tmp/cover-upstream.json
+              git show :3:cover-fingerprints.json > /tmp/cover-local.json
+              python -c 'import json; a=json.load(open("/tmp/cover-upstream.json")); a.update(json.load(open("/tmp/cover-local.json"))); open("cover-fingerprints.json","w").write(json.dumps(a,separators=(",",":"))+"\n")'
+              git add cover-fingerprints.json
+              GIT_EDITOR=true git rebase --continue
+            fi
             if git push origin HEAD:main; then exit 0; fi
             sleep 2
           done
