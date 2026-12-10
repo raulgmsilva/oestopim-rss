@@ -254,6 +254,8 @@ def style(url,decorations):
     if "UNDERLINE" not in types:out.append({"type":"UNDERLINE"})
     return out
 def enrich(nodes,title,index,slug=""):
+    from legal_links import enrich_legal, document
+    nodes,legal_count,unresolved=enrich_legal(nodes,title,slug)
     terms=terms_for(nodes,title,index,slug)
     # Longest exact phrase wins; no number of links imposed. Existing links remain intact.
     pats=[]
@@ -264,7 +266,7 @@ def enrich(nodes,title,index,slug=""):
         pats.append(expr if name.isupper() else "(?i:"+expr+")")
     rx=re.compile(r"(?<![\w-])(?:"+"|".join(pats)+r")(?![\w-])") if pats else re.compile(r"(?!)")
     lookup={name.casefold():url for name,url in terms.items()}
-    added=0
+    added=legal_count
     def split(n):
         nonlocal added
         if n.get("type")=="TEXT":
@@ -274,6 +276,7 @@ def enrich(nodes,title,index,slug=""):
                 types={d.get("type") for d in dec}
                 editorial={"LINK","BOLD","COLOR","UNDERLINE"}.issubset(types) and any(d.get("type")=="COLOR" and d.get("colorData",{}).get("foreground","").lower()==RED for d in dec)
                 if editorial and s.strip():
+                    if any(d.get("type")=="LINK" and d.get("linkData",{}).get("link",{}).get("target")=="BLANK" and document(d.get("linkData",{}).get("link",{}).get("url","")) for d in dec):return [copy.deepcopy(n)]
                     q=copy.deepcopy(n)
                     for d in q["textData"]["decorations"]:
                         if d.get("type")=="LINK":
