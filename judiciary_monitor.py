@@ -27,11 +27,12 @@ CATALOGS={
 "tse_dados":"https://dadosabertos.tse.jus.br/api/3/action/package_list",
 "mppe_dados":"https://dados.mppe.mp.br/api/3/action/package_list"}
 TRT6=("compras","licitacoes","dispensa-e-inexigibilidade","convenios-e-congeneres",
-"atas-de-registro-de-preco","obras","empresas-apenadas","ajuda-de-custo","beneficios",
+"atas-de-registro-de-preco","adesoes-atas-registro-precos","obras","empresas-apenadas","ajuda-de-custo","beneficios",
 "demonstracoes-contabeis","diarias-e-passagens","compras-publicas",
 "despesas-repasses-e-receitas","acompanhamento-da-execucao-orcamentaria")
 PAGES={
 "stf":("https://noticias.stf.jus.br/",r"/postsnoticias/[^/]+/?$"),
+"stf_informativo":("https://portal.stf.jus.br/textos/verTexto.asp?pagina=Calendario_publicacoes_Informativo&servico=informativoSTF",r"informativo.*(?:\.pdf|\.htm|\.html)(?:$|\?)"),
 "stj_portal":("https://www.stj.jus.br/sites/portalp/Comunicacao/Ultimas-noticias",r"/(?:Paginas/)?Comunicacao/Noticias/"),
 "tst":("https://www.tst.jus.br/noticias",r"/-/[^/]+"),
 "cnj":("https://www.cnj.jus.br/agencia-cnj/",None),
@@ -41,7 +42,8 @@ PAGES={
 "trt6":("https://www.trt6.jus.br/portal/noticias",r"/portal/noticias/"),
 "tre_pe":("https://www.tre-pe.jus.br/comunicacao",r"/comunicacao/noticias/20\d\d/"),
 "jfpe":("https://www.jfpe.jus.br/",r"leitura-de-noticias"),
-"mppe":("https://portal.mppe.mp.br/pt/noticias",r"/-/[^/]+|/noticias/[^/]+"),
+"mppe":("https://portal.mppe.mp.br/noticias",r"/w/[^/?]+|/-/[^/]+|/noticias/[^/]+"),
+"mppe_home":("https://portal.mppe.mp.br/",r"/w/[^/?]+"),
 "mppe_transparencia":("https://transparencia.mppe.mp.br/lista-noticias",r"/-/[^/]+|/noticias/[^/]+"),
 "mpf_pe":("https://www.mpf.mp.br/comunicacao/noticias?unidade=prpe",r"/comunicacao/noticias/[^/]+"),
 "mpf_pe_colecao":("https://www.mpf.mp.br/o-mpf/unidades/pr-pe/noticias/noticias",r"/noticias/[^/]+"),
@@ -101,6 +103,21 @@ def feed(url):
         rows.append({"title":clean(e.get("title")),"url":u,"publishedAt":dt.datetime(*date[:6],tzinfo=dt.timezone.utc).isoformat() if date else None})
     if not rows:raise ValueError("no official links")
     return {"count":len(f.entries),"leads":rows,"scope":"feed metadata; verify article and date"}
+def wp_news(url):
+    x=json.loads(get(url,"application/json"))
+    if not isinstance(x,list):raise ValueError("unexpected official WordPress response")
+    rows=[]
+    for p in x:
+        u=p.get("link","")
+        if not official(u):continue
+        title=clean(BeautifulSoup(p.get("title",{}).get("rendered",""),"html.parser").get_text(" ",strip=True))
+        if not title:continue
+        stamp=p.get("date_gmt")
+        try:stamp=dt.datetime.fromisoformat(stamp).replace(tzinfo=dt.timezone.utc).isoformat()
+        except (ValueError,TypeError):stamp=None
+        rows.append({"title":title,"url":u,"publishedAt":stamp})
+    if not rows:raise ValueError("no validated institutional headlines")
+    return {"count":len(rows),"leads":rows,"scope":"official CNJ news API, headlines and original dates"}
 def catalog(url):
     x=json.loads(get(url,"application/json"))
     if x.get("success") is not True or not isinstance(x.get("result"),list):raise ValueError("invalid CKAN response")
@@ -146,13 +163,14 @@ def probe(spec):
     name,url,kind,arg=spec
     try:
         if kind=="page":out=page(url,arg)
-        else:out={"feed":feed,"catalog":catalog,"transparency":transparency}[kind](url)
+        else:out={"feed":feed,"catalog":catalog,"transparency":transparency,"wp":wp_news}[kind](url)
         return dict(source=name,url=url,status="ok",**out)
     except Exception as e:return dict(source=name,url=url,status="error",error=str(e)[:200])
 def main():
     specs=[(k,v,"feed",None) for k,v in FEEDS.items()]+[(k,v,"catalog",None) for k,v in CATALOGS.items()]
     specs += [("trt6_"+k,"https://www.trt6.jus.br/portal/rest/transparencia/"+k+"?page=0","transparency",None) for k in TRT6]
     specs += [(k,v[0],"page",v[1]) for k,v in PAGES.items()]
+    specs += [("cnj_news_api","https://www.cnj.jus.br/wp-json/wp/v2/posts?categories=1419&per_page=10","wp",None)]
     # Keep TRT6 sequential; parallelize only independent institutions.
     import sys
     if "--trt6-only" in sys.argv:specs=[s for s in specs if s[2]=="transparency" or s[0]=="trt6"]
