@@ -14,6 +14,8 @@ def official(u):
         return p.scheme=="https" and not p.username and not p.password and (h.endswith((".gov.br",".leg.br",".jus.br",".mp.br")) or h in ("gov.br","leg.br","jus.br","mp.br"))
     except ValueError:return False
 def document(u):
+    from gazette_links import official_gazette_url
+    if official_gazette_url(u):return True
     if not official(u):return False
     p=urlsplit(u);path=p.path.lower()
     return bool(re.search(r"\.pdf$|/legin/|/norma/\d+|/ccivil_03/|/proposicoesweb/(?:fichadetramitacao|prop_mostrarintegra)|/sdleg-getter/documento|/materia/\d+|/processo[s]?/|/jurisprudencia/|/documento[s]?/|/urn/|/atos-normativos/|/legislacao/",path))
