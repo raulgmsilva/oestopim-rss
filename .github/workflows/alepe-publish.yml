@@ -1,0 +1,30 @@
+name: ALEPE - publicação automática de dados
+on:
+  schedule:
+    - cron: '29,59 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - alepe_publish.py
+      - .github/workflows/alepe-publish.yml
+      - alepe-publish-refresh.txt
+permissions:
+  contents: read
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile alepe_publish.py
+      - run: python -u alepe_publish.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
