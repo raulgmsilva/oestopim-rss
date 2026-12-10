@@ -22,14 +22,8 @@ CAMARA="https://dadosabertos.camara.leg.br/api/v2/"
 SENADO="https://legis.senado.leg.br/dadosabertos/"
 PNCP="https://pncp.gov.br/api/consulta/v1/"
 UA="O Estopim - monitor de dados publicos/1.0"
+# ALEPE direct calls are owned by the independent alepe_sync.py workflow.
 SOURCES=[
-    (f"alepe_{kind}", ALEPE+"proposicoes/"+kind+"/", {"ano":YEAR,"formato":"xml"}, "xml")
-    for kind in ("projetos","indicacoes","requerimentos")
-]
-SOURCES += [
-    ("alepe_parlamentares",ALEPE+"parlamentares/",{"formato":"json"},"json"),
-    ("alepe_licitacoes",ALEPE+"licitacoes/",{"ano":YEAR,"formato":"json"},"json"),
-    ("alepe_contratos",ALEPE+"contratos/",{"ano":YEAR,"formato":"json"},"json"),
     ("camara_proposicoes",CAMARA+"proposicoes",{"dataInicio":START.isoformat(),"dataFim":END.isoformat(),"ordem":"DESC","ordenarPor":"id","itens":100},"json"),
     ("camara_votacoes",CAMARA+"votacoes",{"dataInicio":START.isoformat(),"dataFim":END.isoformat(),"ordem":"DESC","ordenarPor":"dataHoraRegistro","itens":100},"json"),
     ("camara_agenda",CAMARA+"eventos",{"dataInicio":END.isoformat(),"dataFim":(END+dt.timedelta(days=1)).isoformat(),"itens":100},"json"),
@@ -229,7 +223,9 @@ def fiscal_fetch(spec):
         else:
             raw=get_raw(url,params,fmt)
             if raw is None:raise ValueError("missing TCE response")
-            obj=json.loads(raw)
+            # TCE-PE legacy JSON may be served in Windows-1252/Latin-1.
+            try:obj=json.loads(raw.decode("utf-8-sig"))
+            except UnicodeDecodeError:obj=json.loads(raw.decode("cp1252"))
             envelope=obj.get("resposta",{})
             if envelope.get("status")!="OK":raise ValueError("TCE response status not OK")
             rows=envelope.get("conteudo")
