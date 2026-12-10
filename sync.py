@@ -51,7 +51,11 @@ def api(method,path,body=None):
         rich=post.get("richContent",{})
         nodes=rich.get("nodes")
         if isinstance(nodes,list):
-            if _editorial_index is None:_editorial_index=EL.load_archive(api)
+            if _editorial_index is None:
+                try:_editorial_index=EL.load_archive(api)
+                except Exception as ex:
+                    logging.warning("Índice editorial indisponível; usar destinos oficiais confirmados: %s",type(ex).__name__)
+                    _editorial_index={}
             linked,count=EL.enrich(nodes,post.get("title",""),_editorial_index,post.get("seoSlug",""))
             nodes[:]=linked
             logging.info("HIPERLINKS pré-publicação | %d novos | %s",count,post.get("title",""))
