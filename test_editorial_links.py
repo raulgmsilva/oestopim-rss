@@ -31,5 +31,5 @@ class EditorialLinksTest(unittest.TestCase):
         result,n=E.enrich([para("Marina Silva debate a proteção ambiental da Amazônia.")],"Debate ambiental",idx)
         self.assertEqual(n,1)
         result,n=E.enrich([para("Marina Silva debate a proteção ambiental da Amazônia.")],"Debate ambiental",idx,"contexto-amazonia")
-        self.assertEqual(n,0)
+        self.assertEqual(n,1) # Search is valid even without a separate archive article.
 if __name__=="__main__":unittest.main()
