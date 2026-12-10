@@ -1,0 +1,79 @@
+"""Fail closed on reused Wix media IDs or matching original image fingerprints.
+Manual publications outside this gateway require the same editorial check.
+"""
+import json, hashlib, re
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import quote
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image,ImageOps
+import requests
+INDEX=Path("cover-fingerprints.json")
+def media_id(p):
+    return p.get("media",{}).get("wixMedia",{}).get("image",{}).get("id") or ""
+def load():
+    try:return json.loads(INDEX.read_text())
+    except (OSError,ValueError):return {}
+def fingerprint(mid):
+    if not re.fullmatch(r"[A-Za-z0-9_.~-]+",mid):raise ValueError("unrecognized Wix media identifier")
+    # Use the same image rendition for every cover, so reuploads can be compared.
+    u="https://static.wixstatic.com/media/"+quote(mid,safe="._~-")+"/v1/fit/w_256,h_256,q_90/cover.jpg"
+    with requests.get(u,timeout=(5,12),stream=True) as r:
+        r.raise_for_status()
+        data=bytearray()
+        for b in r.iter_content(65536):
+            data.extend(b)
+            if len(data)>4_000_000:raise ValueError("cover size exceeded")
+    with Image.open(BytesIO(data)) as im:
+        im=ImageOps.exif_transpose(im).convert("RGB")
+        normalized=im.resize((64,64),Image.Resampling.LANCZOS)
+        pix=list(im.convert("L").resize((9,8),Image.Resampling.LANCZOS).getdata())
+        bits=sum((pix[y*9+x]>pix[y*9+x+1])<<(y*8+x) for y in range(8) for x in range(8))
+        return {"sha":hashlib.sha256(normalized.tobytes()).hexdigest(),"dhash":f"{bits:016x}"}
+def similar(a,b):
+    return a["sha"]==b["sha"] or (int(a["dhash"],16)^int(b["dhash"],16)).bit_count()<=4
+def archive(core):
+    out={}
+    for path,key in (("blog/v3/posts/query","posts"),("blog/v3/draft-posts/query","draftPosts")):
+        for p in core.pages(path,key):
+            mid=media_id(p)
+            if mid:out.setdefault(mid,set()).add(p["id"])
+    return out
+class Guard:
+    def __init__(self,core):
+        self.core=core;self.owners=archive(core);self.index=load()
+    def check(self,post):
+        mid=media_id(post);pid=post.get("id")
+        if not mid:raise ValueError("Capa não confirmada")
+        others={k for k,v in self.owners.items() if v-{pid}}
+        if mid in others:raise ValueError("Capa já utilizada em outra matéria")
+        missing=others-self.index.keys()
+        if len(missing)>40:raise ValueError("Auditoria de capas ainda incompleta: "+str(len(missing))+" imagens sem assinatura")
+        for k in missing:self.index[k]=fingerprint(k)
+        fp=self.index.get(mid) or fingerprint(mid)
+        if any(similar(fp,self.index[k]) for k in others):raise ValueError("Capa visualmente repetida no acervo")
+        self.index[mid]=fp
+        # Reserve even when the subsequent write fails ambiguously.
+        self.owners.setdefault(mid,set()).add(pid or "reserved:"+str(post.get("seoSlug","")))
+    def check_candidate(self,mid):
+        self.check({"media":{"wixMedia":{"image":{"id":mid}}}})
+def main():
+    import sync as core
+    owners=archive(core);idx=load()
+    missing=sorted(owners.keys()-idx.keys())
+    # bounded crawl of public CDN, no retries after denial
+    batch=missing[:1200]
+    def run(mid):
+        try:return mid,fingerprint(mid),None
+        except Exception as e:return mid,None,str(e)[:100]
+    errors=[]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for mid,fp,err in pool.map(run,batch):
+            if fp:idx[mid]=fp
+            else:errors.append(mid)
+    INDEX.write_text(json.dumps(idx,separators=(",",":"))+"\n")
+    groups=[{"mediaId":mid,"postIds":sorted(ids)} for mid,ids in owners.items() if len(ids)>1]
+    report={"uniqueCovers":len(owners),"fingerprinted":len(owners.keys()&idx.keys()),"missing":len(owners.keys()-idx.keys()),"duplicateIdGroups":groups,"errors":len(errors)}
+    Path("cover-audit-report.json").write_text(json.dumps(report,indent=2))
+    print("COVER AUDIT",json.dumps({k:v for k,v in report.items() if k!="duplicateIdGroups"}|{"duplicateGroups":len(groups)}))
+if __name__=="__main__":main()
