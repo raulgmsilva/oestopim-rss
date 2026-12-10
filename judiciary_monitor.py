@@ -165,6 +165,22 @@ def main():
         results=list(p.map(probe,other))+t.result()
     report={"checkedAt":NOW.isoformat(),"sources":results,"datajud":"not queried: use restrictions, Portaria CNJ 374/2026","purpose":"editorial leads; not ready-to-publish news"}
     Path("judiciary-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    # Separate snapshots to avoid races between the two runners. Preserve last
+    # successful headlines on transient failures, explicitly marked as stale.
+    output=Path("judiciary-trt6-public.json" if "--trt6-only" in sys.argv else "judiciary-public.json")
+    try:previous=json.loads(output.read_text(encoding="utf-8")).get("sources",{})
+    except (OSError,ValueError):previous={}
+    snapshot={}
+    for x in results:
+        k=x["source"];rows=[]
+        for r in x.get("leads",[]):
+            if official(r.get("url","")) and r.get("title"):
+                rows.append({j:r.get(j) for j in ("title","url","publishedAt")})
+        if x["status"]!="ok" and previous.get(k,{}).get("rows"):
+            snapshot[k]=dict(previous[k],status="stale",lastAttempt=NOW.isoformat())
+        else:
+            snapshot[k]={"status":x["status"],"url":x["url"],"count":x.get("count"),"scope":x.get("scope"),"observedAt":NOW.isoformat() if x["status"]=="ok" else None,"rows":rows}
+    output.write_text(json.dumps({"version":1,"checkedAt":NOW.isoformat(),"sources":snapshot},ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
     for x in results:
         print("JUDICIAL",json.dumps({k:v for k,v in x.items() if k!="leads"},ensure_ascii=False),flush=True)
         for row in x.get("leads",[])[:4]:print("LEAD",x["source"],json.dumps(row,ensure_ascii=False),flush=True)
