@@ -27,10 +27,12 @@ SEEDS={
  "lei:8078:1990":"https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-norma-pl.html",
  "lei:13869:2019":"https://www2.camara.leg.br/legin/fed/lei/2019/lei-13869-5-setembro-2019-789094-norma-pl.html",
  "constituicao":"https://legis.senado.leg.br/norma/579494/publicacao/16434817",
+ "decreto-lei:5452:1943":"https://legis.senado.leg.br/norma/530547",
+ "ec:132:2023":"https://legis.senado.leg.br/norma/37959796",
  "lc:214:2025":"https://legis.senado.leg.br/norma/40180341",
 }
 ALIASES={
- "Lei Maria da Penha":"lei:11340:2006","Lei Geral de Proteção de Dados Pessoais":"lei:13709:2018","Lei Geral de Proteção de Dados":"lei:13709:2018","LGPD":"lei:13709:2018",
+ "Consolidação das Leis do Trabalho":"decreto-lei:5452:1943","CLT":"decreto-lei:5452:1943","Lei Maria da Penha":"lei:11340:2006","Lei Geral de Proteção de Dados Pessoais":"lei:13709:2018","Lei Geral de Proteção de Dados":"lei:13709:2018","LGPD":"lei:13709:2018",
  "Estatuto da Criança e do Adolescente":"lei:8069:1990","ECA":"lei:8069:1990",
  "Lei de Diretrizes e Bases da Educação Nacional":"lei:9394:1996","Lei de Diretrizes e Bases":"lei:9394:1996","LDB":"lei:9394:1996",
  "Marco Civil da Internet":"lei:12965:2014","Código de Defesa do Consumidor":"lei:8078:1990","Lei de Abuso de Autoridade":"lei:13869:2019","Constituição Federal de 1988":"constituicao","Constituição Federal":"constituicao","Constituição da República Federativa do Brasil":"constituicao","Constituição de 1988":"constituicao",
@@ -95,16 +97,43 @@ def bill(kind,num,year):
         return "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao="+str(pid)
     except Exception as ex:logging.info("JURIDICO_PROPOSICAO | %s %s/%s | %s",kind,num,year,type(ex).__name__);return None
 @lru_cache(maxsize=2048)
+def senate_norm(kind,num,year):
+    kinds={"lei":{"LEI-n","LEI"},"lc":{"LCP"},"decreto":{"DEC-n","DEC"},"decreto-lei":{"DEL"},"ec":{"EMC-n","EMC"},"decreto legislativo":{"DLG"}}
+    if kind not in kinds or not year:return None
+    try:
+        r=get("https://legis.senado.leg.br/dadosabertos/legislacao/lista.json",params={"numero":num,"ano":year})
+        rows=r.json().get("ListaDocumento",{}).get("documentos",{}).get("documento",[])
+        if isinstance(rows,dict):rows=[rows]
+        ids={str(x.get("id")) for x in rows if x.get("tipo") in kinds[kind] and digits(str(x.get("numero","")))==num and str(x.get("anoassinatura"))==year and str(x.get("id","")).isdigit()}
+        if len(ids)!=1:return None
+        page="https://legis.senado.leg.br/norma/"+next(iter(ids))
+        return pdf_or_page(page) or page
+    except Exception as e:logging.info("JURIDICO_SENADO | %s %s/%s | %s",kind,num,year,type(e).__name__);return None
+@lru_cache(maxsize=2048)
+def senate_bill(kind,num,year):
+    if not year:return None
+    try:
+        r=get("https://legis.senado.leg.br/dadosabertos/materia/pesquisa/lista.json",params={"sigla":kind.upper(),"numero":num,"ano":year})
+        rows=r.json().get("PesquisaBasicaMateria",{}).get("Materias",{}).get("Materia",[])
+        if isinstance(rows,dict):rows=[rows]
+        ids={str(x.get("Codigo")) for x in rows if x.get("Sigla")==kind.upper() and digits(str(x.get("Numero",""))).lstrip("0")==num.lstrip("0") and str(x.get("Ano"))==year and str(x.get("Codigo","")).isdigit()}
+        if len(ids)!=1:return None
+        page="https://www25.senado.leg.br/web/atividade/materias/-/materia/"+next(iter(ids))
+        return pdf_or_page(page) or page
+    except Exception:return None
+@lru_cache(maxsize=2048)
 def norm_federal(kind,num,year):
     # Planalto paths are candidates only; validate the exact epigraph before use.
+    official_page=senate_norm(kind,num,year)
+    if official_page:return official_page
     if kind not in ("lei","lc","decreto","decreto-lei","ec") or not year:return None
     n=int(year);root="https://www.planalto.gov.br/ccivil_03/"
     if kind=="lc":paths=["leis/lcp/lcp"+num+".htm"]
     elif kind=="ec":paths=["constituicao/emendas/emc/emc"+num+".htm"]
     elif kind=="decreto-lei":paths=["decreto-lei/del"+num+".htm"]
     elif n>=2004:
-        start=2003 if n<=2006 else 2007+4*((n-2007)//4)
-        folder="_ato%d-%d/%d/"%(start,start+3,n)
+        start=2004 if n<=2006 else 2007+4*((n-2007)//4)
+        folder="_ato%d-%d/%d/"%(start,2006 if n<=2006 else start+3,n)
         paths=[folder+("lei/l" if kind=="lei" else "decreto/d")+num+".htm"]
     else:paths=[("leis/l" if kind=="lei" else "decreto/d")+num+".htm"]
     wanted={"lei":"lei","lc":"lei complementar","decreto":"decreto","decreto-lei":"decreto-lei","ec":"emenda constitucional"}[kind]
@@ -135,7 +164,9 @@ def legal_mentions(s):
     for m in CASE.finditer(s):out.append((m.start(),m.end(),"processo:"+m.group()))
     return sorted(out,key=lambda v:(v[0],-(v[1]-v[0])))
 def resolve(key,context,slug=""):
-    if key in SEEDS:return pdf_or_page(SEEDS[key]) or SEEDS[key]
+    if key in SEEDS:
+        if ":" in key and re.search(r"\\b(?:municipal|estadual|distrital)\\b",context,re.I) and not re.search(r"\\bfederal\\b",context,re.I):return None
+        return pdf_or_page(SEEDS[key]) or SEEDS[key]
     parts=key.split(":")
     if len(parts)!=3:return None
     kind,num,year=parts
@@ -148,6 +179,7 @@ def resolve(key,context,slug=""):
     if kind in {"pl","plp","pec","pdl","prs","plc","pls","plv","mpv"}:
         if re.search(r"\b(?:Assembleia Legislativa|Câmara Municipal|Alepe)\b",context,re.I):return None
         # A Senate-only proposal must not be matched to a same-number Chamber proposal.
+        if slug.startswith("agencia-senado-") or re.search(r"\bSenado Federal\b",context,re.I) and not re.search(r"\bCâmara dos Deputados\b",context,re.I):return senate_bill(kind,num,year)
         if not (re.search(r"\bCâmara dos Deputados\b",context,re.I) or slug.startswith("agencia-camara-")):return None
         return bill(kind,num,year)
     # Federal laws/decrees only when the source or citation establishes the sphere.
