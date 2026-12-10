@@ -1,0 +1,30 @@
+name: Hiperlinks editoriais do acervo
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - editorial_links_repair.py
+      - .github/workflows/editorial-links.yml
+  schedule:
+    - cron: '2,12,22,32,42,52 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: estopim-editorial-links
+  cancel-in-progress: false
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile editorial_links.py editorial_links_repair.py sync.py
+      - run: python -m unittest -v test_editorial_links
+      - run: python -u editorial_links_repair.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
