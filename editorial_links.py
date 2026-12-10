@@ -112,6 +112,37 @@ GROUPS=[
 ("https://jornal.usp.br/",["Jornal da USP"]),
 ]
 OFFICIAL={name:url for url,names in GROUPS for name in names}
+OFFICIAL.update({
+ "Sistema Único de Saúde":"https://www.gov.br/saude/pt-br/composicao/sus","SUS":"https://www.gov.br/saude/pt-br/composicao/sus",
+ "Claudio Cajado":"https://www.camara.leg.br/deputados/74537","Cláudio Cajado":"https://www.camara.leg.br/deputados/74537",
+ "Rodrigo Rollemberg":"https://www.camara.leg.br/deputados/141533",
+ "Beto Preto":"https://www.camara.leg.br/deputados/220698",
+ "Jandira Feghali":"https://www2.camara.leg.br/a-camara/estruturaadm/secretarias/secretaria-da-mulher/bancada-feminina/jandira-feghali",
+ "Laura Carneiro":"https://www2.camara.leg.br/a-camara/estruturaadm/secretarias/secretaria-da-mulher/bancada-feminina/laura-carneiro",
+ "Otoni de Paula":"https://www.camara.leg.br/deputados/204441",
+ "Hildo Rocha":"https://www.camara.leg.br/deputados/178884/biografia"
+})
+@lru_cache(maxsize=1)
+def parliament_profiles():
+    # The official open-data directory supplies public parliamentary names and IDs.
+    # No guessed IDs and no arbitrary private-person lookup.
+    from public_transport import public_get
+    result={}
+    try:
+        page=1
+        while True:
+            r=public_get("https://dadosabertos.camara.leg.br/api/v2/deputados",params={"itens":100,"pagina":page,"ordem":"ASC","ordenarPor":"nome"},headers={"Accept":"application/json","User-Agent":"O Estopim editorial reader/1.0"},timeout=(5,10))
+            r.raise_for_status();payload=r.json()
+            rows=payload.get("dados",[])
+            for row in rows:
+                name=row.get("nome","");pid=row.get("id")
+                if isinstance(pid,int) and len(name.split())>=2:
+                    result[name]="https://www.camara.leg.br/deputados/"+str(pid)
+            if not rows or not any(x.get("rel")=="next" for x in payload.get("links",[])):break
+            page+=1
+    except Exception as ex:logging.warning("Diretório parlamentar indisponível: %s",type(ex).__name__)
+    return result
+
 # Case-sensitive proper-name phrases, plus specific subject phrases from titles.
 # Do not link isolated common words, generic institutions or private individuals.
 PARTICLE=r"(?:de|da|do|das|dos|e|del|d[’'])"
@@ -165,6 +196,8 @@ def archive_target(rows,context,self_slug):
 def terms_for(nodes,title,index,slug):
     prose=" ".join(text(n) for n in body_nodes(nodes));context=words(title+" "+prose)
     terms=dict(OFFICIAL)
+    if re.search(r"\b(deputad[oa]s?|Câmara dos Deputados)\b",prose,re.I):
+        terms.update(parliament_profiles())
     for key,rows in index.items():
         name=rows[0][0]
         if len(key)<5 or not re.search(r"(?<!\w)"+re.escape(name)+r"(?!\w)",prose,re.I):continue
@@ -197,6 +230,9 @@ def enrich(nodes,title,index,slug=""):
     if not terms:return copy.deepcopy(nodes),0
     # Longest exact phrase wins; no number of links imposed. Existing links remain intact.
     pats=[]
+    prose=" ".join(text(n) for n in body_nodes(nodes))
+    terms={name:url for name,url in terms.items() if name.casefold() in prose.casefold()}
+    if not terms:return copy.deepcopy(nodes),0
     for name in sorted(terms,key=len,reverse=True):
         expr=re.escape(name)
         pats.append(expr if name.isupper() else "(?i:"+expr+")")
