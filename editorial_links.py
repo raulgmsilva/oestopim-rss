@@ -205,7 +205,17 @@ def terms_for(nodes,title,index,slug):
         if url:terms[name]=url
     # Search links do not assert identity or point to another publisher; named entities
     # can be searched directly even if no archive article is indexed yet.
-    for name in proper_names(prose):terms.setdefault(name,search_url(name))
+    known={name.casefold() for name in terms}
+    for block in body_nodes(nodes):
+        value=text(block)
+        for name in proper_names(value):
+            # Don't swallow consecutive recognized entities into one search phrase.
+            if name.casefold() in known:continue
+            if any(re.search(r"(?<!\w)"+re.escape(k)+r"(?!\w)",name.casefold()) for k in known if k in name.casefold()):continue
+            terms.setdefault(name,search_url(name))
+        for m in ACRONYM.finditer(value):
+            name=m.group()
+            if name not in ("HTTP","HTTPS","URL","PDF","HTML","RSS","PIX"):terms.setdefault(name,search_url(name))
     # Institution or company exact alias discovered in original source hyperlinks.
     def walk(n):
         if n.get("type")=="TEXT":
