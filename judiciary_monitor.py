@@ -150,6 +150,17 @@ def mpf_news(url):
         rows.append({"title":clean(p["title"]),"url":u,"publishedAt":p.get("effective")})
     if not rows:raise ValueError("no published Pernambuco news")
     return {"count":len(rows),"leads":rows,"scope":"official Plone public news search for PRPE; first page"}
+def public_list(url):
+    x=json.loads(get(url,"application/json"))
+    if isinstance(x,dict) and x.get("status")=="OK" and x.get("codigo")==200:
+        x=x.get("resultado")
+    elif isinstance(x,dict):
+        arrays=[x[k] for k in ("data","items","content","resultado") if isinstance(x.get(k),list)]
+        if len(arrays)!=1:raise ValueError("unrecognized official response envelope")
+        x=arrays[0]
+    if not isinstance(x,list):raise ValueError("expected public list")
+    if not x or not all(isinstance(r,dict) for r in x):raise ValueError("no verified public records")
+    return {"count":len(x),"scope":"official administrative dataset; records not redistributed; consult original endpoint"}
 def catalog(url):
     x=json.loads(get(url,"application/json"))
     if x.get("success") is not True or not isinstance(x.get("result"),list):raise ValueError("invalid CKAN response")
@@ -195,17 +206,18 @@ def probe(spec):
     name,url,kind,arg=spec
     try:
         if kind=="page":out=page(url,arg)
-        else:out={"feed":feed,"catalog":catalog,"transparency":transparency,"wp":wp_news,"mppe":mppe_news,"mpf":mpf_news}[kind](url)
+        else:out={"feed":feed,"catalog":catalog,"transparency":transparency,"wp":wp_news,"mppe":mppe_news,"mpf":mpf_news,"public_list":public_list}[kind](url)
         return dict(source=name,url=url,status="ok",**out)
     except Exception as e:return dict(source=name,url=url,status="error",error=str(e)[:200])
 def main():
     specs=[(k,v,"feed",None) for k,v in FEEDS.items()]+[(k,v,"catalog",None) for k,v in CATALOGS.items()]
     specs += [("trt6_"+k,"https://www.trt6.jus.br/portal/rest/transparencia/"+k+"?page=0","transparency",None) for k in TRT6]
     specs += [(k,v[0],"page",v[1]) for k,v in PAGES.items()]
-    specs += [("cnj_news_api","https://www.cnj.jus.br/wp-json/wp/v2/posts?categories=1419&per_page=10","wp",None),("mppe_news_api","https://portal.mppe.mp.br/o/headless-delivery/v1.0/content-structures/126357/structured-contents?pageSize=5&sort=datePublished%3Adesc","mppe",None),("mpf_news_api","https://www.mpf.mp.br/++api++/@querystring-search","mpf",None)]
+    specs += [("cnj_news_api","https://www.cnj.jus.br/wp-json/wp/v2/posts?categories=1419&per_page=10","wp",None),("mppe_news_api","https://portal.mppe.mp.br/o/headless-delivery/v1.0/content-structures/126357/structured-contents?pageSize=5&sort=datePublished%3Adesc","mppe",None),("mpf_news_api","https://www.mpf.mp.br/++api++/@querystring-search","mpf",None),("trf5_transparencia","https://api-transparencia.trf5.jus.br/api/v1/documento/tipo","public_list",None),("tre_pe_zonas","https://apps.tre-pe.jus.br/locaisAtendimento/zonas","public_list",None),("tre_pe_centrais","https://apps.tre-pe.jus.br/locaisAtendimento/centrais","public_list",None),("tre_pe_locais","https://apps.tre-pe.jus.br/locaisVotacao/locais","public_list",None)]
     # Keep TRT6 sequential; parallelize only independent institutions.
     import sys
-    if "--trt6-only" in sys.argv:specs=[s for s in specs if s[2]=="transparency" or s[0]=="trt6"]
+    if "--public-list-only" in sys.argv:specs=[s for s in specs if s[2]=="public_list"]
+    elif "--trt6-only" in sys.argv:specs=[s for s in specs if s[2]=="transparency" or s[0]=="trt6"]
     elif "--exclude-trt6" in sys.argv:specs=[s for s in specs if s[2]!="transparency" and s[0]!="trt6"]
     trt=[s for s in specs if s[2]=="transparency"]
     other=[s for s in specs if s[2]!="transparency"]
@@ -217,7 +229,7 @@ def main():
     Path("judiciary-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     # Separate snapshots to avoid races between the two runners. Preserve last
     # successful headlines on transient failures, explicitly marked as stale.
-    output=Path("judiciary-trt6-public.json" if "--trt6-only" in sys.argv else "judiciary-public.json")
+    output=Path("judiciary-admin-public.json" if "--public-list-only" in sys.argv else "judiciary-trt6-public.json" if "--trt6-only" in sys.argv else "judiciary-public.json")
     try:previous=json.loads(output.read_text(encoding="utf-8")).get("sources",{})
     except (OSError,ValueError):previous={}
     snapshot={}
