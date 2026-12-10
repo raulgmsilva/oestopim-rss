@@ -12,7 +12,7 @@ from public_transport import public_get
 
 DOU="https://www.in.gov.br/leiturajornal"
 PE="https://diariooficial.cepe.com.br/diariooficialweb/"
-ALEPE="https://www.alepe.pe.gov.br/"
+ALEPE="https://www.alepe.pe.gov.br/do/"
 MPPE="https://portal.mppe.mp.br/diario-oficial"
 AMUPE="https://www.diariomunicipal.com.br/amupe/pesquisar"
 TCE="https://portal.tcepe.tc.br/diario-publico/"
@@ -53,7 +53,7 @@ def official_gazette_url(u):
         if h in ("www.diariomunicipal.com.br","diariomunicipal.com.br") and path.startswith("/amupe/"):return True
         if h=="www.federalregister.gov" and (path.startswith("/documents/") or path=="/"):return True
         if h.endswith(".in.gov.br") or h=="in.gov.br":return bool(re.search(r"/leiturajornal|/web/dou(?:/|$)|/imprensa/servlet/inpdfviewer|/servicos/diario-oficial-da-uniao",path))
-        if h in ("www.alepe.pe.gov.br","alepe.pe.gov.br") and ("/diario-oficial" in path or "/flip/pubs/diario-oficial-" in path):return True
+        if h in ("www.alepe.pe.gov.br","alepe.pe.gov.br") and (path.rstrip("/")=="/do" or "/diario-oficial" in path or "/flip/pubs/diario-oficial-" in path):return True
         if h.endswith((".gov.br",".leg.br",".jus.br",".mp.br",".tc.br")) and re.search(r"/diario[-_]?oficial|/diario[-_]?publico|/diario[-_]?da[-_]?justica|/djen(?:/|$)",path):return True
         return False
     except (ValueError,TypeError):return False
@@ -65,7 +65,7 @@ def journal(mention,local,whole,slug):
     if "mppe" in t or "ministerio publico" in t and ("pernambuco" in w or "mppe" in w):return "mppe"
     if "tce" in t and ("pernambuco" in w or "tce-pe" in w):return "tce"
     if "alepe" in t or "assembleia legislativa" in t or "legislativo" in t and ("alepe" in w or "pernambuco" in w):return "alepe"
-    if "municipio" in t or "arcoverde" in t:return "amupe" if ("pernambuco" in w or "arcoverde" in w or "amupe" in w) else "directory"
+    if "municipi" in t or "arcoverde" in t:return "amupe" if ("pernambuco" in w or "arcoverde" in w or "amupe" in w) else "directory"
     if t=="doe-pe":return "pernambuco"
     for state in sorted(STATES,key=len,reverse=True):
         if re.search(r"\b"+re.escape(state)+r"$",t):return state
@@ -139,14 +139,16 @@ def verified_pdf(kind,iso):
     except Exception:pass
     return ""
 def resolve(kind,local,whole,slug,reference,originals):
+    iso=edition_date(local,whole,slug,reference)
     related=[]
     for u in originals:
         if not official_gazette_url(u):continue
         h=urlsplit(u).hostname or "";path=urlsplit(u).path.lower()
         match=(kind=="dou" and (h=="in.gov.br" or h.endswith(".in.gov.br"))) or (kind=="alepe" and h.endswith("alepe.pe.gov.br")) or (kind=="pernambuco" and h=="diariooficial.cepe.com.br") or (kind=="mppe" and h.endswith("mppe.mp.br")) or (kind=="amupe" and h.endswith("diariomunicipal.com.br")) or (kind=="usa" and h=="www.federalregister.gov")
+        stamped=re.search(r"20\d{2}-\d{2}-\d{2}",path)
+        if stamped and iso and stamped.group()!=iso:continue
         if match and (".pdf" in path or "/web/dou/-/" in path or "/materia/" in path):related.append(u)
     if len(set(related))==1:return related[0]
-    iso=edition_date(local,whole,slug,reference)
     if kind in ("pernambuco","alepe"):
         # Extra editions are not interchangeable with regular ones.
         pdf=verified_pdf(kind,iso) if not re.search(r"edi[cç][aã]o extra|extraordin[aá]ria",local,re.I) else ""
