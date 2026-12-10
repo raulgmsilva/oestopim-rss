@@ -19,7 +19,8 @@ FEEDS={
 "stj_noticias":"https://res.stj.jus.br/hrestp-c-portalp/RSS.xml",
 "stj_pesquisa_pronta":"https://scon.stj.jus.br/SCON/PesquisaProntaFeed",
 "stj_teses":"https://scon.stj.jus.br/SCON/JurisprudenciaEmTesesFeed",
-"stj_informativo":"https://processo.stj.jus.br/jurisprudencia/externo/InformativoFeed"}
+"stj_informativo":"https://processo.stj.jus.br/jurisprudencia/externo/InformativoFeed",
+"trf5_rss":"https://www4.trf5.jus.br/comunicacao-social/rss"}
 CATALOGS={
 "stj_dados":"https://dadosabertos.web.stj.jus.br/api/3/action/package_list",
 "tse_dados":"https://dadosabertos.tse.jus.br/api/3/action/package_list"}
@@ -29,6 +30,8 @@ TRT6=("compras","licitacoes","dispensa-e-inexigibilidade","convenios-e-congenere
 "despesas-repasses-e-receitas","acompanhamento-da-execucao-orcamentaria")
 PAGES={
 "stf":("https://noticias.stf.jus.br/",r"/postsnoticias/[^/]+/?$"),
+"stj_portal":("https://www.stj.jus.br/sites/portalp/Comunicacao/Ultimas-noticias",r"/Comunicacao/Noticias/"),
+"tst":("https://www.tst.jus.br/noticias",r"/-/[^/]+"),
 "cnj":("https://www.cnj.jus.br/agencia-cnj/",None),
 "tse":("https://www.tse.jus.br/administracao/sala-de-imprensa",r"/comunicacao/noticias/20\d\d/"),
 "tjpe":("https://portal.tjpe.jus.br/web/portal/comunicacao/ultimas-noticias",r"/-/[^/]+"),
@@ -45,23 +48,43 @@ def official(url):
 def raw(url,accept):
     if not official(url):raise ValueError("unapproved source")
     with requests.get(url,headers={"User-Agent":UA,"Accept":accept},timeout=(7,15),stream=True,allow_redirects=False) as r:
-        if r.status_code!=200:raise ValueError("HTTP "+str(r.status_code)+"; redirect/denial not bypassed")
+        if r.is_redirect:return None,urljoin(url,r.headers.get("Location",""))
+        if r.status_code!=200:raise ValueError("HTTP "+str(r.status_code)+"; denied or unavailable")
         data=bytearray()
         for b in r.iter_content(65536):
             data.extend(b)
             if len(data)>4_000_000:raise ValueError("response exceeds limit")
-        return bytes(data)
-@lru_cache(maxsize=32)
+        return bytes(data),None
+def institution(url):
+    p=urlsplit(url)
+    return ".".join((p.hostname or "").split(".")[-3:])
+@lru_cache(maxsize=64)
 def robots(origin):
-    try:b=raw(origin+"/robots.txt","text/plain")
-    except ValueError as ex:
-        if str(ex).startswith("HTTP 404;"):return None
-        raise
-    p=RobotFileParser();p.parse(b.decode("utf-8",errors="replace").splitlines());return p
+    try:
+        u=origin+"/robots.txt"
+        for _ in range(3):
+            b,target=raw(u,"text/plain")
+            if not target:break
+            if not official(target) or institution(target)!=institution(u):raise ValueError("unverified robots redirect")
+            u=target
+        else:raise ValueError("robots redirect limit")
+        p=RobotFileParser();p.parse(b.decode("utf-8",errors="replace").splitlines());return p,None
+    except Exception as e:
+        if str(e).startswith("HTTP 404;"):return None,None
+        # Cache transport errors as well as successful policies to avoid repeated
+        # requests to an unavailable host within this run.
+        return None,str(e)[:200]
 def get(url,accept):
-    p=urlsplit(url);rules=robots(p.scheme+"://"+p.netloc)
-    if rules and not rules.can_fetch(UA,url):raise PermissionError("robots restricted")
-    return raw(url,accept)
+    start=url
+    for _ in range(4):
+        if not official(url) or institution(start)!=institution(url):raise ValueError("unapproved redirect")
+        p=urlsplit(url);rules,error=robots(p.scheme+"://"+p.netloc)
+        if error:raise ValueError("robots unavailable: "+error)
+        if rules and not rules.can_fetch(UA,url):raise PermissionError("robots restricted")
+        data,target=raw(url,accept)
+        if not target:return data
+        url=target
+    raise ValueError("redirect limit")
 def clean(s):return " ".join(str(s or "").split())[:220]
 def feed(url):
     f=feedparser.parse(get(url,"application/rss+xml, application/xml, text/xml"))
@@ -112,6 +135,9 @@ def main():
     specs += [("trt6_"+k,"https://www.trt6.jus.br/portal/rest/transparencia/"+k+"?page=0","transparency",None) for k in TRT6]
     specs += [(k,v[0],"page",v[1]) for k,v in PAGES.items()]
     # Keep TRT6 sequential; parallelize only independent institutions.
+    import sys
+    if "--trt6-only" in sys.argv:specs=[s for s in specs if s[2]=="transparency" or s[0]=="trt6"]
+    elif "--exclude-trt6" in sys.argv:specs=[s for s in specs if s[2]!="transparency" and s[0]!="trt6"]
     trt=[s for s in specs if s[2]=="transparency"]
     other=[s for s in specs if s[2]!="transparency"]
     def trt_batch():return [probe(s) for s in trt]
