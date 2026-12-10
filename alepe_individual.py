@@ -10,7 +10,9 @@ import sync as core
 NOW=dt.datetime.now(dt.timezone.utc)
 TODAY=NOW.astimezone(dt.timezone(dt.timedelta(hours=-3))).date()
 BASE="https://dadosabertos.alepe.pe.gov.br/api/v1/proposicoes/"
-TYPES={"projetos":"Projeto","requerimentos":"Requerimento"}
+TYPES={"projetos":"Projeto"}
+def is_bill(r):
+    return clean(r.get("tipo")).upper().startswith("PROJETO DE LEI ")
 def clean(v):
     return " ".join(BeautifulSoup(html.unescape(str(v or "")),"html.parser").get_text(" ",strip=True).split())
 def date(v):
@@ -120,6 +122,7 @@ def main():
         d=ds[k]
         if d["status"]!="ok" or len(d["rows"])!=d["sourceCount"]:raise ValueError("snapshot incomplete "+k)
         for r in d["rows"]:
+            if not is_bill(r):continue
             try:slug,n,y=record_id(k,r)
             except ValueError:continue
             source[slug]={"kind":k,"number":n,"year":y,"date":r.get("datapublicacao"),"docid":r.get("docid"),
