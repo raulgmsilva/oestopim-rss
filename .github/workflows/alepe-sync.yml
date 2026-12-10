@@ -8,7 +8,7 @@ on:
       - alepe_sync.py
       - .github/workflows/alepe-sync.yml
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: estopim-alepe-specialized
   cancel-in-progress: false
@@ -48,6 +48,22 @@ jobs:
         with:
           path: .alepe-cache
           key: alepe-public-v1-${{ github.run_id }}
+      - name: Export public dashboard data
+        if: always() && hashFiles('alepe-report.json') != ''
+        run: |
+          python legislative_public.py state
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add legislative-state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update state legislative public snapshot"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
