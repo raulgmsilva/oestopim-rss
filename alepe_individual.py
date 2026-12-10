@@ -113,64 +113,62 @@ def render(k,r,observed):
     nodes.extend(analysis(k,subtype,ementa,restricted,authors))
     return slug,title,lead,nodes,url,restricted
 def main():
+    """Publish only independently researched editorial drafts, not templates."""
     report=json.loads(Path("legislative-state.json").read_text(encoding="utf-8"))
-    ds=report["datasets"];items=[];bad=[]
+    ds=report["datasets"];source={}
     for k in TYPES:
         d=ds[k]
         if d["status"]!="ok" or len(d["rows"])!=d["sourceCount"]:raise ValueError("snapshot incomplete "+k)
-        age=NOW-dt.datetime.fromisoformat(d["observedAt"])
-        if age>dt.timedelta(days=2) or age<dt.timedelta(minutes=-10):raise ValueError("snapshot stale "+k)
         for r in d["rows"]:
-            try:
-                entry=render(k,r,d["observedAt"])
-                items.append((date(r.get("datapublicacao")),k,r,entry,d["observedAt"]))
-            except Exception as e:bad.append({"kind":k,"docid":r.get("docid"),"reason":str(e)[:150]})
-    items.sort(key=lambda i:(i[0] or dt.date.min,int(i[2]["numero"])),reverse=True)
-    cats=core.api("GET","blog/v3/categories?paging.limit=100")["categories"]
-    ids=[c["id"] for c in cats if c.get("language")=="pt" and c.get("label") in ("Política","Pernambuco","Notícias")]
-    if not ids:raise ValueError("category unavailable")
+            try:slug,n,y=record_id(k,r)
+            except ValueError:continue
+            source[slug]={"kind":k,"number":n,"year":y,"date":r.get("datapublicacao"),"docid":r.get("docid"),
+                "url":BASE+k+"/?"+urlencode({"numero":n,"ano":y,"formato":"xml"})}
     live=list(core.pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
     drafts=list(core.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
-    known={p.get("slug") or p.get("seoSlug") for p in live+drafts}
-    # A previous standalone story may already be linked to this specific
-    # proposition. Do not duplicate its direct source identity.
-    linked=set()
-    for p in live+drafts:
-        u=core.original_source(p.get("richContent",{}).get("nodes",[]))
-        if u.startswith(BASE) and "numero=" in u and "ano=" in u:
-            from urllib.parse import urlsplit,parse_qs
-            x=urlsplit(u);q=parse_qs(x.query)
-            linked.add((x.path.strip("/").split("/")[-1],q.get("numero",[""])[0],q.get("ano",[""])[0]))
-    limit=min(50,max(1,int(os.environ.get("ALEPE_BATCH_SIZE","30"))))
+    live_by={p.get("slug") or p.get("seoSlug"):p for p in live}
+    draft_by={p.get("slug") or p.get("seoSlug"):p for p in drafts}
+    marker="Apuração editorial: análise legislativa documentada"
+    def reviewed(p):
+        return p and any(core.plain_node(n)==marker for n in p.get("richContent",{}).get("nodes",[]))
+    queue=[];results=[];bad=[]
+    for slug,rec in source.items():
+        p=live_by.get(slug);d=draft_by.get(slug)
+        if reviewed(p):continue
+        queue.append({"slug":slug,**rec,"existingPostId":p.get("id") if p else None,"draftId":d.get("id") if d else None,"state":"ready_draft" if reviewed(d) else "research_required"})
+    queue.sort(key=lambda x:(x["state"]!="ready_draft",-(date(x["date"]) or dt.date.min).toordinal(),-int(x["number"])))
+    limit=min(30,max(1,int(os.environ.get("ALEPE_BATCH_SIZE","30"))))
     if os.environ.get("ENABLE_PUBLISH")!="true":raise ValueError("publishing disabled")
-    results=[];skipped=0;started=time.monotonic()
-    for d,k,r,entry,observed in items:
-        slug,title,lead,nodes,url,restricted=entry
-        if slug in known or (k,str(r["numero"]),str(r["ano"])) in linked:skipped+=1;continue
-        if len(results)>=limit or time.monotonic()-started>540:break
+    for item in queue:
+        if len(results)>=limit:break
+        if item["state"]!="ready_draft":continue
+        slug=item["slug"];d=draft_by[slug];nodes=d.get("richContent",{}).get("nodes",[]);pid=d["id"]
         try:
-            u,credit,_=core.search_commons(title)
-            cover=core.media(u,"IMAGE")["id"]
+            if not d.get("title") or not core.cover_id(d):raise ValueError("reviewed draft missing cover/title")
+            text=[core.plain_node(n) for n in nodes]
+            head=text.index(core.CREDITS_HEADING)
+            body=[x for x in text[:head] if len(x)>=80]
+            if len(body)<5 or sum(map(len,body))<1000:raise ValueError("analysis insufficient")
+            if core.original_source(nodes)!=item["url"]:raise ValueError("official proposition identity missing")
+            if not any(x.startswith("Imagem de capa: ") and len(x)>40 for x in text[head:]):raise ValueError("cover attribution missing")
+            links={u for n in nodes for u in core.node_links(n)}
+            if len({u for u in links if u.startswith("https://") and "oestopim.com.br" not in u})<2:raise ValueError("independent supporting source missing")
+            p=live_by.get(slug)
+            if p and p.get("id")!=pid:raise ValueError("draft would duplicate existing post")
+            # Publishing through shared gateway runs complete cover check.
+            payload={"id":pid,"memberId":d["memberId"],"title":d["title"],"excerpt":d.get("excerpt",""),"richContent":d["richContent"],"media":d["media"],"categoryIds":d.get("categoryIds",[])}
+            core.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":payload,"action":"UPDATE_PUBLISH"})
+            saved=core.verify_body(pid,nodes)
+            if saved.get("slug")!=slug or core.cover_id(saved)!=core.cover_id(d):raise RuntimeError("published identity/cover mismatch")
+            results.append({"id":pid,"slug":slug,"updated":bool(p)})
+            print("ALEPE ANALYSIS VERIFIED",pid,slug,flush=True)
         except Exception as e:
-            bad.append({"kind":k,"docid":r["docid"],"reason":"capa temática única indisponível: "+str(e)[:100]});continue
-        nodes.extend([core.para(core.CREDITS_HEADING),core.para("Produção: O Estopim — análise legislativa"),core.para("Data original do registro: "+(d.strftime("%d/%m/%Y") if d else "não informada na listagem oficial")),core.para("Consulta à listagem: "+observed),core.para("Imagem de capa: "+credit),core.para("Fonte e matéria original: proposição oficial da Alepe",url)])
-        post={"title":title,"memberId":core.AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":dt.datetime.now(dt.timezone.utc).isoformat(),"excerpt":cut(lead,450),"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":cover}},"displayed":True,"custom":True}}
-        try:
-            created=core.api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
-            saved=core.verify_body(created["id"],nodes)
-            if saved.get("slug")!=slug or core.cover_id(saved)!=cover or not set(ids).issubset(saved.get("categoryIds",[])):raise RuntimeError("verification mismatch")
-            known.add(slug)
-            results.append({"id":created["id"],"slug":slug,"kind":k,"number":r["numero"],"year":r["ano"],"metadataOnly":restricted})
-            print("ALEPE INDIVIDUAL VERIFIED",created["id"],slug,flush=True)
-        except Exception as e:
-            bad.append({"kind":k,"docid":r["docid"],"reason":str(e)[:160]})
-            # Stop after an ambiguous publication failure; next run reconciles
-            # Wix slugs before retrying instead of creating duplicates.
-            print("ALEPE INDIVIDUAL ERROR",str(e)[:180],flush=True)
-            if isinstance(e,ValueError) and "Capa" in str(e):continue
-            break
-    covered=sum(1 for _,k,r,e,_ in items if e[0] in known or (k,str(r["numero"]),str(r["ano"])) in linked)
-    summary={"checkedAt":NOW.isoformat(),"sourceRecords":sum(len(ds[k]["rows"]) for k in TYPES),"eligible":len(items),"covered":covered,"published":results,"pending":len(items)-covered,"issues":bad}
+            bad.append({"id":pid,"slug":slug,"reason":str(e)[:200]})
+            print("ALEPE ANALYSIS DEFERRED",slug,str(e)[:200],flush=True)
+            if "Auditoria de capas" in str(e) or isinstance(e,RuntimeError):break
+    done={x["slug"] for x in results}
+    remaining=[x for x in queue if x["slug"] not in done]
+    summary={"checkedAt":NOW.isoformat(),"sourceRecords":len(source),"reviewedPublished":len(source)-len(queue)+len(results),"published":results,"pending":len(remaining),"issues":bad,"queue":remaining}
     Path("alepe-individual-report.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("ALEPE INDIVIDUAL SUMMARY",json.dumps({k:v for k,v in summary.items() if k not in ("published","issues")}|{"publishedCount":len(results),"issuesCount":len(bad)}),flush=True)
+    print("ALEPE ANALYSIS SUMMARY",json.dumps({k:v for k,v in summary.items() if k not in ("published","issues","queue")}|{"publishedCount":len(results),"issuesCount":len(bad)}),flush=True)
 if __name__=="__main__":main()
