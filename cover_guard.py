@@ -52,19 +52,20 @@ def fingerprint(mid):
         return {"sha":hashlib.sha256(normalized.tobytes()).hexdigest(),"dhash":f"{bits:016x}"}
 def similar(a,b,threshold=4):
     return a["sha"]==b["sha"] or (int(a["dhash"],16)^int(b["dhash"],16)).bit_count()<=threshold
-def archive(core):
+def archive(core,alepe_ids=None):
     out={}
     for path,key in (("blog/v3/posts/query","posts"),("blog/v3/draft-posts/query","draftPosts")):
         for p in core.pages(path,key):
             mid=media_id(p)
+            if alepe_ids is not None and alepe_cover(p):alepe_ids.add(p["id"])
             if mid:out.setdefault(mid,set()).add(p["id"])
     return out
 class Guard:
     def __init__(self,core):
-        self.core=core;self.owners=archive(core);self.index=load()
+        self.core=core;self.alepe_ids=set();self.owners=archive(core,self.alepe_ids);self.index=load()
     def check(self,post,*,reserve=True,strict=False):
         mid=media_id(post);pid=post.get("id")
-        strict=strict or alepe_cover(post)
+        strict=strict or alepe_cover(post) or pid in self.alepe_ids
         if not mid:raise CoverPending("Capa não confirmada")
         if strict:assert_ready(self.core,mid)
         others={k for k,v in self.owners.items() if v-{pid}}
