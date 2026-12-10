@@ -8,7 +8,66 @@ import sync as C
 from cover_guard import archive,load,similar
 BROKEN="9999c9_4f3e14a17f214a8c8bf31ad12d77cad9~mv2.avif"
 BROKEN_POST="757fb388-65f1-4cc6-be49-8983600e5c24"
+from functools import lru_cache
+from urllib.parse import urlsplit
+from urllib.robotparser import RobotFileParser
+from bs4 import BeautifulSoup
+UA="O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"
+@lru_cache(maxsize=32)
+def allowed(origin):
+    r=C.public_get(origin+"/robots.txt",headers={"User-Agent":UA},timeout=10)
+    if r.status_code==404:return None
+    r.raise_for_status()
+    p=RobotFileParser();p.parse(r.text.splitlines());return p
+def licensed_flickr(page,expected):
+    p=urlsplit(page)
+    if p.scheme!="https" or p.hostname not in ("www.flickr.com","flickr.com") or not re.fullmatch(r"/photos/[^/]+/\d+/?",p.path):return None
+    rules=allowed(p.scheme+"://"+p.netloc)
+    if rules and not rules.can_fetch(UA,page):return None
+    r=C.public_get(page,headers={"User-Agent":UA},timeout=12);r.raise_for_status()
+    soup=BeautifulSoup(r.text,"html.parser")
+    # Require the item's actual license, not a generic site footer.
+    lic=None
+    for a in soup.select('a[href*="creativecommons.org/licenses/"],a[href*="creativecommons.org/publicdomain/"]'):
+        if not (a.get("rel") and "license" in a.get("rel",[]) or re.search(r"some rights reserved|creative commons|public domain",a.get_text(" ",strip=True),re.I) or "license" in str(a.get("class",[])).lower()):continue
+        u=a.get("href","")
+        m=re.match(r"^https?://creativecommons\.org/(licenses/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)|publicdomain/(zero|mark)/1\.0)(?:/|$)",u)
+        if m:lic="https://creativecommons.org/"+m.group(1)+"/";break
+    if not lic or lic.rstrip("/")!=expected.rstrip("/"):return None
+    og=soup.select_one('meta[property="og:image"]')
+    if not og:return None
+    u=og.get("content","")
+    if urlsplit(u).scheme!="https" or urlsplit(u).hostname not in ("live.staticflickr.com","farm1.staticflickr.com","farm2.staticflickr.com","farm3.staticflickr.com","farm4.staticflickr.com","farm5.staticflickr.com","farm6.staticflickr.com","farm8.staticflickr.com","farm9.staticflickr.com"):return None
+    # The photo identifier must match the source landing page.
+    if p.path.strip("/").split("/")[-1] not in urlsplit(u).path:return None
+    return u,lic
+@lru_cache(maxsize=128)
+def openverse(q):
+    r=C.public_get("https://api.openverse.org/v1/images/",params={"q":q,"license_type":"commercial","category":"photograph","source":"flickr","page_size":20},headers={"User-Agent":UA},timeout=15)
+    r.raise_for_status()
+    return r.json().get("results",[])
+def alternate_photos(q,required,exact):
+    for x in openverse(q):
+        name=str(x.get("title",""));author=str(x.get("creator") or "")
+        page=x.get("foreign_landing_url","");lic=x.get("license_url","")
+        if not name or not author or x.get("mature") or x.get("source")!="flickr":continue
+        if not re.fullmatch(r"https://creativecommons\.org/(licenses/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)|publicdomain/(zero|mark)/1\.0)/?",lic):continue
+        if x.get("width") and x["width"]<800 or x.get("height") and x["height"]<450:continue
+        md=C.norm(name+" "+str(x.get("description") or ""))
+        if exact:
+            if not set(required).issubset(set(md.split())):continue
+            if len(required)>1 and not re.search(r"\b"+re.escape(" ".join(required))+r"\b",md):continue
+        elif len(set(required)&set(md.split()))<max(3,(len(required)+1)//2):continue
+        if re.search(r"\b(logo|logotipo|brasao|flag|bandeira|mapa|screenshot|icon)\b",C.norm(name)):continue
+        try:verified=licensed_flickr(page,lic)
+        except Exception as e:
+            if "429" in str(e) or "403" in str(e):raise
+            continue
+        if verified:
+            u,license_url=verified
+            yield u,f"Fotografia de arquivo — {name}. Não representa necessariamente o fato noticiado. Autor: {author}. Fonte: {page}. Licença: {license_url}."
 def candidates(p,d):
+
     from urllib.parse import urlsplit
     from bs4 import BeautifulSoup
     import hashlib
@@ -66,6 +125,13 @@ def candidates(p,d):
     if legislative and not any(q=="Assembleia Legislativa de Pernambuco" for q,_,_ in queries):
         queries.append(("Assembleia Legislativa de Pernambuco",["assembleia","legislativa","pernambuco"],True))
     for q,required,exact in list(dict.fromkeys((q,tuple(r),e) for q,r,e in queries))[:3]:
+        # Independent image catalog and original Flickr license, not a proxy
+        # for a Wikimedia download that returned a rate limit.
+        try:
+            yield from alternate_photos(q,required,exact)
+        except Exception as e:
+            if "429" in str(e):raise
+            if "403" in str(e):pass
         r=C.public_get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":40,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"},timeout=15)
         r.raise_for_status()
         for item in r.json().get("query",{}).get("pages",[]):
