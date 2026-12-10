@@ -7,6 +7,7 @@ on:
     paths:
       - international_sync.py
       - .github/workflows/international-sync.yml
+      - international-refresh.txt
 permissions:
   contents: read
 concurrency:
