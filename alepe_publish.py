@@ -7,7 +7,7 @@ import sync as core
 from bs4 import BeautifulSoup
 NOW=dt.datetime.now(dt.timezone.utc)
 LOCAL=NOW.astimezone(dt.timezone(dt.timedelta(hours=-3)))
-KEYS={"projetos":"projetos","indicacoes":"indicações","requerimentos":"requerimentos"}
+KEYS={"projetos":"projetos de lei"}
 def parse_date(s):
     try:return dt.datetime.strptime(s,"%d/%m/%Y").date()
     except (ValueError,TypeError):return None
@@ -23,6 +23,7 @@ def main():
         if age>dt.timedelta(hours=8) or age<dt.timedelta(minutes=-10):raise ValueError("snapshot not fresh")
         records={}
         for r in d["rows"]:
+            if not str(r.get("tipo","")).strip().upper().startswith("PROJETO DE LEI "):continue
             date=parse_date(r.get("datapublicacao"))
             if not date or not LOCAL.date()-dt.timedelta(days=9)<=date<=LOCAL.date():continue
             if not str(r.get("docid","")).isdigit() or not str(r.get("numero","")).isdigit() or not str(r.get("ano","")).isdigit():raise ValueError("invalid proposition identifier")
@@ -51,7 +52,7 @@ def main():
     if not ids:raise ValueError("destination categories unavailable")
     counts=", ".join(f"{len(rows[k])} {KEYS[k]}" for k in KEYS)
     lead=f"Levantamento automático do O Estopim na API oficial da Assembleia Legislativa de Pernambuco identificou {counts} com data de publicação entre {day(first)} e {day(last)}. Os números correspondem às listagens consultadas, não a votações concluídas."
-    nodes=[core.para(lead),core.para("O recorte considera os registros únicos identificados nas três bases de proposições, dentro dos dez dias corridos anteriores à consulta. A data mais recente encontrada nas listagens foi "+day(last)+". A data de coleta não deve ser confundida com a data de publicação da proposição.")]
+    nodes=[core.para(lead),core.para("O recorte considera os registros únicos identificados na base de projetos de lei, dentro dos dez dias corridos anteriores à consulta. A data mais recente encontrada nas listagens foi "+day(last)+". A data de coleta não deve ser confundida com a data de publicação da proposição.")]
     for k,v in rows.items():
         by=Counter(date for date,r in v)
         if not v:continue
@@ -61,7 +62,7 @@ def main():
             subjects=Counter(BeautifulSoup(html.unescape(str(r.get("subtipo",""))),"html.parser").get_text(" ",strip=True) for _,r in v if r.get("subtipo"))
             if subjects:
                 nodes.append(core.para("Entre os assuntos classificados pela própria Assembleia, os mais frequentes foram "+ "; ".join(f"{s} ({n})" for s,n in subjects.most_common(5))+"."))
-    nodes.append(core.para("Projetos, indicações e requerimentos têm finalidades diferentes. A presença de um item no cadastro não permite concluir que a matéria tenha sido aprovada, sancionada ou executada. Para acompanhar a tramitação individual, é necessário consultar os atos e documentos oficiais correspondentes."))
+    nodes.append(core.para("A presença de um projeto de lei no cadastro não permite concluir que a matéria tenha sido aprovada, sancionada ou executada. Para acompanhar a tramitação individual, é necessário consultar os atos e documentos oficiais correspondentes."))
     nodes.append(core.para("O leitor pode pesquisar as listagens no Monitor Legislativo da editoria Política do O Estopim. O boletim é gerado a partir dos dados oficiais, sem reproduzir matérias da assessoria de imprensa."))
     choices=[("Assembleia Legislativa de Pernambuco, Recife, Brasil.jpg","Palácio Joaquim Nabuco, sede histórica da Assembleia Legislativa de Pernambuco"),("Assembleia Legislativa de Pernambuco02.jpg","Edifício da Assembleia Legislativa de Pernambuco em fotografia de arquivo")]
     cover=None
