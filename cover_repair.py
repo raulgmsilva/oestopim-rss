@@ -70,10 +70,12 @@ def alternate_photos(q,required,exact):
         if verified:
             u,license_url=verified
             yield u,f"Fotografia de arquivo — {name}. Não representa necessariamente o fato noticiado. Autor: {author}. Fonte: {page}. Licença: {license_url}."
+COMMONS_COOLDOWN=False
 CURATED={
     "alepe-api-requerimentos-2026-5657-15212":("https://live.staticflickr.com/65535/52486262879_ee469f39a3.jpg","Fotografia de arquivo da Assembleia Legislativa de Pernambuco, publicada em 2022; não retrata a reunião de dezembro de 2026. Foto: Assessoria de Comunicação do MPPE. Fonte: https://www.flickr.com/photos/mppe/52486262879. Licença: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/).")
 }
 def candidates(p,d):
+    global COMMONS_COOLDOWN
     if p.get("slug") in CURATED:yield CURATED[p["slug"]]
 
     from urllib.parse import urlsplit
@@ -140,7 +142,11 @@ def candidates(p,d):
         except Exception as e:
             if "429" in str(e):raise
             if "403" in str(e):pass
+        if COMMONS_COOLDOWN:continue
         r=C.public_get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":40,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"},timeout=15)
+        if r.status_code==429:
+            COMMONS_COOLDOWN=True
+            continue
         r.raise_for_status()
         for item in r.json().get("query",{}).get("pages",[]):
             info=(item.get("imageinfo") or [{}])[0];meta=info.get("extmetadata",{})
@@ -162,6 +168,7 @@ def candidates(p,d):
                 if not any(re.search(r"\b"+re.escape(a+" "+b)+r"\b",md) for a,b in zip(required,required[1:])):continue
             yield u,f"Fotografia de arquivo/ilustrativa — {desc}. Não representa necessariamente o fato noticiado. Autor: {author}. Fonte: {page}. Licença: {name} ({lic})."
 def repair(p):
+    global COMMONS_COOLDOWN
     pid=p["id"]
     if p.get("hasUnpublishedChanges") is not False:raise ValueError("unpublished editorial changes")
     old=C.cover_id(p)
@@ -174,6 +181,7 @@ def repair(p):
     seen=set();new=None;credit=None;last=None
     for u,attribution in candidates(p,d):
         if u in seen:continue
+        if COMMONS_COOLDOWN and urlsplit(u).hostname=="upload.wikimedia.org":continue
         seen.add(u)
         if len(seen)>8:break
         try:
@@ -183,6 +191,9 @@ def repair(p):
             new,credit=candidate,attribution;break
         except Exception as e:
             last=e
+            if "429" in str(e) and urlsplit(u).hostname=="upload.wikimedia.org":
+                COMMONS_COOLDOWN=True
+                continue
             if "429" in str(e) or "Auditoria de capas" in str(e):raise
             continue
     if not new:raise ValueError("Nenhuma fotografia licenciada inédita e pertinente: "+str(last or "sem candidatos")[:120])
