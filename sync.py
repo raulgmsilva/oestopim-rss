@@ -41,7 +41,20 @@ KEY=os.environ.get("WIX_API_KEY","")
 if not KEY: raise SystemExit("WIX_API_KEY ausente")
 w=requests.Session()
 w.headers.update({"Authorization":KEY,"wix-site-id":SITE,"Content-Type":"application/json"})
+_editorial_index=None
 def api(method,path,body=None):
+    global _editorial_index
+    # All importers share this publication gateway, including DOE originals.
+    if method=="POST" and path.rstrip("/")=="blog/v3/draft-posts" and isinstance(body,dict) and body.get("publish") is True:
+        import editorial_links as EL
+        post=body.get("draftPost",{})
+        rich=post.get("richContent",{})
+        nodes=rich.get("nodes")
+        if isinstance(nodes,list):
+            if _editorial_index is None:_editorial_index=EL.load_archive(api)
+            linked,count=EL.enrich(nodes,post.get("title",""),_editorial_index,post.get("seoSlug",""))
+            nodes[:]=linked
+            logging.info("HIPERLINKS pré-publicação | %d novos | %s",count,post.get("title",""))
     r=w.request(method,"https://www.wixapis.com/"+path,json=body,timeout=40)
     if not r.ok: raise RuntimeError(f"Wix {method} {path.split('?')[0]}: HTTP {r.status_code}")
     return r.json()
@@ -941,6 +954,9 @@ def verify_content(post,expected):
         return [n.get("imageData",{}).get("image",{}).get("src",{}).get("id") for n in nodes if n.get("type")=="IMAGE"]
     if image_ids(saved)!=image_ids(expected):
         raise RuntimeError("Fotografias internas não confirmadas no Wix")
+    import editorial_links as EL
+    if EL.editorial_links(expected)-EL.editorial_links(saved):
+        raise RuntimeError("Hiperlinks editoriais não confirmados no Wix")
 def verify_body(id,expected):
     p=api("GET","blog/v3/posts/"+id+"?fieldsets=RICH_CONTENT")["post"]
     verify_content(p,expected)
