@@ -111,6 +111,9 @@ def entries(prefix):
         if not e.get("published_parsed") and not e.get("updated_parsed"):
             try:metadata_date(prefix,e)
             except Exception as ex:logging.warning("Data original indisponível | %s | %s",prefix,str(ex)[:120])
+    es.sort(key=lambda e:tuple(e.get("published_parsed") or e.get("updated_parsed") or (0,)*9),reverse=True)
+    dates=[e.get("published_parsed") or e.get("updated_parsed") for e in es]
+    logging.info("INTERNATIONAL FEED | %s | entries=%d | recent=%d | undated=%d | newest=%s",prefix,len(es),sum(recent(e) for e in es),sum(not d for d in dates),max((tuple(d[:6]) for d in dates if d),default=None))
     return es
 def text(n):return L.text(n)
 def norm(s):return L.norm(s)
@@ -171,9 +174,15 @@ def obtain(prefix,e):
             raise L.Skip("Não é notícia da edição portuguesa da ONU")
         # Use the dedicated Drupal editorial body, never the whole page or a feed summary.
         body=None
+        # The production diagnostic confirmed this exact Drupal block. The
+        # page-level layout may have sidebar-related classes, so constrain
+        # to main and the dedicated body rather than reject all ancestors.
+        official=doc.select("main .block-views-block-content-fields-block-body .field--name-field-text-column.field--type-text-long")
+        if len(official)==1 and len(official[0].select("p"))>=3 and len(text(official[0]))>=450:
+            body=official[0]
         # Drupal deployments expose different semantic field names. Reject
         # ambiguous matches, summaries, navigation and short excerpts.
-        for selector in (".block-views-block-content-fields-block-body .field--name-field-text-column.field--type-text-long","main .view-display-id-block_body .field--name-field-text-column",'[itemprop="articleBody"]',".field--name-field-news-story-body",".field--name-field-story-body",".field--name-field-body",".field--name-body",".field-name-body",".field-name-field-news-story-body",".news-story-body",".story-body","article .article-body","article .node__content .field--type-text-long"):
+        for selector in (() if body is not None else (".block-views-block-content-fields-block-body .field--name-field-text-column.field--type-text-long","main .view-display-id-block_body .field--name-field-text-column",'[itemprop="articleBody"]',".field--name-field-news-story-body",".field--name-field-story-body",".field--name-field-body",".field--name-body",".field-name-body",".field-name-field-news-story-body",".news-story-body",".story-body","article .article-body","article .node__content .field--type-text-long")):
             matches=[n for n in doc.select(selector) if len(n.select("p"))>=3 and len(text(n))>=450 and not n.find_parent(class_=re.compile("related|sidebar|summary|teaser|recommend",re.I))]
             if len(matches)==1:
                 body=matches[0];break
@@ -216,6 +225,8 @@ def obtain(prefix,e):
     body=BeautifulSoup(str(body),"html.parser")
     for tag in body.select("script,style,noscript"):tag.decompose()
     if re.search(r"\b(republicacao proibida|reproducao proibida|all rights reserved|noncommercial|nao comercial|originalmente publicado em|republicado de|republished from)\b",norm(text(body))):raise L.Skip("Material com restrição ou origem de parceiro")
+    # Preserve the original body. Only supported audio is extracted below;
+    # embedded video remains pending rather than silently dropping content.
     if body.select_one("iframe,video,object,embed,.wp-block-embed"):raise L.Skip("Multimídia não representável integralmente")
     # Original article figures with explicit publisher-supplied captions/credits.
     # Only current story photos: explicitly associated hero metadata or article body.
@@ -262,6 +273,7 @@ def translate(s):
     if not s.strip():return s
     if not re.search(r"[A-Za-z]",s):return s
     logging.getLogger("argostranslate").setLevel(logging.WARNING)
+    logging.getLogger("argostranslate.utils").setLevel(logging.WARNING)
     out=translator().translate(s.strip()).strip()
     if not out or len(out)<len(s.strip())*.40:raise L.Skip("Tradução incompleta")
     # Fail closed on obvious numeric loss or addition; allow decimal separators.
