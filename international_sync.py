@@ -173,7 +173,7 @@ def obtain(prefix,e):
         body=None
         # Drupal deployments expose different semantic field names. Reject
         # ambiguous matches, summaries, navigation and short excerpts.
-        for selector in ('[itemprop="articleBody"]',".field--name-field-news-story-body",".field--name-field-story-body",".field--name-field-body",".field--name-body",".field-name-body",".field-name-field-news-story-body",".news-story-body",".story-body","article .article-body","article .node__content .field--type-text-long"):
+        for selector in (".block-views-block-content-fields-block-body .field--name-field-text-column.field--type-text-long","main .view-display-id-block_body .field--name-field-text-column",'[itemprop="articleBody"]',".field--name-field-news-story-body",".field--name-field-story-body",".field--name-field-body",".field--name-body",".field-name-body",".field-name-field-news-story-body",".news-story-body",".story-body","article .article-body","article .node__content .field--type-text-long"):
             matches=[n for n in doc.select(selector) if len(n.select("p"))>=3 and len(text(n))>=450 and not n.find_parent(class_=re.compile("related|sidebar|summary|teaser|recommend",re.I))]
             if len(matches)==1:
                 body=matches[0];break
