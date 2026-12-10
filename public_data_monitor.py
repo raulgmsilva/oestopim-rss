@@ -27,7 +27,7 @@ SOURCES=[
     for kind in ("projetos","indicacoes","requerimentos")
 ]
 SOURCES += [
-    ("alepe_parlamentares",ALEPE+"parlamentares",{"formato":"json"},"json"),
+    ("alepe_parlamentares",ALEPE+"parlamentares/",{"formato":"json"},"json"),
     ("alepe_licitacoes",ALEPE+"licitacoes/",{"ano":YEAR,"formato":"json"},"json"),
     ("alepe_contratos",ALEPE+"contratos/",{"ano":YEAR,"formato":"json"},"json"),
     ("camara_proposicoes",CAMARA+"proposicoes",{"dataInicio":START.isoformat(),"dataFim":END.isoformat(),"ordem":"DESC","ordenarPor":"id","itens":100},"json"),
@@ -190,6 +190,69 @@ def alepe_news():
         return dict(base,status="ok",count=len(leads),latest=leads[0]["dataPublicacao"],leads=leads[:15])
     except Exception as exc:return dict(base,status="error",error=str(exc)[:240],count=0,leads=[])
 
+# Alternate official financial sources. They do not replace the ALEPE
+# legislative API and are never reported as a successful ALEPE API call.
+ALEPE_CNPJ="11426103000134"
+TCE="https://sistemas.tce.pe.gov.br/DadosAbertos/"
+TCE_CODE="778"
+def fiscal_alternatives():
+    start=(END-dt.timedelta(days=30)).strftime("%Y%m%d")
+    return [
+        ("alepe_pncp_contratos",PNCP+"contratos",{"dataInicial":start,"dataFinal":END.strftime("%Y%m%d"),"cnpjOrgao":ALEPE_CNPJ,"pagina":1,"tamanhoPagina":100},"json"),
+        ("alepe_tce_contratos",TCE+"Contratos!json",{"CodigoUG":TCE_CODE,"AnoContrato":YEAR,"Esfera":"E"},"json"),
+        ("alepe_tce_licitacoes",TCE+"LicitacoesDetalhes!json",{"CODIGOUG":TCE_CODE,"ANOMODALIDADE":YEAR},"json"),
+    ]
+FISCAL_FIELDS={"numerocontrolepncp","numerocontrolepncpcompra","numerocontratoempenho","objetocontrato","valorglobal","valorinicial","dataassinatura","datapublicacaopncp","dataatualizacao","datavigenciainicio","datavigenciafim","sequencialcontrato","anocontrato","numerocontrato","tipoprocesso","anoprocesso","objeto","vigencia","valor","estagio","situacao","siglaug","codigoug","codigoefiscoug","codigocontrato","codigopl","linkarquivo","ug","unidadegestora","unidadeorcamentaria","nomemodalidade","codigomodalidade","anomodalidade","situacaolicitacao","estagiolicitacao","datapublicacaohomologacao","totaladjudicadolicitacao","descricaoobjeto","especificacaoobjeto","dataemissaoedital","objetoconformeedital","valororcamentoestimativo","datasessaoabertura","fundamentolegal"}
+def fiscal_fields(row):
+    # No individual bidder names or CPF/CNPJ; preserve the distinction between
+    # estimate, award and contract amount.
+    return {k:str(v)[:1800] for k,v in row.items() if key(k) in FISCAL_FIELDS and isinstance(v,(str,int,float))}
+def fiscal_fetch(spec):
+    name,url,params,fmt=spec
+    base={"source":name,"endpoint":url,"parameters":params,"scope":"official fiscal alternative; not legislative API"}
+    try:
+        if name=="alepe_pncp_contratos":
+            rows=[];seen=set();complete=False;scanned=0
+            for page in range(1,6):
+                raw=get_raw(url,dict(params,pagina=page),fmt)
+                if raw is None:complete=True;break
+                obj=json.loads(raw)
+                batch=rows_json(raw);scanned+=len(batch)
+                for row in batch:
+                    org=row.get("orgaoEntidade") or {}
+                    ident=str(row.get("numeroControlePNCP") or "")
+                    if str(org.get("cnpj",""))!=ALEPE_CNPJ or not ident.startswith(ALEPE_CNPJ+"-"):raise ValueError("PNCP returned a different institution or unverified identifier")
+                    if ident not in seen:seen.add(ident);rows.append(row)
+                pages=obj.get("totalPaginas") if isinstance(obj,dict) else None
+                if not batch or (isinstance(pages,int) and page>=pages):complete=True;break
+            coverage={"scanned":scanned,"coverage_complete":complete}
+        else:
+            raw=get_raw(url,params,fmt)
+            if raw is None:raise ValueError("missing TCE response")
+            obj=json.loads(raw)
+            envelope=obj.get("resposta",{})
+            if envelope.get("status")!="OK":raise ValueError("TCE response status not OK")
+            rows=envelope.get("conteudo")
+            if not isinstance(rows,list):raise ValueError("unexpected TCE data shape")
+            for row in rows:
+                org=next((str(v) for k,v in row.items() if key(k) in {"ug","unidadegestora"}),"").lower()
+                code=next((str(v) for k,v in row.items() if key(k)=="codigoug"),"")
+                if code.lstrip("0")!=TCE_CODE and "assembleia legislativa" not in org:raise ValueError("unverified ALEPE organization")
+            coverage={"coverage_complete":len(rows)<int(envelope.get("limiteResultado",10000))}
+        selected=[fiscal_fields(row) for row in rows]
+        if rows and not any(selected):raise ValueError("unrecognized fiscal fields")
+        # LicitacoesDetalhes can have one row per bidder: do not aggregate.
+        if name=="alepe_tce_licitacoes":
+            unique={}
+            for row in selected:
+                ident=next((v for k,v in row.items() if key(k)=="codigopl"),None)
+                if ident:unique.setdefault(ident,row)
+            if selected and not unique:raise ValueError("missing tender identifiers")
+            selected=list(unique.values())
+        selected.sort(key=date_hint,reverse=True)
+        return dict(base,status="ok",count=len(selected),latest=max(map(date_hint,selected),default=""),leads=selected[:20],**coverage)
+    except Exception as exc:return dict(base,status="error",error=str(exc)[:240],count=0,leads=[])
+
 def fetch(spec):
     name,url,params,fmt=spec
     base={"source":name,"endpoint":url,"parameters":params}
@@ -213,10 +276,11 @@ def fetch(spec):
         # Never include response body or credentials in logs.
         return dict(base,status="error",error=str(exc)[:240],count=0,leads=[])
 def run():
-    with cf.ThreadPoolExecutor(max_workers=4) as pool:
-        futures=[pool.submit(fetch,spec) for spec in SOURCES]
+    with cf.ThreadPoolExecutor(max_workers=6) as pool:
+        extras=[pool.submit(fiscal_fetch,spec) for spec in fiscal_alternatives()]
         alternative=pool.submit(alepe_news)
-        results=[f.result() for f in futures]+[alternative.result()]
+        futures=[pool.submit(fetch,spec) for spec in SOURCES]
+        results=[f.result() for f in futures]+[alternative.result()]+[f.result() for f in extras]
     report={"checked_at":NOW.isoformat(),"purpose":"editorial leads; not verified news", "sources":results}
     Path("public-data-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     for r in results:
