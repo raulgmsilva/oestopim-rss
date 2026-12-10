@@ -305,14 +305,43 @@ def publish_one(prefix,e,record,pt,en):
     date=core.date_of(e); labels=labels_for(prefix,e,pt)
     if not labels:raise Skip("Categoria de destino indisponível")
     cover=None;cover_credit=""
-    for url,credit in record["photos"][:3]:
-        try:cover=core.media(url,"IMAGE");cover_credit=credit;break
-        except Exception as ex:logging.warning("%s: capa original indisponível (%s)",source,type(ex).__name__)
+    from cover_guard import Guard
+    if core._cover_guard is None:core._cover_guard=Guard(core)
+    def consider(url,credit):
+        image=core.media(url,"IMAGE")
+        core._cover_guard.check({"seoSlug":slug,"media":{"wixMedia":{"image":{"id":image["id"]}}}},reserve=False,strict=True)
+        return image,credit
+    attempted=set()
+    for url,credit in record["photos"][:5]:
+        if url in attempted:continue
+        attempted.add(url)
+        try:cover,cover_credit=consider(url,credit);break
+        except Exception as ex:
+            if "Auditoria de capas" in str(ex):raise
+            logging.warning("%s: capa original indisponível ou repetida (%s)",source,str(ex)[:120])
     if not cover:
-        # A separately licensed, genuinely relevant photograph, never a generic warning card.
         try:
-            url,cover_credit,_=core.alternate_cover(e,source);cover=core.media(url,"IMAGE")
-        except Exception:raise Skip("Sem capa autorizada e pertinente; não publicar")
+            url,credit,_=core.alternate_cover(e,source)
+            if url not in attempted:
+                attempted.add(url);cover,cover_credit=consider(url,credit)
+        except Exception as ex:
+            if "Auditoria de capas" in str(ex):raise
+            logging.info("%s: capa alternativa inicial indisponível (%s)",source,str(ex)[:120])
+    if not cover and prefix in ("globalvoices","mongabay","onunews","europarl","pressenza","voa","horizon","nasa","cepr"):
+        from cover_repair import candidates
+        try:
+            for url,credit in candidates({"id":"candidate:"+slug,"slug":"","title":title},{}):
+                if url in attempted:continue
+                attempted.add(url)
+                if len(attempted)>12:break
+                try:cover,cover_credit=consider(url,credit);break
+                except Exception as ex:
+                    if "429" in str(ex) or "Auditoria de capas" in str(ex):raise
+                    logging.info("%s: fotografia alternativa recusada (%s)",source,str(ex)[:100])
+        except Exception as ex:
+            if "Auditoria de capas" in str(ex):raise
+            logging.warning("%s: busca alternativa pendente (%s)",source,str(ex)[:160])
+    if not cover:raise Skip("Sem capa autorizada, pertinente, inédita e READY; não publicar")
     credits=[("Autoria original",record["author"],None),("Curadoria","Redação de O estopim",None),("Agência de origem",source,canonical),("Publicação original",date,None),("Licença de republicação","Política oficial de republicação",policy),("Imagem de capa",cover_credit,None)]
     if record["portrait"]:
         try:
@@ -387,18 +416,23 @@ def main():
         # at most one independently licensed article per day, in text-only mode.
         if prefix=="pesquisa" and any((p.get("slug") or "").startswith("agencia-pesquisa-") and str(p.get("firstPublishedDate",""))[:10]==now.date().isoformat() for p in posts):continue
         candidates=[];source_start=time.monotonic()
+        stats={"stale":0,"future":0,"duplicate":0,"eligible":0,"rejected":0,"technical":0}
         for e in es[:10]:
             if time.monotonic()-source_start>65 or time.monotonic()-start>420:break
             try:
                 date=datetime.fromisoformat(core.date_of(e))
-                if date<now-timedelta(days=5) or date>now+timedelta(minutes=10):continue
+                if date<now-timedelta(days=5):stats["stale"]+=1;continue
+                if date>now+timedelta(minutes=10):stats["future"]+=1;continue
                 if prefix=="pesquisa" and date.date()!=now.date():continue
                 key="agencia-"+prefix+"-"+hashlib.sha256(e.link.split("#")[0].encode()).hexdigest()[:14]+"-"
-                if key in stable or norm(e.title) in titles or e.link.split("#")[0].rstrip("/") in urls:continue
+                if key in stable or norm(e.title) in titles or e.link.split("#")[0].rstrip("/") in urls:stats["duplicate"]+=1;continue
                 record=extract(prefix,e)
-                candidates.append((e,record,key))
-            except Skip as ex:logging.info("Nova fonte: item não elegível | %s | %s | %s",source,str(ex)[:180],e.title[:100])
-            except Exception as ex:logging.warning("Nova fonte: item pendente técnico | %s | %s",source,str(ex)[:200])
+                candidates.append((e,record,key));stats["eligible"]+=1
+            except Skip as ex:
+                stats["rejected"]+=1;logging.info("Nova fonte: item não elegível | %s | %s | %s",source,str(ex)[:180],e.title[:100])
+            except Exception as ex:
+                stats["technical"]+=1;logging.warning("Nova fonte: item pendente técnico | %s | %s",source,str(ex)[:200])
+        logging.info("SOURCE ELIGIBILITY | %s | %s",source,stats)
         candidates.sort(key=lambda c:not bool(c[1]["photos"]))
         for e,record,key in candidates:
             if time.monotonic()-start>420:break
