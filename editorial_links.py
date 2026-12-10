@@ -203,6 +203,9 @@ def terms_for(nodes,title,index,slug):
         if len(key)<5 or not re.search(r"(?<!\w)"+re.escape(name)+r"(?!\w)",prose,re.I):continue
         url=archive_target(rows,context,slug)
         if url:terms[name]=url
+    # Search links do not assert identity or point to another publisher; named entities
+    # can be searched directly even if no archive article is indexed yet.
+    for name in proper_names(prose):terms.setdefault(name,search_url(name))
     # Institution or company exact alias discovered in original source hyperlinks.
     def walk(n):
         if n.get("type")=="TEXT":
@@ -229,16 +232,14 @@ def style(url,decorations):
     return out
 def enrich(nodes,title,index,slug=""):
     terms=terms_for(nodes,title,index,slug)
-    if not terms:return copy.deepcopy(nodes),0
     # Longest exact phrase wins; no number of links imposed. Existing links remain intact.
     pats=[]
     prose=" ".join(text(n) for n in body_nodes(nodes))
     terms={name:url for name,url in terms.items() if name.casefold() in prose.casefold()}
-    if not terms:return copy.deepcopy(nodes),0
     for name in sorted(terms,key=len,reverse=True):
         expr=re.escape(name)
         pats.append(expr if name.isupper() else "(?i:"+expr+")")
-    rx=re.compile(r"(?<![\w-])(?:"+"|".join(pats)+r")(?![\w-])")
+    rx=re.compile(r"(?<![\w-])(?:"+"|".join(pats)+r")(?![\w-])") if pats else re.compile(r"(?!)")
     lookup={name.casefold():url for name,url in terms.items()}
     added=0
     def split(n):
