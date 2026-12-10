@@ -1,0 +1,36 @@
+name: Correção de capas repetidas
+on:
+  schedule:
+    - cron: '24,54 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - cover_repair.py
+      - .github/workflows/cover-repair.yml
+      - cover-repair-refresh.txt
+permissions:
+  contents: read
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile cover_repair.py cover_guard.py sync.py
+      - run: python -u cover_repair.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('cover-repair-report.json') != ''
+        with:
+          name: cover-repair-report
+          path: cover-repair-report.json
+          retention-days: 7
