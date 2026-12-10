@@ -35,7 +35,7 @@ def render(k,r,observed):
     subtype=clean(r.get("subtipo"))
     ementa=clean(r.get("ementa"))
     d=date(r.get("datapublicacao"))
-    if not d or d>TODAY or not ementa or len(ementa)<12:raise ValueError("insufficient source record")
+    if (d and d>TODAY) or (not d and r.get("datapublicacao")) or not ementa or len(ementa)<12:raise ValueError("insufficient or invalid source record")
     authors=[clean(x) for x in r.get("autores",[]) if clean(x)] if isinstance(r.get("autores"),list) else []
     # Public legislative ementas are official acts. Do not copy news articles.
     # Preserve the official wording as an attributed extract, not a quotation
@@ -49,7 +49,8 @@ def render(k,r,observed):
     else:
         title=f"Alepe: {label} {n}/{y} — {cut(context,100)}" if context.lower()!=label.lower() else f"Alepe: {label} {n}/{y} registrado na base legislativa"
     url=BASE+k+"/?"+urlencode({"numero":n,"ano":y,"formato":"xml"})
-    lead=f"A base oficial de dados abertos da Assembleia Legislativa de Pernambuco (Alepe) registra o {label.lower()} nº {n}/{y}, com data de publicação informada em {d.strftime('%d/%m/%Y')}."
+    lead=f"A base oficial de dados abertos da Assembleia Legislativa de Pernambuco (Alepe) registra o {label.lower()} nº {n}/{y}."
+    lead+=f" A data de publicação informada é {d.strftime('%d/%m/%Y')}." if d else " A data de publicação original não consta na listagem consultada."
     if authors:lead+=" A autoria registrada é de "+", ".join(authors)+"."
     else:lead+=" A listagem consultada não informa a autoria."
     nodes=[core.para(lead)]
@@ -65,6 +66,7 @@ def render(k,r,observed):
             nodes.append(core.para("A ementa acima é um trecho da listagem; consulte o documento integral.",url))
         else:nodes.append(core.para(ementa))
     if k=="requerimentos":
+        nodes.append(core.para("O conteúdo da ementa expressa o pedido e os fundamentos de seus autores; eventuais alegações não constituem, por si sós, fatos comprovados."))
         nodes.append(core.para("O registro de um requerimento não comprova que o pedido tenha sido deferido ou executado. A deliberação e os encaminhamentos devem ser conferidos nos atos da Assembleia."))
     else:
         nodes.append(core.para("A presença do projeto na base de proposições não comprova sua aprovação, sanção ou vigência. A consulta individual permite verificar o texto do ato; a fase atual deve ser confirmada nos registros de tramitação."))
@@ -81,9 +83,9 @@ def main():
         for r in d["rows"]:
             try:
                 entry=render(k,r,d["observedAt"])
-                items.append((date(r["datapublicacao"]),k,r,entry,d["observedAt"]))
+                items.append((date(r.get("datapublicacao")),k,r,entry,d["observedAt"]))
             except Exception as e:bad.append({"kind":k,"docid":r.get("docid"),"reason":str(e)[:150]})
-    items.sort(key=lambda i:(i[0],int(i[2]["numero"])),reverse=True)
+    items.sort(key=lambda i:(i[0] or dt.date.min,int(i[2]["numero"])),reverse=True)
     cats=core.api("GET","blog/v3/categories?paging.limit=100")["categories"]
     ids=[c["id"] for c in cats if c.get("language")=="pt" and c.get("label") in ("Política","Pernambuco","Notícias")]
     if not ids:raise ValueError("category unavailable")
@@ -110,7 +112,7 @@ def main():
         slug,title,lead,nodes,url,restricted=entry
         if slug in known or (k,str(r["numero"]),str(r["ano"])) in linked:skipped+=1;continue
         if len(results)>=limit or time.monotonic()-started>540:break
-        nodes.extend([core.para(core.CREDITS_HEADING),core.para("Produção: O Estopim — nota legislativa automatizada a partir de dados oficiais"),core.para("Data original do registro: "+d.strftime("%d/%m/%Y")),core.para("Consulta à listagem: "+observed),core.para(credits[0]),core.para("Fonte e matéria original: proposição oficial da Alepe",url)])
+        nodes.extend([core.para(core.CREDITS_HEADING),core.para("Produção: O Estopim — nota legislativa automatizada a partir de dados oficiais"),core.para("Data original do registro: "+(d.strftime("%d/%m/%Y") if d else "não informada na listagem oficial")),core.para("Consulta à listagem: "+observed),core.para(credits[0]),core.para("Fonte e matéria original: proposição oficial da Alepe",url)])
         post={"title":title,"memberId":core.AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":dt.datetime.now(dt.timezone.utc).isoformat(),"excerpt":cut(lead,450),"categoryIds":ids,"richContent":{"nodes":nodes},"media":{"wixMedia":{"image":{"id":cover}},"displayed":True,"custom":True}}
         try:
             created=core.api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
