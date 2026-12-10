@@ -9,7 +9,7 @@ from cover_guard import archive,load,similar
 BROKEN="9999c9_4f3e14a17f214a8c8bf31ad12d77cad9~mv2.avif"
 BROKEN_POST="757fb388-65f1-4cc6-be49-8983600e5c24"
 from functools import lru_cache
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlencode
 from urllib.robotparser import RobotFileParser
 from bs4 import BeautifulSoup
 UA="O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"
@@ -43,7 +43,11 @@ def licensed_flickr(page,expected):
     return u,lic
 @lru_cache(maxsize=128)
 def openverse(q):
-    r=C.public_get("https://api.openverse.org/v1/images/",params={"q":q,"license_type":"commercial","category":"photograph","source":"flickr","page_size":20},headers={"User-Agent":UA},timeout=15)
+    params={"q":q,"license_type":"commercial","category":"photograph","source":"flickr","page_size":20}
+    endpoint="https://api.openverse.org/v1/images/"
+    rules=allowed("https://api.openverse.org")
+    if rules and not rules.can_fetch(UA,endpoint+"?"+urlencode(params)):return []
+    r=C.public_get(endpoint,params=params,headers={"User-Agent":UA},timeout=15)
     r.raise_for_status()
     return r.json().get("results",[])
 def alternate_photos(q,required,exact):
@@ -66,7 +70,11 @@ def alternate_photos(q,required,exact):
         if verified:
             u,license_url=verified
             yield u,f"Fotografia de arquivo — {name}. Não representa necessariamente o fato noticiado. Autor: {author}. Fonte: {page}. Licença: {license_url}."
+CURATED={
+    "alepe-api-requerimentos-2026-5657-15212":("https://live.staticflickr.com/65535/52486262879_ee469f39a3.jpg","Fotografia de arquivo da Assembleia Legislativa de Pernambuco, publicada em 2022; não retrata a reunião de dezembro de 2026. Foto: Assessoria de Comunicação do MPPE. Fonte: https://www.flickr.com/photos/mppe/52486262879. Licença: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/).")
+}
 def candidates(p,d):
+    if p.get("slug") in CURATED:yield CURATED[p["slug"]]
 
     from urllib.parse import urlsplit
     from bs4 import BeautifulSoup
@@ -212,7 +220,7 @@ def main():
         if any(other!=mid and similar(idx[mid],idx[other]) for other in kept):
             queue.append(p);already.add(p["id"])
         else:kept.append(mid)
-    queue.sort(key=lambda p:(p["id"]!=BROKEN_POST,not str(p.get("slug","")).startswith("alepe-api-"),str(p.get("firstPublishedDate",""))))
+    queue.sort(key=lambda p:(p.get("slug") not in CURATED,p["id"]!=BROKEN_POST,not str(p.get("slug","")).startswith("alepe-api-"),str(p.get("firstPublishedDate",""))))
     ok=[];pending=[];start=time.monotonic()
     for p in queue:
         if len(ok)>=30 or time.monotonic()-start>780:break
