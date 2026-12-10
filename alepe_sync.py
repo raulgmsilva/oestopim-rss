@@ -159,9 +159,14 @@ def detail(kind,row):
             if local(child.tag) in {"materiaHtml","justificativaHtml"}:
                 removed.append(local(child.tag));projected.remove(child)
         compatible=bool(removed) and validator.validate(projected)
+        projected_errors=[str(e.message)[:250] for e in validator.error_log][:8] if removed and not compatible else []
+        # Keep incompatible detail out of automated editorial consumption.
+        # This is an explicit validation warning, never a successful XSD check.
+        result.pop("record",None)
         result.update(status="schema_drift",xsd_validated=False,
                       projected_xsd_validated=compatible,extra_html_fields=removed,
-                      xsd_errors=errors)
+                      xsd_errors=errors,projected_xsd_errors=projected_errors,
+                      editorial_eligible=False,requires_source_verification=True)
     return result
 def run():
     report={"checked_at":NOW.isoformat(),"diagnostics":diagnostics(),"sources":[]}
@@ -185,5 +190,27 @@ def run():
         report["sources"].append(status)
         print("ALEPE DATA",json.dumps(status,ensure_ascii=False),flush=True)
         Path("alepe-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    if any(x["status"]!="ok" or x.get("detail",{}).get("status","ok")!="ok" for x in report["sources"]):raise SystemExit(1)
+    # Listing acquisition and detail validation are independent. Incompatible
+    # XML detail is quarantined, but verified list records are still available.
+    # Actual collection failures and detail transport/identity errors remain fatal.
+    failed=[x["source"] for x in report["sources"] if x["status"]!="ok"]
+    detail_errors=[x["source"] for x in report["sources"] if x.get("detail",{}).get("status","ok") not in {"ok","schema_drift"}]
+    drift=[x["source"] for x in report["sources"] if x.get("detail",{}).get("status")=="schema_drift"]
+    report["summary"]={"collection_status":"error" if failed else "ok",
+        "detail_validation_status":"error" if detail_errors else ("schema_drift" if drift else "ok"),
+        "successful_sources":len(report["sources"])-len(failed),
+        "failed_sources":failed,"detail_errors":detail_errors,"quarantined_details":drift,
+        "records":sum(x.get("count") or 0 for x in report["sources"] if x["status"]=="ok")}
+    Path("alepe-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("ALEPE SUMMARY",json.dumps(report["summary"],ensure_ascii=False),flush=True)
+    if drift:print("::warning title=ALEPE XSD incompatível::Detalhes XML em quarentena: "+", ".join(drift)+". Conferência da fonte obrigatória; listagens coletadas separadamente.",flush=True)
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary,"a",encoding="utf-8") as out:
+            out.write("## ALEPE — resultado editorial\n\n")
+            out.write("Fontes coletadas: "+str(report["summary"]["successful_sources"])+"/"+str(len(report["sources"]))+"; registros: "+str(report["summary"]["records"])+".\n\n")
+            out.write("Validação dos detalhes: "+report["summary"]["detail_validation_status"]+".\n\n")
+            if drift:out.write("⚠️ XML detalhado em quarentena: "+", ".join(drift)+". XSD oficial incompatível; não usar detalhes automaticamente.\n\n")
+            if failed or detail_errors:out.write("Falhas reais: "+", ".join(failed+detail_errors)+".\n")
+    if failed or detail_errors:raise SystemExit(1)
 if __name__=="__main__":run()
