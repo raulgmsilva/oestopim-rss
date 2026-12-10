@@ -1,0 +1,32 @@
+name: Hiperlinks jurídicos — revisão em lotes de 1000
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/legal-links-backfill.yml
+permissions:
+  contents: read
+concurrency:
+  group: estopim-legal-backfill
+  cancel-in-progress: false
+jobs:
+  legal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile legal_links.py legal_links_backfill.py editorial_links.py
+      - run: python -m unittest -v test_legal_links test_editorial_links
+      - run: python -u legal_links_backfill.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria-juridica
+          path: ${{ runner.temp }}/legal-batches/
