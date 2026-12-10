@@ -8,41 +8,110 @@ import sync as C
 from cover_guard import archive,load,similar
 BROKEN="9999c9_4f3e14a17f214a8c8bf31ad12d77cad9~mv2.avif"
 BROKEN_POST="757fb388-65f1-4cc6-be49-8983600e5c24"
+def candidates(p,d):
+    from urllib.parse import urlsplit
+    from bs4 import BeautifulSoup
+    import hashlib
+    if p["id"]==BROKEN_POST and C.cover_id(p)==BROKEN:
+        yield ("https://d34w7g4gy10iej.cloudfront.net/photos/2306/7890038.jpg","Fotografia de arquivo de coleta de sangue na Alemanha, em 17/05/2023; não retrata a pessoa ou campanha de Arcoverde. Foto: Sgt. Alanna Yeutter/Exército dos EUA, domínio público. Fonte: https://www.dvidshub.net/image/7890038.")
+    m=re.match(r"agencia-([a-z]+)-([0-9a-f]{14})-",p.get("slug",""))
+    if m:
+        from cover_history import SOURCES,original_candidates
+        source=C.original_source(d["richContent"]["nodes"])
+        if m[1] in SOURCES and source and hashlib.sha256(source.encode()).hexdigest()[:14]==m[2]:
+            try:
+                yield from original_candidates(m[1],SOURCES[m[1]][0],source,p["title"])
+            except Exception as e:
+                if "429" in str(e):raise
+    title=p["title"]
+    legislative=p.get("slug","").startswith("alepe-api-")
+    if legislative:
+        lead=[C.plain_node(n) for n in d["richContent"]["nodes"]]
+        if "Objeto da proposição, conforme a ementa oficial:" in lead:
+            i=lead.index("Objeto da proposição, conforme a ementa oficial:")
+            if i+1<len(lead):title=lead[i+1][:400]
+    # Search for a clearly identified subject or institution, not random imagery.
+    topic=C.norm(title)
+    themes=[
+        (r"\b(mp pe|mppe|ministerio publico de pernambuco|procuradoria geral de justica)\b","Ministério Público de Pernambuco"),
+        (r"\b(tribunal de justica de pernambuco|tjpe)\b","Tribunal de Justiça de Pernambuco"),
+        (r"\b(tribunal de contas de pernambuco|tce pe)\b","Tribunal de Contas de Pernambuco"),
+        (r"\b(alepe|assembleia legislativa de pernambuco)\b","Assembleia Legislativa de Pernambuco"),
+        (r"\b(raquel lyra)\b","Raquel Lyra"),
+        (r"\b(luiz inacio lula da silva|presidente lula|lula)\b","Luiz Inácio Lula da Silva"),
+        (r"\b(camara dos deputados)\b","Câmara dos Deputados Brasil"),
+        (r"\b(senado federal)\b","Senado Federal Brasil"),
+        (r"\b(supremo tribunal federal|stf)\b","Supremo Tribunal Federal"),
+        (r"\b(arcoverde)\b","Arcoverde Pernambuco"),
+        (r"\b(sao joao|festa junina)\b","Festa junina Pernambuco"),
+        (r"\b(doacao de sangue|doadores de sangue|coleta de sangue)\b","blood donation"),
+        (r"\b(vacinacao|vacina|imunizacao)\b","vaccination Brazil"),
+        (r"\b(violencia contra (as )?mulheres|feminicidio)\b","violência contra mulher manifestação"),
+        (r"\b(agricultura familiar)\b","agricultura familiar Brasil"),
+        (r"\b(energia solar|painel solar)\b","solar panels Brazil"),
+        (r"\b(energia eolica)\b","wind turbines Brazil"),
+        (r"\b(enchente|inundacao)\b","inundação Brasil"),
+        (r"\b(tuberculose)\b","tuberculosis laboratory"),
+        (r"\b(dengue|aedes aegypti)\b","Aedes aegypti"),
+        (r"\b(queimadas|incendio florestal)\b","forest fire Brazil"),
+    ]
+    stop=set("para com sem sobre entre depois contra pelo pela pelos pelas brasil agencia governo federal nacional nesta neste nesta novo nova novas novos mais sera foram hoje noticia pernambuco estado estados abre abertura credito creditos suplementar suplementares milhao milhoes bilhao bilhoes reais secretaria ministerio recurso recursos valor valores publica publicacao anunciou anuncia divulga divulgou medida medidas programa projeto publica aprovado aprova aprovada requerimento requerimentos voto aplauso autoriza dispoe institui estabelece determina altera artigo artigos".split())
+    terms=list(dict.fromkeys(t for t in topic.split() if len(t)>3 and t not in stop and not t.isdigit()))
+    queries=[]
+    # Strict exact-subject query, or a separately identified institutional
+    # photograph for procedural legislation (not represented as the event).
+    if len(terms)>=3:queries.append((" ".join(terms[:6]),terms[:6],False))
+    for pat,q in themes:
+        if re.search(pat,topic):queries.append((q,C.norm(q).split(),True))
+    if legislative and not any(q=="Assembleia Legislativa de Pernambuco" for q,_,_ in queries):
+        queries.append(("Assembleia Legislativa de Pernambuco",["assembleia","legislativa","pernambuco"],True))
+    for q,required,exact in list(dict.fromkeys((q,tuple(r),e) for q,r,e in queries))[:3]:
+        r=C.public_get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":40,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"},timeout=15)
+        r.raise_for_status()
+        for item in r.json().get("query",{}).get("pages",[]):
+            info=(item.get("imageinfo") or [{}])[0];meta=info.get("extmetadata",{})
+            val=lambda k:BeautifulSoup(meta.get(k,{}).get("value",""),"html.parser").get_text(" ",strip=True)
+            name,lic,author=val("LicenseShortName"),val("LicenseUrl"),val("Artist")
+            if not re.fullmatch(r"https://creativecommons\.org/(licenses/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)|publicdomain/(zero|mark)/1\.0)/?",lic):continue
+            if not name or not author or info.get("mime") not in ("image/jpeg","image/png","image/webp") or info.get("width",0)<800 or info.get("height",0)<450:continue
+            u,page=info.get("url",""),info.get("descriptionurl","")
+            if urlsplit(u).hostname!="upload.wikimedia.org" or urlsplit(page).hostname!="commons.wikimedia.org":continue
+            if any(x in C.norm(val("Restrictions")+" "+val("Permission")) for x in ["non commercial","no derivatives","all rights reserved","copyrighted"]):continue
+            desc=item.get("title","").removeprefix("File:")
+            md=C.norm(desc+" "+val("ImageDescription"))
+            if re.search(r"\b(logo|logotipo|brasao|coat of arms|flag|bandeira|mapa|map|diagram|grafico|screenshot|captura de tela|icon)\b",C.norm(desc)):continue
+            if exact:
+                if not set(required).issubset(set(md.split())):continue
+                if len(required)>1 and not re.search(r"\b"+re.escape(" ".join(required))+r"\b",md):continue
+            else:
+                if len(set(required)&set(md.split()))<max(3,(len(required)+1)//2):continue
+                if not any(re.search(r"\b"+re.escape(a+" "+b)+r"\b",md) for a,b in zip(required,required[1:])):continue
+            yield u,f"Fotografia de arquivo/ilustrativa — {desc}. Não representa necessariamente o fato noticiado. Autor: {author}. Fonte: {page}. Licença: {name} ({lic})."
 def repair(p):
     pid=p["id"]
     if p.get("hasUnpublishedChanges") is not False:raise ValueError("unpublished editorial changes")
     old=C.cover_id(p)
     d=C.api("GET","blog/v3/draft-posts/"+pid+"?fieldsets=RICH_CONTENT")["draftPost"]
     if C.cover_id(d)!=old:raise ValueError("draft cover changed")
-    if pid==BROKEN_POST and old==BROKEN:
-        u="https://d34w7g4gy10iej.cloudfront.net/photos/2306/7890038.jpg"
-        credit="Fotografia de arquivo de coleta de sangue na Alemanha, em 17/05/2023; não retrata a pessoa ou campanha de Arcoverde. Foto: Sgt. Alanna Yeutter/Exército dos EUA, domínio público. Fonte: https://www.dvidshub.net/image/7890038."
-    else:
-        # Prefer the source's actual photo when provenance and authorization
-        # are confirmed. Fall back only to a relevant licensed archive photo.
-        u=credit=None
-        m=re.match(r"agencia-([a-z]+)-([0-9a-f]{14})-",p.get("slug",""))
-        if m:
-            import hashlib
-            from cover_history import SOURCES,original_candidates
-            source=C.original_source(d["richContent"]["nodes"])
-            if m[1] in SOURCES and source and hashlib.sha256(source.encode()).hexdigest()[:14]==m[2]:
-                try:
-                    for raw,attribution in original_candidates(m[1],SOURCES[m[1]][0],source,p["title"]):
-                        if raw and attribution:u,credit=raw,attribution;break
-                except Exception:pass
-        if not u:
-            # For legislative notes, search the actual proposition subject,
-            # not the repetitive institutional title or document number.
-            title=p["title"]
-            if p.get("slug","").startswith("alepe-api-"):
-                lead=[C.plain_node(n) for n in d["richContent"]["nodes"]]
-                if "Objeto da proposição, conforme a ementa oficial:" in lead:
-                    i=lead.index("Objeto da proposição, conforme a ementa oficial:")
-                    if i+1<len(lead):title=lead[i+1][:400]
-            u,credit,_=C.search_commons(title)
-    new=C.media(u,"IMAGE")
-    if new["id"]==old:raise ValueError("same original cover")
+    # Keep one guard across the batch and check every candidate before changing
+    # the article. The common API gate checks the chosen image again.
+    from cover_guard import Guard
+    if C._cover_guard is None:C._cover_guard=Guard(C)
+    seen=set();new=None;credit=None;last=None
+    for u,attribution in candidates(p,d):
+        if u in seen:continue
+        seen.add(u)
+        if len(seen)>8:break
+        try:
+            candidate=C.media(u,"IMAGE")
+            if candidate["id"]==old:continue
+            C._cover_guard.check({"id":pid,"media":{"wixMedia":{"image":{"id":candidate["id"]}}}})
+            new,credit=candidate,attribution;break
+        except Exception as e:
+            last=e
+            if "429" in str(e) or "Auditoria de capas" in str(e):raise
+            continue
+    if not new:raise ValueError("Nenhuma fotografia licenciada inédita e pertinente: "+str(last or "sem candidatos")[:120])
     rich=d["richContent"];nodes=list(rich["nodes"])
     idx=next((i for i,n in enumerate(nodes) if C.plain_node(n).startswith(("Imagem de capa:","Crédito da imagem:"))),None)
     if idx is not None:nodes[idx]=C.para("Imagem de capa: "+credit)
@@ -51,10 +120,10 @@ def repair(p):
         nodes.append(C.para("Imagem de capa: "+credit))
     # Rebuild archive for each successful replacement because previous cover
     # references may have been removed, including the inaccessible AVIF.
-    C._cover_guard=None
     C.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":{"id":pid,"memberId":d["memberId"],"richContent":{**rich,"nodes":nodes},"media":{"wixMedia":{"image":{"id":new["id"]}},"displayed":True,"custom":True}},"action":"UPDATE_PUBLISH"})
     saved=C.verify_body(pid,nodes)
     if C.cover_id(saved)!=new["id"] or saved.get("slug")!=p.get("slug"):raise RuntimeError("cover repair mismatch")
+    if old in C._cover_guard.owners:C._cover_guard.owners[old].discard(pid)
     return {"id":pid,"slug":p.get("slug"),"old":old,"new":new["id"]}
 def main():
     if os.environ.get("ENABLE_PUBLISH")!="true":raise ValueError("publishing disabled")
@@ -80,7 +149,7 @@ def main():
     queue.sort(key=lambda p:(p["id"]!=BROKEN_POST,not str(p.get("slug","")).startswith("alepe-api-"),str(p.get("firstPublishedDate",""))))
     ok=[];pending=[];start=time.monotonic()
     for p in queue:
-        if len(ok)>=12 or time.monotonic()-start>420:break
+        if len(ok)>=30 or time.monotonic()-start>780:break
         # Repair existing covers immediately; keep independently edited drafts untouched.
         try:
             result=repair(p);ok.append(result);print("UNIQUE COVER REPAIRED",json.dumps(result),flush=True)
