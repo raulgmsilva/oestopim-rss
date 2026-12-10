@@ -8,7 +8,7 @@ on:
       - cgu_emendas.py
       - .github/workflows/cgu-emendas.yml
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: estopim-cgu-emendas
   cancel-in-progress: false
@@ -24,6 +24,22 @@ jobs:
       - run: pip install requests
       - run: python -m py_compile cgu_emendas.py
       - run: python -u cgu_emendas.py
+      - name: Export public dashboard data
+        if: always() && hashFiles('cgu-emendas-report.json') != ''
+        run: |
+          python legislative_public.py cgu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add legislative-emendas.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update cgu legislative public snapshot"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
