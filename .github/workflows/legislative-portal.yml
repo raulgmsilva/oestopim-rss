@@ -7,6 +7,7 @@ on:
     paths:
       - legislative_portal.py
       - .github/workflows/legislative-portal.yml
+      - alepe-refresh.txt
 permissions:
   contents: write
 concurrency:
