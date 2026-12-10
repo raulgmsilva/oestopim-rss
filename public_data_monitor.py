@@ -79,7 +79,7 @@ def rows_xml(raw):
 def senate_rows(raw):
     if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise ValueError("unexpected XML declaration")
     root=ET.fromstring(raw)
-    if root.tag.rsplit("}",1)[-1]!="ListaMateriasTramitando":
+    if root.tag.rsplit("}",1)[-1] not in {"ListaMateriasTramitando","ListaMateriasTramitacao"}:
         raise ValueError("unexpected Senado XML root: "+root.tag.rsplit("}",1)[-1])
     rows=[]
     for node in root.iter():
@@ -246,7 +246,7 @@ def fiscal_fetch(spec):
             if selected and not unique:raise ValueError("missing tender identifiers")
             selected=list(unique.values())
         selected.sort(key=date_hint,reverse=True)
-        return dict(base,status="ok",count=len(selected),latest=max(map(date_hint,selected),default=""),leads=selected[:20],**coverage)
+        return dict(base,status="ok",count=len(selected),latest=max(map(date_hint,selected),default=""),leads=selected[:20],public_rows=selected[:5000],**coverage)
     except Exception as exc:return dict(base,status="error",error=str(exc)[:240],count=0,leads=[])
 
 def fetch(spec):
@@ -267,7 +267,7 @@ def fetch(spec):
         selected=[r for r in selected if r]
         selected.sort(key=lambda r:(relevant(r),date_hint(r)),reverse=True)
         return dict(base,status="ok",count=len(rows),latest=max(map(date_hint,selected),default=""),
-                    digest=hashlib.sha256(raw).hexdigest(),leads=selected[:15],**coverage)
+                    digest=hashlib.sha256(raw).hexdigest(),leads=selected[:15],public_rows=selected[:5000],**coverage)
     except Exception as exc:
         # Never include response body or credentials in logs.
         return dict(base,status="error",error=str(exc)[:240],count=0,leads=[])
