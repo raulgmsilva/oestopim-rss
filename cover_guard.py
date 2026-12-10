@@ -17,13 +17,20 @@ def load():
 def fingerprint(mid):
     if not re.fullmatch(r"[A-Za-z0-9_.~-]+",mid):raise ValueError("unrecognized Wix media identifier")
     # Use the same image rendition for every cover, so reuploads can be compared.
-    u="https://static.wixstatic.com/media/"+quote(mid,safe="._~-")+"/v1/fit/w_256,h_256,q_90/cover.jpg"
-    with requests.get(u,timeout=(5,12),stream=True) as r:
-        r.raise_for_status()
-        data=bytearray()
-        for b in r.iter_content(65536):
-            data.extend(b)
-            if len(data)>4_000_000:raise ValueError("cover size exceeded")
+    original="https://static.wixstatic.com/media/"+quote(mid,safe="._~-")
+    u=original+"/v1/fit/w_256,h_256,q_90/cover.jpg"
+    def fetch(url,limit):
+        with requests.get(url,timeout=(5,12),stream=True) as r:
+            r.raise_for_status()
+            data=bytearray()
+            for b in r.iter_content(65536):
+                data.extend(b)
+                if len(data)>limit:raise ValueError("cover size exceeded")
+            return data
+    try:data=fetch(u,4_000_000)
+    except requests.HTTPError as e:
+        if e.response is None or e.response.status_code not in (400,404,415):raise
+        data=fetch(original,15_000_000)
     with Image.open(BytesIO(data)) as im:
         im=ImageOps.exif_transpose(im).convert("RGB")
         normalized=im.resize((64,64),Image.Resampling.LANCZOS)
@@ -70,10 +77,11 @@ def main():
     with ThreadPoolExecutor(max_workers=5) as pool:
         for mid,fp,err in pool.map(run,batch):
             if fp:idx[mid]=fp
-            else:errors.append(mid)
+            else:errors.append({"id":mid,"error":err})
     INDEX.write_text(json.dumps(idx,separators=(",",":"))+"\n")
     groups=[{"mediaId":mid,"postIds":sorted(ids)} for mid,ids in owners.items() if len(ids)>1]
     report={"uniqueCovers":len(owners),"fingerprinted":len(owners.keys()&idx.keys()),"missing":len(owners.keys()-idx.keys()),"duplicateIdGroups":groups,"errors":len(errors)}
     Path("cover-audit-report.json").write_text(json.dumps(report,indent=2))
+    for err in errors[:15]:print("COVER FINGERPRINT ERROR",json.dumps(err))
     print("COVER AUDIT",json.dumps({k:v for k,v in report.items() if k!="duplicateIdGroups"}|{"duplicateGroups":len(groups)}))
 if __name__=="__main__":main()
