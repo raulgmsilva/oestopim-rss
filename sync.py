@@ -53,7 +53,20 @@ def require_unique_cover(post):
 
 def api(method,path,body=None):
     global _editorial_index
-    if isinstance(body,dict) and ((method=="POST" and path.rstrip("/")=="blog/v3/draft-posts" and body.get("publish") is True) or (method=="PATCH" and path.startswith("blog/v3/draft-posts/") and body.get("action")=="UPDATE_PUBLISH" and "media" in body.get("draftPost",{}))):
+    if method=="POST" and re.fullmatch(r"blog/v3/draft-posts/[^/]+/publish",path.rstrip("/")):
+        pid=path.rstrip("/").split("/")[-2]
+        draft=api("GET","blog/v3/draft-posts/"+pid)["draftPost"]
+        require_unique_cover(draft)
+    if isinstance(body,dict) and method=="PATCH" and path.startswith("blog/v3/draft-posts/") and body.get("action") in ("UPDATE_PUBLISH","UPDATE_SCHEDULE") and "media" not in body.get("draftPost",{}):
+        # A newly published draft must not bypass the image gate. Text-only
+        # updates to an already published post leave the historical cover intact.
+        pid=path.rstrip("/").split("/")[-1]
+        try:api("GET","blog/v3/posts/"+pid)
+        except RuntimeError as e:
+            if "HTTP 404" not in str(e):raise
+            draft=api("GET","blog/v3/draft-posts/"+pid)["draftPost"]
+            require_unique_cover(draft)
+    if isinstance(body,dict) and ((method=="POST" and path.rstrip("/")=="blog/v3/draft-posts" and body.get("publish") is True) or (method=="PATCH" and path.startswith("blog/v3/draft-posts/") and body.get("action") in ("UPDATE_PUBLISH","UPDATE_SCHEDULE") and "media" in body.get("draftPost",{}))):
         require_unique_cover(body["draftPost"])
     # All importers share this publication gateway, including DOE originals.
     if method=="POST" and path.rstrip("/")=="blog/v3/draft-posts" and isinstance(body,dict) and body.get("publish") is True:
