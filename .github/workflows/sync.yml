@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - sync.py
+      - editorial_links.py
+      - test_editorial_links.py
       - sync-trigger.txt
       - requirements.txt
       - .github/workflows/sync.yml
@@ -24,7 +26,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m py_compile sync.py
+      - run: python -m py_compile sync.py editorial_links.py
+      - run: python -m unittest -v test_editorial_links
       - run: python sync.py
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
