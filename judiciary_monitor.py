@@ -118,6 +118,38 @@ def wp_news(url):
         rows.append({"title":title,"url":u,"publishedAt":stamp})
     if not rows:raise ValueError("no validated institutional headlines")
     return {"count":len(rows),"leads":rows,"scope":"official CNJ news API, headlines and original dates"}
+def mppe_news(url):
+    x=json.loads(get(url,"application/json"))
+    if not isinstance(x.get("items"),list):raise ValueError("MPPE response missing items")
+    rows=[]
+    for p in x["items"]:
+        slug=p.get("friendlyUrlPath","");title=clean(p.get("title",""))
+        if p.get("contentStructureId")!=126357 or not re.fullmatch(r"[A-Za-z0-9_%.-]+",slug) or not title:continue
+        rows.append({"title":title,"url":"https://portal.mppe.mp.br/w/"+slug,"publishedAt":p.get("datePublished")})
+    if not rows:raise ValueError("MPPE no verified public headlines")
+    return {"count":len(rows),"leads":rows,"scope":"official Liferay public news structure; first page"}
+def mpf_news(url):
+    # This is the public, read-only search used by the institution's news page.
+    # No authentication, session tokens or private records.
+    p=urlsplit(url);rules,error=robots(p.scheme+"://"+p.netloc)
+    if error:raise ValueError("robots unavailable: "+error)
+    if rules and not rules.can_fetch(UA,url):raise PermissionError("robots restricted")
+    query={"query":[{"i":"portal_type","o":"plone.app.querystring.operation.selection.any","v":["News","News Item","Noticia"]},{"i":"review_state","o":"plone.app.querystring.operation.selection.any","v":["published"]},{"i":"unidadesPublicacao","o":"plone.app.querystring.operation.selection.any","v":"prpe"}],"b_size":10,"b_start":0,"sort_on":"effective","sort_order":"descending"}
+    with requests.post(url,json=query,headers={"User-Agent":UA,"Accept":"application/json"},timeout=(7,20),allow_redirects=False,stream=True) as r:
+        if r.status_code!=200:raise ValueError("HTTP "+str(r.status_code))
+        data=bytearray()
+        for b in r.iter_content(65536):
+            data.extend(b)
+            if len(data)>4_000_000:raise ValueError("response too large")
+    x=json.loads(data);rows=[]
+    for p in x.get("items",[]):
+        u=p.get("@id","")
+        if not official(u) or p.get("review_state")!="published" or not p.get("title"):continue
+        # The filter targets Pernambuco; verify the origin path separately.
+        if "/unidades/pr-pe/noticias/" not in urlsplit(u).path:continue
+        rows.append({"title":clean(p["title"]),"url":u,"publishedAt":p.get("effective")})
+    if not rows:raise ValueError("no published Pernambuco news")
+    return {"count":len(rows),"leads":rows,"scope":"official Plone public news search for PRPE; first page"}
 def catalog(url):
     x=json.loads(get(url,"application/json"))
     if x.get("success") is not True or not isinstance(x.get("result"),list):raise ValueError("invalid CKAN response")
@@ -163,14 +195,14 @@ def probe(spec):
     name,url,kind,arg=spec
     try:
         if kind=="page":out=page(url,arg)
-        else:out={"feed":feed,"catalog":catalog,"transparency":transparency,"wp":wp_news}[kind](url)
+        else:out={"feed":feed,"catalog":catalog,"transparency":transparency,"wp":wp_news,"mppe":mppe_news,"mpf":mpf_news}[kind](url)
         return dict(source=name,url=url,status="ok",**out)
     except Exception as e:return dict(source=name,url=url,status="error",error=str(e)[:200])
 def main():
     specs=[(k,v,"feed",None) for k,v in FEEDS.items()]+[(k,v,"catalog",None) for k,v in CATALOGS.items()]
     specs += [("trt6_"+k,"https://www.trt6.jus.br/portal/rest/transparencia/"+k+"?page=0","transparency",None) for k in TRT6]
     specs += [(k,v[0],"page",v[1]) for k,v in PAGES.items()]
-    specs += [("cnj_news_api","https://www.cnj.jus.br/wp-json/wp/v2/posts?categories=1419&per_page=10","wp",None)]
+    specs += [("cnj_news_api","https://www.cnj.jus.br/wp-json/wp/v2/posts?categories=1419&per_page=10","wp",None),("mppe_news_api","https://portal.mppe.mp.br/o/headless-delivery/v1.0/content-structures/126357/structured-contents?pageSize=5&sort=datePublished%3Adesc","mppe",None),("mpf_news_api","https://www.mpf.mp.br/++api++/@querystring-search","mpf",None)]
     # Keep TRT6 sequential; parallelize only independent institutions.
     import sys
     if "--trt6-only" in sys.argv:specs=[s for s in specs if s[2]=="transparency" or s[0]=="trt6"]
@@ -198,6 +230,12 @@ def main():
             snapshot[k]=dict(previous[k],status="stale",lastAttempt=NOW.isoformat())
         else:
             snapshot[k]={"status":x["status"],"url":x["url"],"count":x.get("count"),"scope":x.get("scope"),"observedAt":NOW.isoformat() if x["status"]=="ok" else None,"rows":rows}
+    # Reuse the already configured widget institution slots. The actual
+    # endpoint and scope remain visible; this does not relabel an API as a portal.
+    for original,alternative in (("cnj","cnj_news_api"),("mppe","mppe_news_api"),("mpf_pe","mpf_news_api"),("stf","stf_informativo")):
+        d=snapshot.get(alternative)
+        if d and d.get("status")=="ok" and d.get("rows") and not snapshot.get(original,{}).get("rows"):
+            snapshot[original]=dict(d)
     output.write_text(json.dumps({"version":1,"checkedAt":NOW.isoformat(),"sources":snapshot},ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
     for x in results:
         print("JUDICIAL",json.dumps({k:v for k,v in x.items() if k!="leads"},ensure_ascii=False),flush=True)
