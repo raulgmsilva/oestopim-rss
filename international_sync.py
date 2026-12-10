@@ -171,11 +171,16 @@ def obtain(prefix,e):
             raise L.Skip("Não é notícia da edição portuguesa da ONU")
         # Use the dedicated Drupal editorial body, never the whole page or a feed summary.
         body=None
-        for selector in (".field--name-body",".field-name-body",".news-story-body",".story-body"):
-            matches=[n for n in doc.select(selector) if n.select_one("p")]
+        # Drupal deployments expose different semantic field names. Reject
+        # ambiguous matches, summaries, navigation and short excerpts.
+        for selector in ('[itemprop="articleBody"]',".field--name-field-news-story-body",".field--name-field-story-body",".field--name-field-body",".field--name-body",".field-name-body",".field-name-field-news-story-body",".news-story-body",".story-body","article .article-body","article .node__content .field--type-text-long"):
+            matches=[n for n in doc.select(selector) if len(n.select("p"))>=3 and len(text(n))>=450 and not n.find_parent(class_=re.compile("related|sidebar|summary|teaser|recommend",re.I))]
             if len(matches)==1:
                 body=matches[0];break
-        if not body:raise L.Skip("Corpo integral da ONU News não identificado")
+        if not body:
+            structures=[(n.name," ".join(n.get("class",[]))[:140],len(n.select("p")),len(text(n))) for n in doc.select("article,main,[itemprop=articleBody],div[class*=body],div[class*=text-long]") if len(n.select("p"))>=2]
+            logging.info("ONU structural diagnostic | %s | %s",base,str(structures[:12])[:900])
+            raise L.Skip("Corpo integral da ONU News não identificado")
         author=author or source
         attribution="ONU News — conteúdo republicado com atribuição à fonte original."
     elif prefix=="europarl":
@@ -277,8 +282,9 @@ def extract(prefix,e):
     if prefix=="globalvoices" and record["omitted"]:raise L.Skip("Imagens de terceiros sem autorização individual")
     if CATALOG[prefix][3]=="en":
         original_title=e.title
-        e.title=translate(e.title)
-        if norm(e.title)==norm(original_title):raise L.Skip("Título não traduzido")
+        translated_title=translate(e.title)
+        if norm(translated_title)==norm(original_title) or re.search(r"\b(awards|announces|invites|opens|launches|upgrades|toward|with|for the|through life|researchers|scientists|tests reveal)\b",translated_title,re.I):raise L.Skip("Título com tradução incompleta; revisão editorial necessária")
+        e.title=translated_title
         record["subtitle"]=translate(record["subtitle"])
         record["blocks"]=[("node",translate_node(b[1])) if b[0]=="node" else b for b in record["blocks"]]
         record["attribution"]=(record["attribution"]+" | " if record["attribution"] else "")+"Tradução automática do inglês para português brasileiro (Argos Translate); original: "+original_title
@@ -288,6 +294,18 @@ def labels(prefix,e,pt):
     out={x for x in ("Notícias","Mundo",cat) if x in pt}
     if not out and "Notícias" in pt:out.add("Notícias")
     return out
+# Verified topic-specific alternative photographs, never a generic warning card.
+# The shared helper rechecks license, attribution and resolution at runtime.
+original_alternate=L.core.alternate_cover
+def alternate_cover(e,source):
+    headline=norm(e.title)
+    if source=="Horizon Magazine":
+        if re.search(r"\b(apicultores|apicultura|abelhas)\b",headline):
+            return L.core.commons_image("Beekeeper keeping bees.jpg","Apicultor trabalhando com colmeias; fotografia de arquivo, não registra a pesquisa citada")
+        if "tuberculose" in headline:
+            return L.core.commons_image("Tuberculosis testing kit.jpg","Material de teste de tuberculose em fotografia de arquivo; não representa necessariamente o método descrito na pesquisa")
+    return original_alternate(e,source)
+L.core.alternate_cover=alternate_cover
 L.entries=entries
 L.obtain=obtain
 L.source_photo=photo
