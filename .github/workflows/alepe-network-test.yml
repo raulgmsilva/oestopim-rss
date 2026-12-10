@@ -1,0 +1,40 @@
+name: ALEPE - diagnóstico de rede alternativo
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/alepe-network-test.yml
+permissions:
+  contents: read
+concurrency:
+  group: estopim-alepe-network-test
+  cancel-in-progress: false
+jobs:
+  probe:
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Test direct official HTTPS and JSON
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, ssl, socket, urllib.request, time
+          host="dadosabertos.alepe.pe.gov.br"
+          url="https://"+host+"/api/v1/parlamentares/?formato=json"
+          print("DNS", [(str(a[0]),a[4][0]) for a in socket.getaddrinfo(host,443,type=socket.SOCK_STREAM)],flush=True)
+          started=time.monotonic()
+          req=urllib.request.Request(url,headers={"User-Agent":"O Estopim - public legislative data monitor/1.0","Accept":"application/json"})
+          with urllib.request.urlopen(req,timeout=25,context=ssl.create_default_context()) as resp:
+              if resp.geturl()!=url:raise ValueError("unexpected redirect")
+              data=json.loads(resp.read(1024*1024))
+              if resp.status!=200 or not isinstance(data,list) or not data or not all(isinstance(r,dict) and "nomeParlamentar" in r for r in data):
+                  raise ValueError("unverified ALEPE response")
+              print("ALEPE PROBE OK",resp.status,"records",len(data),"seconds",round(time.monotonic()-started,2),flush=True)
+          PY
