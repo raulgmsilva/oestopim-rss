@@ -63,7 +63,7 @@ def collect(file):
             required={"codigo da emenda","ano da emenda","uf","municipio",*MONEY}
             if not required.issubset(columns):raise ValueError("missing required fields: "+str(sorted(required-columns.keys())))
             counts={"scanned":0,"pe_current_year":0,"regional_current_year":0}
-            leads=[]
+            leads=[];public_rows=[]
             for row in reader:
                 counts["scanned"]+=1
                 def get(k):return (row.get(columns.get(k,"")) or "").strip()
@@ -81,15 +81,16 @@ def collect(file):
                 rec["source_url"]="https://portaldatransparencia.gov.br/emendas"
                 rank=(regional,Decimal(values["valor pago"]),Decimal(values["valor empenhado"]))
                 leads.append((rank,rec))
+                public_rows.append(rec)
                 if len(leads)>200:leads=sorted(leads,key=lambda x:x[0],reverse=True)[:50]
-            return dict(counts,year=YEAR,encoding=encoding,leads=[r for _,r in sorted(leads,key=lambda x:x[0],reverse=True)[:30]])
+            return dict(counts,year=YEAR,encoding=encoding,public_rows=public_rows,leads=[r for _,r in sorted(leads,key=lambda x:x[0],reverse=True)[:30]])
 def main():
     report={"checked_at":dt.datetime.now(dt.timezone.utc).isoformat(),"source":SOURCE,"dictionary":DOC,"purpose":"editorial leads; amendment year is not payment date"}
     try:
         with tempfile.TemporaryFile() as f:
             report.update(download(f));report.update(collect(f))
         report["status"]="ok"
-        print("CGU emendas OK",json.dumps({k:v for k,v in report.items() if k!="leads"},ensure_ascii=False),flush=True)
+        print("CGU emendas OK",json.dumps({k:v for k,v in report.items() if k not in ("leads","public_rows")},ensure_ascii=False),flush=True)
         for row in report["leads"][:10]:print("CGU LEAD",json.dumps(row,ensure_ascii=False),flush=True)
     except Exception as e:
         report["status"]="error";report["error"]=str(e)[:250]
