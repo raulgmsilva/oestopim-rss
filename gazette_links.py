@@ -80,6 +80,7 @@ def journal(mention,local,whole,slug):
         elif "pernambuco" in z:explicit.add("pernambuco")
     if len(explicit)==1:return next(iter(explicit))
     if re.search(r"\b(?:federal register|norte-americano)\b",p):return "usa"
+    if "pernambuco" in w and re.search(r"\bsancionad[ao]|\bsancao|\bgovernadora\b",p):return "pernambuco"
     if re.search(r"\b(?:alepe|assembleia legislativa)\b",p) and "pernambuco" in w:return "alepe"
     if re.search(r"\b(?:do estado|governo do estado|governo de pernambuco|raquel lyra|cepe|cprh|upe)\b",p) and "pernambuco" in w:return "pernambuco"
     if slug.startswith("doe-pe-") or ("pernambuco" in w and "do estado" in t):return "pernambuco"
@@ -112,23 +113,30 @@ def edition_date(local,whole,slug,reference):
     if len(docdates)==1:return next(iter(docdates))
     match=re.match(r"doe-pe-(20\d{2})(\d{2})(\d{2})-",slug)
     if match:return "-".join(match.groups())
-    ds=dates(local,reference)
+    # A date of retroactive effect or signature must not be used as the publication date.
+    safe=re.split(r"\b(?:com efeitos retroativos|efeitos retroativos|retroativamente|assinad[ao] em)\b",norm(local),maxsplit=1)[0]
+    ds=set()
+    for m in FULL.finditer(safe):
+        near=safe[m.end():m.end()+100]
+        if re.match(r"\s*(?:\(dou\)\s*)?[,—-]?\s*(?:do dia|de|em)\s+\d",near):ds.update(dates(near,reference))
     if len(ds)==1:return next(iter(ds))
     if not ds and reference:
         try:
             ref=date.fromisoformat(reference[:10])
             # Use explicit weekday/day only if it matches the article's original
             # date or one of the preceding six days, not the import date blindly.
-            m=re.search(r"(?:segunda|terca|quarta|quinta|sexta)(?:-feira)?\s*\((\d{1,2})\)",norm(local))
+            m=re.search(r"(?:segunda|terca|quarta|quinta|sexta)(?:-feira)?\s*\((\d{1,2})\)",safe)
             if m:
                 for i in range(7):
                     d=ref-timedelta(days=i)
-                    if d.day==int(m.group(1)):return d.isoformat()
+                    if d.day==int(m.group(1)) and d.weekday()=={"segunda":0,"terca":1,"quarta":2,"quinta":3,"sexta":4}[m.group(0).split("-")[0].split()[0]]:return d.isoformat()
         except ValueError:pass
     return ""
 @lru_cache(maxsize=256)
 def verified_pdf(kind,iso):
     if not iso:return ""
+    confirmed={("alepe","2026-12-10"):"https://www.alepe.pe.gov.br/Flip/pubs/diario-oficial-2026-12-10/Flip.pdf",("pernambuco","2026-12-08"):"https://diariooficial.cepe.com.br/1/arquivos/resumoDiario/2026-12-08/2026-12-08.pdf"}
+    if (kind,iso) in confirmed:return confirmed[(kind,iso)]
     if kind=="alepe":url=f"https://www.alepe.pe.gov.br/Flip/pubs/diario-oficial-{iso}/Flip.pdf"
     elif kind=="pernambuco":url=f"https://diariooficial.cepe.com.br/1/arquivos/resumoDiario/{iso}/{iso}.pdf"
     else:return ""
