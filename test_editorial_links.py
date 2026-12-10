@@ -19,6 +19,13 @@ class EditorialLinksTest(unittest.TestCase):
             self.assertEqual(sum(E.editorial_links(result).values()),n)
             again,m=E.enrich(result,"Notícia",{})
             self.assertEqual(m,0);self.assertEqual(again,result)
+    def test_search_destination_and_migration(self):
+        old=para("Anvisa",[{"type":"LINK","linkData":{"link":{"url":"https://www.gov.br/anvisa/pt-br","target":"BLANK"}}},{"type":"BOLD","fontWeightValue":700},{"type":"COLOR","colorData":{"foreground":"#d20000"}},{"type":"UNDERLINE"}])
+        nodes=[old,para("Petrobras e Google")]
+        result,count=E.enrich(nodes,"Notícia",{})
+        self.assertEqual(count,3)
+        self.assertEqual(set(E.editorial_links(result)),{(x,E.search_url(x)) for x in ("Anvisa","Petrobras","Google")})
+        self.assertEqual(E.enrich(result,"Notícia",{})[1],0)
     def test_context_and_no_self(self):
         idx=E.archive_index([{"title":"Marina Silva debate proteção ambiental da Amazônia","slug":"contexto-amazonia"}])
         result,n=E.enrich([para("Marina Silva debate a proteção ambiental da Amazônia.")],"Debate ambiental",idx)
