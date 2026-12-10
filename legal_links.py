@@ -19,6 +19,7 @@ def document(u):
     return bool(re.search(r"\.pdf$|/legin/|/norma/\d+|/ccivil_03/|/proposicoesweb/(?:fichadetramitacao|prop_mostrarintegra)|/sdleg-getter/documento|/materia/\d+|/processo[s]?/|/jurisprudencia/|/documento[s]?/|/urn/|/atos-normativos/|/legislacao/",path))
 # Verified official legislative catalog pages, not inferred file names.
 SEEDS={
+ "lei:15211:2025":"https://www2.camara.leg.br/legin/fed/lei/2025/lei-15211-17-setembro-2025-797997-normaatualizada-pl.pdf",
  "lei:11340:2006":"https://www2.camara.leg.br/legin/fed/lei/2006/lei-11340-7-agosto-2006-545133-norma-pl.html",
  "lei:13709:2018":"https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-norma-pl.html",
  "lei:8069:1990":"https://www2.camara.leg.br/legin/fed/lei/1990/lei-8069-13-julho-1990-372211-norma-pl.html",
@@ -32,6 +33,8 @@ SEEDS={
  "lc:214:2025":"https://legis.senado.leg.br/norma/40180341",
 }
 ALIASES={
+ "ECA Digital":"lei:15211:2025","Estatuto Digital da Criança e do Adolescente":"lei:15211:2025","Estatuto da Criança e do Adolescente Digital":"lei:15211:2025",
+ "Lei de Acesso à Informação":"lei:12527:2011","Lei da Ficha Limpa":"lc:135:2010","Lei de Responsabilidade Fiscal":"lc:101:2000","Lei de Execução Penal":"lei:7210:1984","Código Penal":"decreto-lei:2848:1940","Código de Processo Penal":"decreto-lei:3689:1941","Código Civil":"lei:10406:2002","Código de Processo Civil":"lei:13105:2015","Código Eleitoral":"lei:4737:1965","Código Florestal":"lei:12651:2012","Estatuto do Idoso":"lei:10741:2003","Estatuto da Pessoa Idosa":"lei:10741:2003","Estatuto da Igualdade Racial":"lei:12288:2010","Lei Brasileira de Inclusão":"lei:13146:2015","Estatuto da Pessoa com Deficiência":"lei:13146:2015","Lei de Improbidade Administrativa":"lei:8429:1992","Lei de Licitações e Contratos Administrativos":"lei:14133:2021","Lei de Drogas":"lei:11343:2006","Lei de Anistia":"lei:6683:1979","Lei de Crimes Ambientais":"lei:9605:1998","Lei de Saneamento Básico":"lei:11445:2007","Lei de Biossegurança":"lei:11105:2005","Lei de Cotas":"lei:12711:2012","Lei do Feminicídio":"lei:13104:2015",
  "Consolidação das Leis do Trabalho":"decreto-lei:5452:1943","CLT":"decreto-lei:5452:1943","Lei Maria da Penha":"lei:11340:2006","Lei Geral de Proteção de Dados Pessoais":"lei:13709:2018","Lei Geral de Proteção de Dados":"lei:13709:2018","LGPD":"lei:13709:2018",
  "Estatuto da Criança e do Adolescente":"lei:8069:1990","ECA":"lei:8069:1990",
  "Lei de Diretrizes e Bases da Educação Nacional":"lei:9394:1996","Lei de Diretrizes e Bases":"lei:9394:1996","LDB":"lei:9394:1996",
@@ -122,6 +125,22 @@ def senate_bill(kind,num,year):
         return pdf_or_page(page) or page
     except Exception:return None
 @lru_cache(maxsize=2048)
+def stf_case(kind,num):
+    from urllib.parse import urlencode
+    url="https://portal.stf.jus.br/processos/listarProcessos.asp?"+urlencode({"classe":kind.upper(),"numeroProcesso":num})
+    try:
+        r=get(url);doc=BeautifulSoup(r.content,"html.parser")
+        found=[]
+        for a in doc.select("a[href]"):
+            label=norm(a.get_text(" ",strip=True))
+            if re.fullmatch(re.escape(kind)+r"\s*"+re.escape(num),label.replace(".","")):
+                dest=urljoin(r.url,a["href"])
+                if official(dest) and "/processos/detalhe.asp" in dest:found.append(dest)
+        if len(set(found))==1:return found[0]
+        if re.search(r"\b"+re.escape(kind)+r"\s+"+re.escape(num)+r"\b",norm(doc.get_text(" ",strip=True)).replace(".","")):return url
+    except Exception:return None
+    return None
+@lru_cache(maxsize=2048)
 def norm_federal(kind,num,year):
     # Planalto paths are candidates only; validate the exact epigraph before use.
     official_page=senate_norm(kind,num,year)
@@ -154,6 +173,7 @@ def legal_mentions(s):
     for m in ALIAS.finditer(s):
         name=m.group();key=aliasmap[norm(name)]
         if len(name)<=4 and name!=name.upper():continue
+        if name=="ECA" and not re.search(r"crian[cç]a|adolescente|estatuto|inf[aâ]ncia|conselho tutelar|lei",s,re.I):continue
         out.append((m.start(),m.end(),key))
     for m in PAT.finditer(s):
         typ=norm(m.group("kind"));kind=KIND.get(typ)
@@ -175,6 +195,8 @@ def resolve(key,context,slug=""):
     parts=key.split(":")
     if len(parts)!=3:return None
     kind,num,year=parts
+    if kind in {"adi","adpf","adc","ado","ap","re","hc"} and re.search(r"\b(?:STF|Supremo Tribunal Federal|Supremo)\b",context,re.I):return stf_case(kind,num)
+    if key in ALIASES.values() and year:return norm_federal(kind,num,year)
     # No number-only guessing; jurisdiction must be compatible with the citation.
     if not year:
         known=[k for k in SEEDS if k.startswith(kind+":"+num+":")]
