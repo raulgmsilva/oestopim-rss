@@ -72,7 +72,7 @@ def csv_xml(raw):
         if len(row)!=1:raise ValueError("expected single CSV column")
         cell=row[0].strip()
         if not cell.startswith("<"):
-            if not fragments and key(cell) in {"dados","xml","projeto","indicacao","requerimento","proposicao"}:continue
+            if not fragments and key(cell) in {"dados","dadosresumo","xml","projeto","indicacao","requerimento","proposicao"}:continue
             raise ValueError("unexpected CSV content")
         fragments.append(xml(cell.encode()))
     if not fragments:raise ValueError("no XML fragments")
@@ -153,7 +153,7 @@ def detail(kind,row):
 def run():
     report={"checked_at":NOW.isoformat(),"diagnostics":diagnostics(),"sources":[]}
     print("ALEPE NETWORK",json.dumps(report["diagnostics"]),flush=True)
-    specs=[("parlamentares","parlamentares",{"formato":"json"},"json")]
+    specs=[("parlamentares","parlamentares/",{"formato":"json"},"json")]
     specs += [(k,"proposicoes/"+k+"/",{"ano":YEAR,"formato":"csv"},"csv") for k in KINDS]
     specs += [(k,k+"/",{"ano":YEAR,"formato":"json"},"json") for k in ("licitacoes","contratos")]
     host_unavailable=False
