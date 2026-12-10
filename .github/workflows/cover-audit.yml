@@ -7,6 +7,7 @@ on:
     paths:
       - cover_guard.py
       - .github/workflows/cover-audit.yml
+      - cover-audit-refresh.txt
 permissions:
   contents: write
 concurrency:
