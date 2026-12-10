@@ -6,7 +6,10 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
+from urllib.robotparser import RobotFileParser
+from html.parser import HTMLParser
+from html import unescape
 from public_transport import public_get
 
 NOW=dt.datetime.now(dt.timezone.utc)
@@ -24,14 +27,14 @@ SOURCES=[
     for kind in ("projetos","indicacoes","requerimentos")
 ]
 SOURCES += [
-    ("alepe_parlamentares",ALEPE+"parlamentares/",{"formato":"json"},"json"),
+    ("alepe_parlamentares",ALEPE+"parlamentares",{"formato":"json"},"json"),
     ("alepe_licitacoes",ALEPE+"licitacoes/",{"ano":YEAR,"formato":"json"},"json"),
     ("alepe_contratos",ALEPE+"contratos/",{"ano":YEAR,"formato":"json"},"json"),
     ("camara_proposicoes",CAMARA+"proposicoes",{"dataInicio":START.isoformat(),"dataFim":END.isoformat(),"ordem":"DESC","ordenarPor":"id","itens":100},"json"),
     ("camara_votacoes",CAMARA+"votacoes",{"dataInicio":START.isoformat(),"dataFim":END.isoformat(),"ordem":"DESC","ordenarPor":"dataHoraRegistro","itens":100},"json"),
     ("camara_agenda",CAMARA+"eventos",{"dataInicio":END.isoformat(),"dataFim":(END+dt.timedelta(days=1)).isoformat(),"itens":100},"json"),
     ("senado_materias",SENADO+"materia/lista/tramitacao",{},"xml"),
-    ("pncp_contratos_pe",PNCP+"contratos",{"dataInicial":START.strftime("%Y%m%d"),"dataFinal":END.strftime("%Y%m%d"),"uf":"PE","pagina":1,"tamanhoPagina":50},"json"),
+    ("pncp_contratos_pe",PNCP+"contratos",{"dataInicial":START.strftime("%Y%m%d"),"dataFinal":END.strftime("%Y%m%d"),"pagina":1,"tamanhoPagina":500},"json"),
 ]
 # Publish only selected public, non-personal fields in editorial reports.
 FIELDS={"id","uri","numero","ano","siglatipo","ementa","descricao","descricaoementa",
@@ -45,6 +48,7 @@ FIELDS={"id","uri","numero","ano","siglatipo","ementa","descricao","descricaoeme
 "siglapartido","siglauf","razaosocial","orgaoentidade","unidadeorgao","municipionome",
 "ufsigla","url","urldocumento","urlinteiroteor","resultado","aprovacao","descricaoresultado",
 "autor","autoria","nomeautor","dataatualizacao","dataatualizacaoglobal","codigoproposicao"}
+FIELDS.update({"dataultimaatualizacao","siglacasaidentificacaomateria","descricaosubtipomateria","indicadortramitando","valor","vigenciainicio","vigenciafim","date","numerolicitacao","anolicitacao","dataemissaoedital","numeromodalidade","unidadeexecutora","uf","titulo","fonte"})
 def key(s):
     return re.sub(r"[^a-z0-9]","",str(s).lower())
 def clean(v):
@@ -78,6 +82,24 @@ def rows_xml(raw):
         if len(root) and all(len(n) for n in root):rows=[xml_dict(n) for n in root]
         elif len(root):raise ValueError("unknown XML structure")
     return rows
+def senate_rows(raw):
+    if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise ValueError("unexpected XML declaration")
+    root=ET.fromstring(raw)
+    if root.tag.rsplit("}",1)[-1]!="ListaMateriasTramitando":
+        raise ValueError("unexpected Senado XML root: "+root.tag.rsplit("}",1)[-1])
+    rows=[]
+    for node in root.iter():
+        if node.tag.rsplit("}",1)[-1]!="Materia":continue
+        row={}
+        for leaf in node.iter():
+            if len(leaf)==0:
+                field=leaf.tag.rsplit("}",1)[-1]
+                if key(field) in FIELDS and leaf.text:row[field]=leaf.text.strip()
+        if any(key(k)=="codigomateria" for k in row):rows.append(row)
+    if not rows and any(n.tag.rsplit("}",1)[-1]=="Materia" for n in root.iter()):
+        raise ValueError("Senado records without identifiers")
+    return rows
+
 def rows_json(raw):
     obj=json.loads(raw)
     if isinstance(obj,list):return obj
@@ -92,36 +114,113 @@ def date_hint(row):
     vals=[str(v) for k,v in row.items() if key(k).startswith("data") and isinstance(v,str)]
     iso=[v for v in vals if re.match(r"^20\d\d-\d\d-\d\d",v)]
     return max(iso,default="")
+def get_raw(url,params,fmt):
+    accept={"xml":"application/xml","json":"application/json","html":"text/html"}[fmt]
+    with public_get(url,params=params,headers={"User-Agent":UA,"Accept":accept},timeout=(12,35),allow_redirects=False,stream=True) as resp:
+        if resp.status_code==204:return None
+        resp.raise_for_status()
+        if resp.is_redirect:raise ValueError("unexpected redirect")
+        raw=bytearray()
+        for chunk in resp.iter_content(65536):
+            raw.extend(chunk)
+            if len(raw)>24_000_000:raise ValueError("response exceeds 24 MB")
+        return bytes(raw)
+
+def pe_contract(row):
+    # The contracts endpoint does not support a state filter.
+    unit=row.get("unidadeOrgao")
+    return isinstance(unit,dict) and str(unit.get("ufSigla","")).upper()=="PE"
+
+def pncp_collect(url,params):
+    rows=[]; seen=set(); scanned=0; total_pages=None
+    for page in range(1,11):
+        raw=get_raw(url,dict(params,pagina=page),"json")
+        if raw is None:break
+        obj=json.loads(raw)
+        batch=rows_json(raw)
+        if not all(isinstance(r,dict) for r in batch):raise ValueError("invalid PNCP row")
+        scanned+=len(batch)
+        total_pages=obj.get("totalPaginas") if isinstance(obj,dict) else None
+        for row in batch:
+            ident=row.get("numeroControlePNCP")
+            if pe_contract(row) and ident and ident not in seen:
+                seen.add(ident);rows.append(row)
+        if not batch or (isinstance(total_pages,int) and page>=total_pages):break
+        if not isinstance(total_pages,int) and len(batch)<params["tamanhoPagina"]:break
+    return rows,{"scanned":scanned,"pages_read":page,"total_pages":total_pages,
+        "coverage_complete":isinstance(total_pages,int) and page>=total_pages}
+
+class NewsParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True);self.current=None;self.links=[]
+    def handle_starttag(self,tag,attrs):
+        if tag=="a":self.current=[dict(attrs).get("href",""),[]]
+    def handle_data(self,data):
+        if self.current:self.current[1].append(data)
+    def handle_endtag(self,tag):
+        if tag=="a" and self.current:
+            href,parts=self.current;self.links.append((href," ".join(" ".join(parts).split())));self.current=None
+
+def alepe_news():
+    url="https://www.alepe.pe.gov.br/noticias/"
+    base={"source":"alepe_noticias","endpoint":url,"parameters":{},"scope":"official headlines for verification; not API replacement"}
+    try:
+        robots=public_get("https://www.alepe.pe.gov.br/robots.txt",timeout=10,headers={"User-Agent":UA},allow_redirects=False)
+        if robots.status_code!=404:
+            robots.raise_for_status()
+            if robots.is_redirect:raise ValueError("robots redirect")
+            policy=RobotFileParser();policy.parse(robots.text.splitlines())
+            if not policy.can_fetch(UA,url):raise ValueError("robots restricted")
+        raw=get_raw(url,{},"html")
+        if not raw:raise ValueError("empty news page")
+        parser=NewsParser();parser.feed(raw.decode("utf-8",errors="replace"))
+        seen=set();leads=[]
+        for href,title in parser.links:
+            target=urljoin(url,href);p=urlsplit(target)
+            m=re.fullmatch(r"/(20\d\d)/(\d\d)/(\d\d)/[^/]+/?",p.path)
+            if p.scheme!="https" or p.hostname!="www.alepe.pe.gov.br" or not m:continue
+            date="-".join(m.groups())
+            try:day=dt.date.fromisoformat(date)
+            except ValueError:continue
+            title=re.sub(r"^\d{2}/\d{2}/\d{4}\s*[-–:]?\s*","",title)
+            if len(title)<20 or not START<=day<=END or target in seen:continue
+            seen.add(target);leads.append({"titulo":title[:240],"url":target,"dataPublicacao":date})
+        if not leads:raise ValueError("no dated recent article links recognized")
+        leads.sort(key=lambda r:r["dataPublicacao"],reverse=True)
+        return dict(base,status="ok",count=len(leads),latest=leads[0]["dataPublicacao"],leads=leads[:15])
+    except Exception as exc:return dict(base,status="error",error=str(exc)[:240],count=0,leads=[])
+
 def fetch(spec):
     name,url,params,fmt=spec
     base={"source":name,"endpoint":url,"parameters":params}
     try:
-        with public_get(url,params=params,headers={"User-Agent":UA,"Accept":"application/xml" if fmt=="xml" else "application/json"},timeout=(8,35),allow_redirects=False,stream=True) as resp:
-            if resp.status_code==204:return dict(base,status="ok",count=0,leads=[])
-            resp.raise_for_status()
-            if resp.is_redirect:raise ValueError("unexpected redirect")
-            raw=bytearray()
-            for chunk in resp.iter_content(65536):
-                raw.extend(chunk)
-                if len(raw)>24_000_000:raise ValueError("response exceeds 24 MB")
-        rows=rows_xml(bytes(raw)) if fmt=="xml" else rows_json(bytes(raw))
+        coverage={}
+        if name=="pncp_contratos_pe":
+            rows,coverage=pncp_collect(url,params)
+            raw=json.dumps(rows,ensure_ascii=False,sort_keys=True).encode()
+        else:
+            raw=get_raw(url,params,fmt)
+            if raw is None:return dict(base,status="ok",count=0,leads=[])
+            rows=senate_rows(raw) if name=="senado_materias" else (rows_xml(raw) if fmt=="xml" else rows_json(raw))
         if not all(isinstance(r,dict) for r in rows):raise ValueError("invalid row type")
         selected=[public_fields(r) for r in rows]
         if rows and not any(selected):raise ValueError("no recognized editorial fields")
         selected=[r for r in selected if r]
         selected.sort(key=lambda r:(relevant(r),date_hint(r)),reverse=True)
         return dict(base,status="ok",count=len(rows),latest=max(map(date_hint,selected),default=""),
-                    digest=hashlib.sha256(raw).hexdigest(),leads=selected[:15])
+                    digest=hashlib.sha256(raw).hexdigest(),leads=selected[:15],**coverage)
     except Exception as exc:
         # Never include response body or credentials in logs.
         return dict(base,status="error",error=str(exc)[:240],count=0,leads=[])
 def run():
     with cf.ThreadPoolExecutor(max_workers=4) as pool:
-        results=list(pool.map(fetch,SOURCES))
+        futures=[pool.submit(fetch,spec) for spec in SOURCES]
+        alternative=pool.submit(alepe_news)
+        results=[f.result() for f in futures]+[alternative.result()]
     report={"checked_at":NOW.isoformat(),"purpose":"editorial leads; not verified news", "sources":results}
     Path("public-data-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     for r in results:
-        print("DATA",r["source"],r["status"],r["count"],r.get("latest",""),r.get("error",""),flush=True)
+        print("DATA",r["source"],r["status"],r["count"],r.get("latest",""),r.get("error",""),"coverage",json.dumps({k:r[k] for k in ("scanned","pages_read","total_pages","coverage_complete") if k in r}),flush=True)
         # Only selected fields; no raw staff or remuneration records.
         for lead in r["leads"][:5]:
             print("LEAD",r["source"],json.dumps(lead,ensure_ascii=False),flush=True)
