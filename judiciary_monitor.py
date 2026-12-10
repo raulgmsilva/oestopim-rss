@@ -20,17 +20,19 @@ FEEDS={
 "stj_pesquisa_pronta":"https://scon.stj.jus.br/SCON/PesquisaProntaFeed",
 "stj_teses":"https://scon.stj.jus.br/SCON/JurisprudenciaEmTesesFeed",
 "stj_informativo":"https://processo.stj.jus.br/jurisprudencia/externo/InformativoFeed",
-"trf5_rss":"https://www4.trf5.jus.br/comunicacao-social/rss"}
+"trf5_rss":"https://www4.trf5.jus.br/comunicacao-social/rss",
+"tse_rss":"https://www.tse.jus.br/noticias-em-rss"}
 CATALOGS={
 "stj_dados":"https://dadosabertos.web.stj.jus.br/api/3/action/package_list",
-"tse_dados":"https://dadosabertos.tse.jus.br/api/3/action/package_list"}
+"tse_dados":"https://dadosabertos.tse.jus.br/api/3/action/package_list",
+"mppe_dados":"https://dados.mppe.mp.br/api/3/action/package_list"}
 TRT6=("compras","licitacoes","dispensa-e-inexigibilidade","convenios-e-congeneres",
 "atas-de-registro-de-preco","obras","empresas-apenadas","ajuda-de-custo","beneficios",
 "demonstracoes-contabeis","diarias-e-passagens","compras-publicas",
 "despesas-repasses-e-receitas","acompanhamento-da-execucao-orcamentaria")
 PAGES={
 "stf":("https://noticias.stf.jus.br/",r"/postsnoticias/[^/]+/?$"),
-"stj_portal":("https://www.stj.jus.br/sites/portalp/Comunicacao/Ultimas-noticias",r"/Comunicacao/Noticias/"),
+"stj_portal":("https://www.stj.jus.br/sites/portalp/Comunicacao/Ultimas-noticias",r"/(?:Paginas/)?Comunicacao/Noticias/"),
 "tst":("https://www.tst.jus.br/noticias",r"/-/[^/]+"),
 "cnj":("https://www.cnj.jus.br/agencia-cnj/",None),
 "tse":("https://www.tse.jus.br/administracao/sala-de-imprensa",r"/comunicacao/noticias/20\d\d/"),
@@ -39,8 +41,10 @@ PAGES={
 "trt6":("https://www.trt6.jus.br/portal/noticias",r"/portal/noticias/"),
 "tre_pe":("https://www.tre-pe.jus.br/comunicacao",r"/comunicacao/noticias/20\d\d/"),
 "jfpe":("https://www.jfpe.jus.br/",r"leitura-de-noticias"),
-"mppe":("https://portal.mppe.mp.br/pt/home",r"/-/[^/]+"),
-"mpf_pe":("https://www.mpf.mp.br/o-mpf/unidades/pr-pe/noticias",r"/noticias/[^/]+"),
+"mppe":("https://portal.mppe.mp.br/pt/noticias",r"/-/[^/]+|/noticias/[^/]+"),
+"mppe_transparencia":("https://transparencia.mppe.mp.br/lista-noticias",r"/-/[^/]+|/noticias/[^/]+"),
+"mpf_pe":("https://www.mpf.mp.br/comunicacao/noticias?unidade=prpe",r"/comunicacao/noticias/[^/]+"),
+"mpf_pe_colecao":("https://www.mpf.mp.br/o-mpf/unidades/pr-pe/noticias/noticias",r"/noticias/[^/]+"),
 }
 def official(url):
     p=urlsplit(url)
@@ -102,9 +106,24 @@ def catalog(url):
     if x.get("success") is not True or not isinstance(x.get("result"),list):raise ValueError("invalid CKAN response")
     return {"count":len(x["result"]),"scope":"catalog only; inspect individual dataset terms"}
 def transparency(url):
-    x=json.loads(get(url,"application/json"))
-    if not isinstance(x,list) or not all(isinstance(r,dict) for r in x):raise ValueError("unexpected TRT6 response")
-    return {"count":len(x),"fields":sorted({str(k) for r in x for k in r})[:45],"scope":"first page, counts and field names only; verify original records manually"}
+    b=get(url,"application/json")
+    try:
+        x=json.loads(b)
+        if isinstance(x,dict):
+            lists=[v for v in x.values() if isinstance(v,list)]
+            if len(lists)==1:x=lists[0]
+        if not isinstance(x,list) or not all(isinstance(r,dict) for r in x):raise ValueError("unexpected TRT6 JSON structure")
+        return {"count":len(x),"format":"json","fields":sorted({str(k) for r in x for k in r})[:45],"scope":"first page, counts and field names only; verify original records manually"}
+    except (ValueError,UnicodeError):
+        # The official documentation specifies XML as the default response.
+        # Only parse XML when the public request actually returned it, never
+        # retry a denied request with another header.
+        import xml.etree.ElementTree as ET
+        if b"<!DOCTYPE" in b.upper() or b"<!ENTITY" in b.upper():raise ValueError("DTD excluded")
+        root=ET.fromstring(b)
+        rows=[n for n in list(root) if len(n)>0]
+        if not rows:raise ValueError("unrecognized TRT6 XML structure")
+        return {"count":len(rows),"format":"xml","fields":sorted({c.tag.rsplit("}",1)[-1] for n in rows for c in n})[:45],"scope":"first page, counts and field names only; verify original records manually"}
 def page(url,pattern):
     soup=BeautifulSoup(get(url,"text/html"),"html.parser")
     result={"scope":"portal discovery only; dates require verification"}
