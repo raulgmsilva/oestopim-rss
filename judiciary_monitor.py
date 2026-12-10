@@ -1,0 +1,127 @@
+"""Official public judicial news and transparency discovery; never publishes cases.
+DataJud excluded pending clarification of CNJ Portaria 374/2026.
+Only metadata of official news and public institutional datasets is retained.
+"""
+import datetime as dt
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urlsplit, urljoin
+from urllib.robotparser import RobotFileParser
+from functools import lru_cache
+import requests
+import feedparser
+from bs4 import BeautifulSoup
+UA="O Estopim editorial reader/1.0 (https://www.oestopim.com.br)"
+NOW=dt.datetime.now(dt.timezone.utc)
+FEEDS={
+"stj_noticias":"https://res.stj.jus.br/hrestp-c-portalp/RSS.xml",
+"stj_pesquisa_pronta":"https://scon.stj.jus.br/SCON/PesquisaProntaFeed",
+"stj_teses":"https://scon.stj.jus.br/SCON/JurisprudenciaEmTesesFeed",
+"stj_informativo":"https://processo.stj.jus.br/jurisprudencia/externo/InformativoFeed"}
+CATALOGS={
+"stj_dados":"https://dadosabertos.web.stj.jus.br/api/3/action/package_list",
+"tse_dados":"https://dadosabertos.tse.jus.br/api/3/action/package_list"}
+TRT6=("compras","licitacoes","dispensa-e-inexigibilidade","convenios-e-congeneres",
+"atas-de-registro-de-preco","obras","empresas-apenadas","ajuda-de-custo","beneficios",
+"demonstracoes-contabeis","diarias-e-passagens","compras-publicas",
+"despesas-repasses-e-receitas","acompanhamento-da-execucao-orcamentaria")
+PAGES={
+"stf":("https://noticias.stf.jus.br/",r"/postsnoticias/[^/]+/?$"),
+"cnj":("https://www.cnj.jus.br/agencia-cnj/",None),
+"tse":("https://www.tse.jus.br/administracao/sala-de-imprensa",r"/comunicacao/noticias/20\d\d/"),
+"tjpe":("https://portal.tjpe.jus.br/web/portal/comunicacao/ultimas-noticias",r"/-/[^/]+"),
+"trf5":("https://www.trf5.jus.br/index.php/noticias",r"leitura-de-noticias|[?&]id="),
+"trt6":("https://www.trt6.jus.br/portal/noticias",r"/portal/noticias/"),
+"tre_pe":("https://www.tre-pe.jus.br/comunicacao",r"/comunicacao/noticias/20\d\d/"),
+"jfpe":("https://www.jfpe.jus.br/",r"leitura-de-noticias"),
+"mppe":("https://portal.mppe.mp.br/pt/home",r"/-/[^/]+"),
+"mpf_pe":("https://www.mpf.mp.br/o-mpf/unidades/pr-pe/noticias",r"/noticias/[^/]+"),
+}
+def official(url):
+    p=urlsplit(url)
+    return p.scheme=="https" and not p.username and p.port in (None,443) and any((p.hostname or "")==h or (p.hostname or "").endswith("."+h) for h in ("jus.br","mp.br"))
+def raw(url,accept):
+    if not official(url):raise ValueError("unapproved source")
+    with requests.get(url,headers={"User-Agent":UA,"Accept":accept},timeout=(7,15),stream=True,allow_redirects=False) as r:
+        if r.status_code!=200:raise ValueError("HTTP "+str(r.status_code)+"; redirect/denial not bypassed")
+        data=bytearray()
+        for b in r.iter_content(65536):
+            data.extend(b)
+            if len(data)>4_000_000:raise ValueError("response exceeds limit")
+        return bytes(data)
+@lru_cache(maxsize=32)
+def robots(origin):
+    try:b=raw(origin+"/robots.txt","text/plain")
+    except ValueError as ex:
+        if str(ex).startswith("HTTP 404;"):return None
+        raise
+    p=RobotFileParser();p.parse(b.decode("utf-8",errors="replace").splitlines());return p
+def get(url,accept):
+    p=urlsplit(url);rules=robots(p.scheme+"://"+p.netloc)
+    if rules and not rules.can_fetch(UA,url):raise PermissionError("robots restricted")
+    return raw(url,accept)
+def clean(s):return " ".join(str(s or "").split())[:220]
+def feed(url):
+    f=feedparser.parse(get(url,"application/rss+xml, application/xml, text/xml"))
+    if not f.entries:raise ValueError("no recognized feed entries")
+    rows=[]
+    for e in f.entries[:15]:
+        u=e.get("link","")
+        if not official(u):continue
+        date=e.get("published_parsed") or e.get("updated_parsed")
+        rows.append({"title":clean(e.get("title")),"url":u,"publishedAt":dt.datetime(*date[:6],tzinfo=dt.timezone.utc).isoformat() if date else None})
+    if not rows:raise ValueError("no official links")
+    return {"count":len(f.entries),"leads":rows,"scope":"feed metadata; verify article and date"}
+def catalog(url):
+    x=json.loads(get(url,"application/json"))
+    if x.get("success") is not True or not isinstance(x.get("result"),list):raise ValueError("invalid CKAN response")
+    return {"count":len(x["result"]),"scope":"catalog only; inspect individual dataset terms"}
+def transparency(url):
+    x=json.loads(get(url,"application/json"))
+    if not isinstance(x,list) or not all(isinstance(r,dict) for r in x):raise ValueError("unexpected TRT6 response")
+    return {"count":len(x),"fields":sorted({str(k) for r in x for k in r})[:45],"scope":"first page, counts and field names only; verify original records manually"}
+def page(url,pattern):
+    soup=BeautifulSoup(get(url,"text/html"),"html.parser")
+    result={"scope":"portal discovery only; dates require verification"}
+    # Discover declared official feeds, do not infer unsupported routes.
+    feeds=[]
+    for a in soup.select('link[rel=alternate][href],a[href]'):
+        u=urljoin(url,a["href"]);typ=str(a.get("type","")).lower()
+        if official(u) and ("rss" in typ or "atom" in typ or re.search(r"/rss(?:[./?]|$)|/feed/?$",u,re.I)) and u not in feeds:feeds.append(u)
+    result["discoveredFeeds"]=feeds[:8]
+    if not pattern:return dict(result,count=None,scope="portal accessible; article selector not yet validated")
+    seen=set();rows=[]
+    for a in soup.select("a[href]"):
+        u=urljoin(url,a["href"]);t=clean(a.get_text(" ",strip=True))
+        if not official(u) or u in seen or not re.search(pattern,u,re.I) or len(t)<25:continue
+        if t.lower().startswith(("leia mais","saiba mais","acesse")):continue
+        seen.add(u);rows.append({"title":t,"url":u,"publishedAt":None})
+    if not rows:raise ValueError("portal responded but article links not recognized")
+    return dict(result,count=len(rows),leads=rows[:15])
+def probe(spec):
+    name,url,kind,arg=spec
+    try:
+        if kind=="page":out=page(url,arg)
+        else:out={"feed":feed,"catalog":catalog,"transparency":transparency}[kind](url)
+        return dict(source=name,url=url,status="ok",**out)
+    except Exception as e:return dict(source=name,url=url,status="error",error=str(e)[:200])
+def main():
+    specs=[(k,v,"feed",None) for k,v in FEEDS.items()]+[(k,v,"catalog",None) for k,v in CATALOGS.items()]
+    specs += [("trt6_"+k,"https://www.trt6.jus.br/portal/rest/transparencia/"+k+"?page=0","transparency",None) for k in TRT6]
+    specs += [(k,v[0],"page",v[1]) for k,v in PAGES.items()]
+    # Keep TRT6 sequential; parallelize only independent institutions.
+    trt=[s for s in specs if s[2]=="transparency"]
+    other=[s for s in specs if s[2]!="transparency"]
+    def trt_batch():return [probe(s) for s in trt]
+    with ThreadPoolExecutor(max_workers=5) as p:
+        t=p.submit(trt_batch)
+        results=list(p.map(probe,other))+t.result()
+    report={"checkedAt":NOW.isoformat(),"sources":results,"datajud":"not queried: use restrictions, Portaria CNJ 374/2026","purpose":"editorial leads; not ready-to-publish news"}
+    Path("judiciary-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    for x in results:
+        print("JUDICIAL",json.dumps({k:v for k,v in x.items() if k!="leads"},ensure_ascii=False),flush=True)
+        for row in x.get("leads",[])[:4]:print("LEAD",x["source"],json.dumps(row,ensure_ascii=False),flush=True)
+    if any(x["status"]!="ok" for x in results):raise SystemExit(1)
+if __name__=="__main__":main()
