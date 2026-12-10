@@ -65,13 +65,17 @@ def main():
     nodes.append(core.para("A presença de um projeto de lei no cadastro não permite concluir que a matéria tenha sido aprovada, sancionada ou executada. Para acompanhar a tramitação individual, é necessário consultar os atos e documentos oficiais correspondentes."))
     nodes.append(core.para("O leitor pode pesquisar as listagens no Monitor Legislativo da editoria Política do O Estopim. O boletim é gerado a partir dos dados oficiais, sem reproduzir matérias da assessoria de imprensa."))
     choices=[("Assembleia Legislativa de Pernambuco, Recife, Brasil.jpg","Palácio Joaquim Nabuco, sede histórica da Assembleia Legislativa de Pernambuco"),("Assembleia Legislativa de Pernambuco02.jpg","Edifício da Assembleia Legislativa de Pernambuco em fotografia de arquivo")]
+    from cover_guard import Guard,assert_ready
+    if core._cover_guard is None:core._cover_guard=Guard(core)
     cover=None
     for filename,desc in choices:
         try:
             u,credit,_=core.commons_image(filename,desc)
-            cover=core.media(u,"IMAGE");break
+            image=core.media(u,"IMAGE")
+            core._cover_guard.check({"seoSlug":slug,"media":{"wixMedia":{"image":{"id":image["id"]}}}},reserve=False,strict=True)
+            cover=image;break
         except Exception as e:print("ALEPE COVER",type(e).__name__,str(e)[:100])
-    if not cover:raise ValueError("no licensed relevant archive photo")
+    if not cover:raise ValueError("pending_unique_cover: no licensed relevant unique READY archive photo")
     nodes.append(core.para(core.CREDITS_HEADING))
     nodes.extend([core.para("Produção: O Estopim — boletim automatizado de dados públicos"),core.para("Fonte: API oficial de Dados Abertos da Alepe","https://dadosabertos.alepe.pe.gov.br/"),core.para("Consulta: "+data["checkedAt"]),core.para("Imagem de capa: "+credit)])
     for k in KEYS:nodes.append(core.para("Base consultada: "+KEYS[k],datasets[k]["source"]))
@@ -81,5 +85,6 @@ def main():
     d=core.api("POST","blog/v3/draft-posts",{"draftPost":post,"publish":True})["draftPost"]
     after=core.verify_body(d["id"],nodes)
     if after.get("slug")!=slug or core.cover_id(after)!=cover["id"] or not set(ids).issubset(after.get("categoryIds",[])):raise RuntimeError("Wix verification mismatch")
+    assert_ready(core,core.cover_id(after))
     print("ALEPE API PUBLISHED VERIFIED",d["id"],slug,total,flush=True)
 if __name__=="__main__":main()
