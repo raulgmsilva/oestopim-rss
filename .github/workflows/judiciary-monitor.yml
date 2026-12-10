@@ -9,7 +9,7 @@ on:
       - .github/workflows/judiciary-monitor.yml
       - judiciary-refresh.txt
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: estopim-judiciary
   cancel-in-progress: false
@@ -25,6 +25,21 @@ jobs:
       - run: pip install requests feedparser beautifulsoup4
       - run: python -m py_compile judiciary_monitor.py
       - run: python -u judiciary_monitor.py --exclude-trt6
+      - name: Save public monitor snapshot
+        if: always() && hashFiles('judiciary-public.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add judiciary-public.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update judicial monitor snapshot"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('judiciary-report.json') != ''
         with:
@@ -42,6 +57,21 @@ jobs:
       - run: pip install requests feedparser beautifulsoup4
       - run: python -m py_compile judiciary_monitor.py
       - run: python -u judiciary_monitor.py --trt6-only
+      - name: Save public monitor snapshot
+        if: always() && hashFiles('judiciary-trt6-public.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add judiciary-trt6-public.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update judicial monitor snapshot"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('judiciary-report.json') != ''
         with:
