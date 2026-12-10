@@ -193,9 +193,22 @@ def archive_target(rows,context,self_slug):
     candidates.sort(reverse=True)
     # No link solely because a person's or company's name occurs in an unrelated story.
     return candidates[0][1]
+@lru_cache(maxsize=1)
+def video_aliases():
+    import json
+    from pathlib import Path
+    try:
+        data=json.loads(Path(__file__).with_name("video_catalog.json").read_text(encoding="utf-8"))
+        if data.get("channelId")!="UCNd8D7uhLcr9nKzujZHg8Ow":return ()
+        return tuple(sorted({name for row in data.get("videos",[]) if re.fullmatch(r"[A-Za-z0-9_-]{11}",row.get("id","")) for name in row.get("aliases",[]) if isinstance(name,str) and 3<=len(name)<=120}))
+    except (OSError,ValueError,TypeError):return ()
 def terms_for(nodes,title,index,slug):
     prose=" ".join(text(n) for n in body_nodes(nodes));context=words(title+" "+prose)
     terms=dict(OFFICIAL)
+    # Exact literary work titles and author aliases from the verified channel.
+    for name in video_aliases():
+        if name=="1984" and not re.search(r"Orwell|distopia|romance|literatura|livro",prose,re.I):continue
+        terms.setdefault(name,search_url(name))
     if re.search(r"\b(deputad[oa]s?|Câmara dos Deputados)\b",prose,re.I):
         terms.update(parliament_profiles())
     for key,rows in index.items():
