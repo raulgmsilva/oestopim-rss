@@ -42,8 +42,19 @@ if not KEY: raise SystemExit("WIX_API_KEY ausente")
 w=requests.Session()
 w.headers.update({"Authorization":KEY,"wix-site-id":SITE,"Content-Type":"application/json"})
 _editorial_index=None
+_cover_guard=None
+def require_unique_cover(post):
+    global _cover_guard
+    import sys
+    from cover_guard import Guard
+    if _cover_guard is None:
+        _cover_guard=Guard(sys.modules[__name__])
+    _cover_guard.check(post)
+
 def api(method,path,body=None):
     global _editorial_index
+    if isinstance(body,dict) and ((method=="POST" and path.rstrip("/")=="blog/v3/draft-posts" and body.get("publish") is True) or (method=="PATCH" and path.startswith("blog/v3/draft-posts/") and body.get("action")=="UPDATE_PUBLISH" and "media" in body.get("draftPost",{}))):
+        require_unique_cover(body["draftPost"])
     # All importers share this publication gateway, including DOE originals.
     if method=="POST" and path.rstrip("/")=="blog/v3/draft-posts" and isinstance(body,dict) and body.get("publish") is True:
         import editorial_links as EL
