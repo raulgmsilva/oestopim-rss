@@ -146,10 +146,23 @@ def detail(kind,row):
     root=xml(raw)
     schema=xml(get("xsds/get.php",{"arquivo":SCHEMAS[kind]},"xsd"))
     # no external schema resolution, no relaxed validation
-    etree.XMLSchema(schema).assertValid(root)
+    validator=etree.XMLSchema(schema)
     records=proposition_rows(raw,kind,"xml")
     if len(records)!=1 or int(records[0]["numero"])!=number or int(records[0]["ano"])!=year:raise ValueError("detail identity mismatch")
-    return {"status":"ok","xsd_validated":True,"record":records[0],"source":BASE+"proposicoes/"+kind+"/?numero="+str(number)+"&ano="+str(year)}
+    result={"status":"ok","xsd_validated":True,"record":records[0],"source":BASE+"proposicoes/"+kind+"/?numero="+str(number)+"&ano="+str(year)}
+    if not validator.validate(root):
+        # The observed 2026 payload includes extra HTML representations absent
+        # from the published XSD. Never label the original as schema-valid.
+        errors=[str(e.message)[:250] for e in validator.error_log][:8]
+        projected=xml(raw);removed=[]
+        for child in list(projected):
+            if local(child.tag) in {"materiaHtml","justificativaHtml"}:
+                removed.append(local(child.tag));projected.remove(child)
+        compatible=bool(removed) and validator.validate(projected)
+        result.update(status="schema_drift",xsd_validated=False,
+                      projected_xsd_validated=compatible,extra_html_fields=removed,
+                      xsd_errors=errors)
+    return result
 def run():
     report={"checked_at":NOW.isoformat(),"diagnostics":diagnostics(),"sources":[]}
     print("ALEPE NETWORK",json.dumps(report["diagnostics"]),flush=True)
@@ -162,7 +175,7 @@ def run():
         try:
             if host_unavailable:raise RuntimeError("deferred after host connectivity failure; not queried")
             status,rows,changed=collect(name,path,params,fmt,previous)
-            if name in KINDS and (changed or (not previous and rows)):
+            if name in KINDS and rows:
                 try:status["detail"]=detail(name,(changed or rows)[0])
                 except Exception as e:status["detail"]={"status":"error","error":str(e)[:180]}
         except Exception as e:
@@ -172,5 +185,5 @@ def run():
         report["sources"].append(status)
         print("ALEPE DATA",json.dumps(status,ensure_ascii=False),flush=True)
         Path("alepe-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    if any(x["status"]!="ok" or x.get("detail",{}).get("status")=="error" for x in report["sources"]):raise SystemExit(1)
+    if any(x["status"]!="ok" or x.get("detail",{}).get("status","ok")!="ok" for x in report["sources"]):raise SystemExit(1)
 if __name__=="__main__":run()
