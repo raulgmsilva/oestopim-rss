@@ -7,6 +7,7 @@ on:
     paths:
       - licensed_sync.py
       - .github/workflows/licensed-sync.yml
+      - licensed-refresh.txt
 permissions:
   contents: read
 concurrency:
