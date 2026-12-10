@@ -7,6 +7,7 @@ on:
     paths:
       - alepe_sync.py
       - .github/workflows/alepe-sync.yml
+      - alepe-refresh.txt
 permissions:
   contents: write
 concurrency:
