@@ -1,0 +1,37 @@
+name: ALEPE - matérias individuais
+on:
+  schedule:
+    - cron: '14,44 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - alepe_individual.py
+      - .github/workflows/alepe-individual.yml
+      - alepe-individual-refresh.txt
+permissions:
+  contents: read
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile alepe_individual.py
+      - run: python -u alepe_individual.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
+          ALEPE_BATCH_SIZE: '30'
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('alepe-individual-report.json') != ''
+        with:
+          name: alepe-individual-report
+          path: alepe-individual-report.json
+          retention-days: 7
