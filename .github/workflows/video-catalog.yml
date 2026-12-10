@@ -1,0 +1,33 @@
+name: Catálogo de vídeos do canal oficial
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - video_catalog_sync.py
+      - .github/workflows/video-catalog.yml
+  schedule:
+    - cron: '24 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: estopim-video-catalog
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install 'requests>=2.32,<3' 'feedparser>=6,<7'
+      - run: python video_catalog_sync.py
+      - run: |
+          if ! git diff --quiet -- video_catalog.json; then
+            git config user.name "O estopim editorial"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add video_catalog.json
+            git commit -m "Update public official YouTube video catalog"
+            git push
+          fi
