@@ -24,10 +24,27 @@ jobs:
           python-version: '3.12'
       - run: pip install requests feedparser beautifulsoup4
       - run: python -m py_compile judiciary_monitor.py
-      - run: python -u judiciary_monitor.py
+      - run: python -u judiciary_monitor.py --exclude-trt6
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('judiciary-report.json') != ''
         with:
           name: judiciary-report
+          path: judiciary-report.json
+          retention-days: 7
+  trt6:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install requests feedparser beautifulsoup4
+      - run: python -m py_compile judiciary_monitor.py
+      - run: python -u judiciary_monitor.py --trt6-only
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('judiciary-report.json') != ''
+        with:
+          name: judiciary-trt6-report
           path: judiciary-report.json
           retention-days: 7
