@@ -1,0 +1,49 @@
+name: Auditoria de capas únicas
+on:
+  schedule:
+    - cron: '9,39 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - cover_guard.py
+      - .github/workflows/cover-audit.yml
+permissions:
+  contents: write
+concurrency:
+  group: estopim-cover-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile cover_guard.py sync.py
+      - run: python -u cover_guard.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+      - name: Save public image fingerprints
+        if: always() && hashFiles('cover-fingerprints.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cover-fingerprints.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update public cover fingerprints"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('cover-audit-report.json') != ''
+        with:
+          name: cover-audit-report
+          path: cover-audit-report.json
+          retention-days: 7
