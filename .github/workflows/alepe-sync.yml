@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7.0.1
@@ -35,7 +35,7 @@ jobs:
           import alepe_sync as a
           fragment='<projeto docid="123" numero="100" ano="2024" ementa="Teste"><autores><autor nome="Autor de teste"/></autores></projeto>'
           buf=io.StringIO()
-          w=csv.writer(buf);w.writerow(["dados"]);w.writerow([fragment])
+          w=csv.writer(buf);w.writerow(["dadosResumo"]);w.writerow([fragment])
           x=a.proposition_rows(buf.getvalue().encode(),"projetos","csv")
           y=a.proposition_rows(("<projetos>"+fragment+"</projetos>").encode(),"projetos","xml")
           assert x==y and x[0]["autores"]==["Autor de teste"] and x[0]["docid"]=="123"
