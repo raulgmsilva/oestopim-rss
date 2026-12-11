@@ -1,9 +1,8 @@
 {
-  "checkedAt": "2026-12-11T20:16:57.167174+00:00",
+  "checkedAt": "2026-12-11T20:24:15.019089+00:00",
   "total": 27,
   "counts": {
-    "awaiting_reporting": 8,
-    "scheduled": 14,
+    "scheduled": 22,
     "published": 5
   },
   "items": [
@@ -11,13 +10,19 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/11/ano-da-ia-no-mercado-editorial-2026",
       "sourceTitle": "O ano da IA no mercado editorial em 3.619 matérias",
       "publishedAt": "2026-12-11T15:36:52+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "e7924921-062e-4e91-beb6-eabeef163080",
+      "title": "Inteligência artificial divide o mercado editorial entre novos negócios e disputas autorais",
+      "scheduledAt": "2026-12-12T17:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/11/instituto-para-a-democratizacao-da-leitura-digital-quer-conectar-negocios-e-politicas-publicas-de-leitura",
       "sourceTitle": "Instituto para a Democratização da Leitura Digital quer conectar negócios e políticas públicas de leitura",
       "publishedAt": "2026-12-11T15:28:01+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "4cc6317d-02c0-4fd1-a17b-222969768752",
+      "title": "Novo instituto propõe articulação entre políticas públicas e mercado de leitura digital",
+      "scheduledAt": "2026-12-12T17:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/11/mercado-editorial-chines-2025",
@@ -41,13 +46,19 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/11/ambientes-de-alta-confianca-atraem-e-mantem-talentos-diz-diretora-do-great-place-to-work",
       "sourceTitle": "‘Ambientes de alta confiança atraem e mantêm talentos’, diz diretora do Great Place to Work",
       "publishedAt": "2026-12-11T14:11:44+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "dd8c2acd-c569-4d39-802b-3d1a0c98e1fb",
+      "title": "Ranking do mercado editorial destaca permanência dos trabalhadores e será ampliado em 2027",
+      "scheduledAt": "2026-12-12T16:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/11/workshop-obras-natal",
       "sourceTitle": "Workshop explica como movimentar obras durante o Natal",
       "publishedAt": "2026-12-11T12:00:31+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "f07b35e0-5efd-4501-a283-1a0c572d9097",
+      "title": "Oficina de marketing literário aborda a circulação de livros de autores independentes no Natal",
+      "scheduledAt": "2026-12-12T16:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/10/paginas-de-livros-do-publishnews-mostram-preco-de-capa-e-historico-na-lista",
@@ -161,13 +172,19 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/08/politicas-culturais",
       "sourceTitle": "Livro debate a percepção de políticas culturais na mídia",
       "publishedAt": "2026-12-08T15:49:19+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "646e3b2b-16b5-48dd-8d74-8dd0428aee21",
+      "title": "Livro de Priscila Seixas examina a influência da mídia no debate sobre a Lei Rouanet",
+      "scheduledAt": "2026-12-12T15:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/livreira-particular-presentes-de-natal-ia",
       "sourceTitle": "Livraria de Viena oferece livreira particular para escolher presentes de Natal",
       "publishedAt": "2026-12-08T15:45:34+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "94c7539f-5491-4a23-8420-6e04dc3d33ae",
+      "title": "Livraria de Viena aposta em atendimento personalizado para disputar compras de Natal",
+      "scheduledAt": "2026-12-12T15:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/pesquisa-da-amazon-aponta-que-59-das-familias-ja-compram-livros-escolares-online-no-brasil",
@@ -191,7 +208,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/08/ccxp26",
       "sourceTitle": "Podcast do PublishNews #450 — CCXP26 por quem publica",
       "publishedAt": "2026-12-08T14:03:53+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "1a6d8ea1-7e6d-4fad-a076-dfb78a2a397e",
+      "title": "Mangás e adaptações audiovisuais movimentam editoras na CCXP26",
+      "scheduledAt": "2026-12-12T14:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/arvore-livro-fisico",
@@ -206,7 +226,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/08/degustadora-10-final",
       "sourceTitle": "Degustadora Editora anuncia 10 finalistas de seu 3º Concurso Literário",
       "publishedAt": "2026-12-08T13:16:23+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "bd7ce046-eba5-492d-aff8-d25dd4f27aeb",
+      "title": "Concurso da Degustadora chega a 498 originais e anuncia dez finalistas",
+      "scheduledAt": "2026-12-12T14:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-livro-periferico",
