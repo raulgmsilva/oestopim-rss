@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-11T19:47:04.229215+00:00",
+  "checkedAt": "2026-12-11T19:55:58.447681+00:00",
   "total": 27,
   "counts": {
-    "awaiting_reporting": 16,
-    "scheduled": 6,
+    "awaiting_reporting": 14,
+    "scheduled": 8,
     "published": 5
   },
   "items": [
@@ -23,7 +23,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/11/mercado-editorial-chines-2025",
       "sourceTitle": "Mercado editorial chinês perde receita e lucro em 2025, mas lançamentos crescem e exportações sobem",
       "publishedAt": "2026-12-11T14:55:23+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "fb817f2f-f388-4fcb-af82-6436efb4ea13",
+      "title": "China amplia lançamentos de livros em 2025, mas receita e tiragem do setor recuam",
+      "scheduledAt": "2026-12-12T10:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/11/italia-bate-recorde-na-venda-de-direitos-de-traducao-em-2025",
@@ -95,7 +98,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/10/editora-de-audiolivros",
       "sourceTitle": "Grupo editorial francês lança editora de audiolivros com voz sintética",
       "publishedAt": "2026-12-10T13:51:58+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "9d4cc9a9-f04f-453a-a557-707f4df3693c",
+      "title": "Editis cria selo de audiolivros com vozes sintéticas e coloca consentimento autoral em debate",
+      "scheduledAt": "2026-12-12T10:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/10/setor-do-livro-soma-738-mil-empregos-formais-e-folha-de-r-4-bilhoes",
