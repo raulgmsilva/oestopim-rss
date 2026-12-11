@@ -1,1 +1,2 @@
-2026-12-11T13:44:08Z
+2026-12-11
+Recuperar as cinco agências após correção de atualização local do índice de capas.

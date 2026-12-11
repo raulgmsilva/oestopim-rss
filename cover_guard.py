@@ -62,7 +62,7 @@ def archive(core,alepe_ids=None):
     return out
 class Guard:
     def __init__(self,core):
-        self.core=core;self.alepe_ids=set();self.owners=archive(core,self.alepe_ids);self.index=load()
+        self.core=core;self.alepe_ids=set();self.owners=archive(core,self.alepe_ids);self.index=load();self.unavailable=set()
     def check(self,post,*,reserve=True,strict=False):
         mid=media_id(post);pid=post.get("id")
         strict=strict or alepe_cover(post) or pid in self.alepe_ids
@@ -71,8 +71,22 @@ class Guard:
         others={k for k,v in self.owners.items() if v-{pid}}
         if mid in others:raise CoverPending("Capa já utilizada em outra matéria")
         missing=others-self.index.keys()
-        if len(missing)>40:raise CoverPending("Auditoria de capas ainda incompleta: "+str(len(missing))+" imagens sem assinatura")
-        for k in missing:self.index[k]=fingerprint(k)
+        # The independent audit may have completed in another checkout. Refresh
+        # the missing signatures in this publishing run instead of rejecting an
+        # entire feed simply because the persisted index is out of date.
+        if len(missing)>1200:raise CoverPending("Auditoria de capas ainda incompleta: "+str(len(missing))+" imagens sem assinatura")
+        unavailable=missing & self.unavailable
+        if unavailable:raise CoverPending("Auditoria de capas: "+str(len(unavailable))+" imagens inacessíveis nesta execução")
+        def refresh(k):
+            try:return k,fingerprint(k)
+            except Exception:return k,None
+        if missing:
+            with ThreadPoolExecutor(max_workers=5) as pool:
+                for k,sig in pool.map(refresh,sorted(missing)):
+                    if sig:self.index[k]=sig
+                    else:self.unavailable.add(k)
+        unresolved=others-self.index.keys()
+        if unresolved:raise CoverPending("Auditoria de capas: "+str(len(unresolved))+" imagens inacessíveis nesta execução")
         fp=self.index.get(mid) or fingerprint(mid)
         if any(similar(fp,self.index[k],6 if strict else 4) for k in others):raise CoverPending("Capa visualmente repetida no acervo")
         self.index[mid]=fp

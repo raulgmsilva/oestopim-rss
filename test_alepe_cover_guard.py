@@ -44,4 +44,21 @@ class CoverTests(unittest.TestCase):
         self.guard.index["copy.jpg"]=fp("a",0xffff)
         with self.assertRaises(CoverPending):self.guard.check(payload("copy.jpg"))
 
+    def test_stale_index_refreshes_more_than_40_images(self):
+        for i in range(61):
+            self.guard.owners[f"missing{i}.jpg"]={f"other{i}"}
+        with patch("cover_guard.fingerprint",return_value=fp("historical",0)) as fingerprint:
+            self.guard.check(payload("new.jpg"))
+        self.assertEqual(fingerprint.call_count,61)
+        self.assertTrue(all(k in self.guard.index for k in self.guard.owners))
+    def test_missing_signature_still_fails_closed(self):
+        self.guard.owners["unavailable.jpg"]={"other2"}
+        with patch("cover_guard.fingerprint",side_effect=ValueError("not available")):
+            with self.assertRaises(CoverPending):self.guard.check(payload("new.jpg"))
+        self.assertNotIn("new.jpg",self.guard.owners)
+    def test_refreshed_duplicate_is_rejected(self):
+        self.guard.owners["unindexed.jpg"]={"other2"}
+        with patch("cover_guard.fingerprint",return_value=self.index["new.jpg"]):
+            with self.assertRaises(CoverPending):self.guard.check(payload("new.jpg"))
+
 if __name__=="__main__":unittest.main()
