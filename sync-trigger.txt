@@ -1,2 +1,1 @@
-2026-12-11
-Recuperar as cinco agências após correção de atualização local do índice de capas.
+Restabelecer coleta das cinco agências após ausência de disparo agendado às 12h09 de 11/12/2026.
