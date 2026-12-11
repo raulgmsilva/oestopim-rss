@@ -1,0 +1,38 @@
+name: ALEPE - pautas de notícias verificadas
+on:
+  schedule:
+    - cron: '8,38 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - alepe_news_intake.py
+      - test_alepe_news_intake.py
+      - alepe-news-refresh.txt
+      - .github/workflows/alepe-news.yml
+permissions:
+  contents: write
+concurrency:
+  group: estopim-alepe-news-intake
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_alepe_news_intake
+      - run: python -u alepe_news_intake.py
+      - name: Save verified ALEPE news leads
+        if: always() && hashFiles('alepe-news-leads.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alepe-news-leads.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update verified ALEPE news leads"
+          git pull --rebase origin main
+          git push origin HEAD:main
