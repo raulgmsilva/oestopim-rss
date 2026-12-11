@@ -1294,7 +1294,13 @@ def run():
                     if not labels and prefix=="stf": labels.add("Judiciário")
                     if not labels: labels.add("Notícias")
                     if prefix in ("brasil","radio","camara","senado","gov") and "Mundo" not in labels: labels.add("Brasil")
-                    if not all(l in pt for l in labels): raise ValueError("Categoria pt inexistente")
+                    missing_labels=labels-pt.keys()
+                    if missing_labels:
+                        logging.warning("%s: categorias indisponíveis %s",source,sorted(missing_labels))
+                        labels=labels & pt.keys()
+                    if not labels:
+                        labels={"Notícias"} if "Notícias" in pt else {"Brasil"} if "Brasil" in pt else set()
+                    if not labels:raise ValueError("Categoria pt inexistente")
                     ids=[pt[l] for l in sorted(labels)]; ids+=( [en[l] for l in sorted(labels) if l in en and en[l] not in ids])[:10-len(ids)]
                     try:
                         blocks,author,cover,caption,sub,audio,required,portrait=extract(e,source,selector)
@@ -1325,7 +1331,7 @@ def run():
                     nodes.append(para(CREDITS_HEADING))
                     nodes.extend(para(k+": "+v,u) for k,v,u in credits)
                     nodes.append(para("Fonte e matéria original: "+source,canonical))
-                    post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","firstPublishedDate":date,"categoryIds":ids,"richContent":{"nodes":nodes}}
+                    post={"title":title,"memberId":AUTHOR,"seoSlug":slug,"language":"pt","categoryIds":ids,"richContent":{"nodes":nodes}}
                     if m: post["media"]={"wixMedia":{"image":{"id":m["id"]}},"displayed":True,"custom":True}
                     if source=="Agência Senado":
                         excerpt=senate_excerpt(title,["".join(t for t,_ in b[1]) if b[0]=="rich" else b[1] for b in blocks if b[0] in ("rich","text")],sub)
@@ -1352,13 +1358,18 @@ def run():
             logging.info("%s: lidos=%d duplicados=%d",source,count,dups)
         except Exception as ex:
             failures+=1;technical+=1;logging.error("%s: %s",source,str(ex))
-    repair_duplicate_audio(live_posts)
-    repair_senate_navigation(live_posts)
-    repair_incomplete_posts(existing,entries_by_url,live_ids)
-    repair_cover_drafts(drafts,live_ids,pt)
-    audit_cover_files(live_posts)
-    repair_missing_covers(live_posts,pt)
-    repair_internal_images(live_posts,entries_by_url)
+    # Keep historical recovery independent of the regular news collection.
+    # Run it only on an explicit maintenance cycle.
+    if os.environ.get("RSS_MAINTENANCE")=="true":
+        repair_duplicate_audio(live_posts)
+        repair_senate_navigation(live_posts)
+        repair_incomplete_posts(existing,entries_by_url,live_ids)
+        repair_cover_drafts(drafts,live_ids,pt)
+        audit_cover_files(live_posts)
+        repair_missing_covers(live_posts,pt)
+        repair_internal_images(live_posts,entries_by_url)
+    else:
+        logging.info("Recuperação histórica reservada à rodada de manutenção")
     logging.info("Publicados e verificados=%d; com áudio=%d; rascunhos aguardando áudio=%d; pendências=%d; materiais audiovisuais=%d; rascunhos para revisão de direitos=%d",published,audio_published,audio_drafts,failures,media_only,review_drafts)
     logging.info("Saúde da coleta: feeds consultados=%d/%d; falhas técnicas=%d",feeds_ok,len(FEEDS),technical)
     if technical or feeds_ok!=len(FEEDS): raise SystemExit(1)

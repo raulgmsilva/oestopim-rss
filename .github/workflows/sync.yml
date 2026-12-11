@@ -2,6 +2,7 @@ name: Sincronização editorial
 on:
   schedule:
     - cron: '9,39 * * * *'
+    - cron: '13 5 * * *'
   workflow_dispatch:
   push:
     paths:
@@ -38,3 +39,4 @@ jobs:
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           ENABLE_PUBLISH: 'true'
+          RSS_MAINTENANCE: ${{ github.event_name == 'schedule' && github.event.schedule == '13 5 * * *' }}
