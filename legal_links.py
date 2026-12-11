@@ -281,7 +281,10 @@ def enrich_legal(nodes,title="",slug=""):
                 # override unrelated original hyperlinks or private case records.
                 candidates=[link_of(c.get("textData",{}).get("decorations",[])) for x,y,c in overlaps]
                 direct=[u for u in candidates if document(u)]
-                if direct and len(set(direct))==1 and all(not u or u in direct or editorial(c.get("textData",{}).get("decorations",[])) for u,(_,__,c) in zip(candidates,overlaps)):
+                local=alepe_document(key,title+" "+value,slug)
+                if local and all(not u or document(u) or editorial(c.get("textData",{}).get("decorations",[])) for u,(_,__,c) in zip(candidates,overlaps)):
+                    dest=local
+                elif direct and len(set(direct))==1 and all(not u or u in direct or editorial(c.get("textData",{}).get("decorations",[])) for u,(_,__,c) in zip(candidates,overlaps)):
                     dest=pdf_or_page(direct[0]) or direct[0]
                 elif any(u and not editorial(c.get("textData",{}).get("decorations",[])) for u,(_,__,c) in zip(candidates,overlaps)):continue
                 else:dest=resolve(key,title+" "+value,slug)
