@@ -1,0 +1,37 @@
+{
+  "reviewed": true,
+  "source": "https://www.publishnews.com.br/materias/2026/12/11/mercado-editorial-chines-2025",
+  "title": "China amplia lançamentos de livros em 2025, mas receita e tiragem do setor recuam",
+  "excerpt": "Dados oficiais divulgados em novembro de 2026 revelam crescimento de novos títulos em meio à redução da produção impressa e dos resultados financeiros.",
+  "paragraphs": [
+    "O boletim estatístico da Administração Nacional de Imprensa e Publicações da China, divulgado em 27 de novembro, mostra que a edição de livros encerrou 2025 com sinais contraditórios: o país lançou 236 mil títulos novos, 3,6% a mais do que em 2024, enquanto o faturamento das editoras de livros diminuiu.",
+    "A receita desse segmento ficou em 111,99 bilhões de yuans, com retração de 3,51%. O lucro total, de 20,33 bilhões de yuans, caiu 5,09%. Os dados dizem respeito à edição de livros, e não ao conjunto de atividades de impressão e distribuição, que tem dimensão econômica própria.",
+    "A redução da produção física foi particularmente relevante: a tiragem total somou aproximadamente 11,23 bilhões de exemplares, queda de 6,25%. Os títulos reimpressos também diminuíram, chegando a 294 mil. A divergência entre lançamentos e reimpressões impede interpretar a ampliação do catálogo como crescimento generalizado da demanda.",
+    "Considerando conjuntamente publicação, impressão e distribuição, o boletim aponta receita de cerca de 1,8 trilhão de yuans. O indicador não inclui toda a atividade digital: a própria metodologia do documento distingue as estatísticas governamentais dos levantamentos específicos sobre publicação digital.",
+    "O mercado externo apresentou outro movimento. As receitas das exportações de publicações, excluídos jogos, aumentaram 0,5%, embora o volume exportado tenha diminuído. Esses indicadores não equivalem a vendas de direitos de tradução, que têm uma contabilidade distinta.",
+    "Para os profissionais do livro, a combinação de mais novidades e menor tiragem evidencia a importância de acompanhar separadamente oferta, circulação e rentabilidade. O crescimento de uma dessas dimensões não implica necessariamente melhora das demais, e os dados chineses não podem ser comparados diretamente aos brasileiros sem considerar as diferenças metodológicas."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Administração Nacional de Imprensa e Publicações da China — boletim estatístico de 2025, divulgado em 27/11/2026",
+      "url": "https://www.nppa.gov.cn/xxgk/fdzdgknr/tjxx/202611/P020261127544804506161.pdf"
+    },
+    {
+      "kind": "complementary",
+      "label": "Grupo Editorial da Mongólia Interior — análise do boletim",
+      "url": "https://www.im-pg.com/zbzx/15524.shtml"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/%E4%B8%96%E7%BA%AA%E5%87%BA%E7%89%88%E5%B1%95%E5%8C%BA_20260813.jpg",
+    "credit": "Huangchinhsu / Wikimedia Commons — área de exposição editorial na Feira do Livro de Xangai, 13/08/2026, fotografia de arquivo sem alterações editoriais",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:%E4%B8%96%E7%BA%AA%E5%87%BA%E7%89%88%E5%B1%95%E5%8C%BA_20260813.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "reviewed": true,
+  "source": "https://www.publishnews.com.br/materias/2026/12/10/editora-de-audiolivros",
+  "title": "Editis cria selo de audiolivros com vozes sintéticas e coloca consentimento autoral em debate",
+  "excerpt": "Illia Works começa a adaptar obras de não ficção já impressas; grupo francês prevê cerca de 20 títulos até o fim de dezembro.",
+  "paragraphs": [
+    "O grupo editorial francês Editis lançou no início de dezembro a Illia Works, uma nova marca dedicada a audiolivros narrados por vozes sintéticas. A iniciativa amplia o catálogo sonoro do grupo sem substituir, necessariamente, a produção tradicional de audiolivros realizada por narradores humanos.",
+    "O projeto se concentra em obras de não ficção que já circulam em outros formatos e que ainda não haviam recebido adaptação sonora. Em comunicado público, a empresa afirmou que os primeiros títulos estão disponíveis e que pretende chegar a aproximadamente 20 publicações até o encerramento de 2026.",
+    "A Editis declara que a produção depende do consentimento dos autores, da verificação de qualidade e da identificação transparente da voz virtual para o público. Esses compromissos precisam ser distinguidos dos resultados efetivos: o anúncio não estabelece, por si só, como cada contrato será negociado ou como serão distribuídas as receitas.",
+    "O uso de síntese vocal também levanta questões sobre a remuneração de profissionais da narração e a qualidade expressiva das leituras. Obras técnicas ou informativas podem apresentar exigências diferentes das de romances, nos quais ritmo, interpretação e construção de personagens integram a experiência literária.",
+    "A expansão de formatos acessíveis constitui uma oportunidade para obras cujo público potencial não justificava uma gravação convencional. Entretanto, a redução de custos não garante acesso democrático: preços, compatibilidade com tecnologias assistivas e condições de distribuição também interferem no alcance dos títulos.",
+    "O anúncio francês integra uma discussão mais ampla sobre a utilização de inteligência artificial na cadeia produtiva do livro. A participação voluntária dos titulares de direitos, a identificação da origem da narração e a possibilidade de escolha do ouvinte são critérios relevantes para avaliar os próximos passos desse mercado."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Editis — anúncio institucional da Illia Works no LinkedIn",
+      "url": "https://fr.linkedin.com/posts/editis_editis-ouvre-un-nouveau-chapitre-de-son-d%C3%A9veloppement-activity-7536474860584148992-xysM"
+    },
+    {
+      "kind": "complementary",
+      "label": "Livres Hebdo — lançamento da Illia Works",
+      "url": "https://www.livreshebdo.fr/article/editis-lance-illia-works-une-maison-dedition-de-livres-audio-en-voix-de-synthese"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Close_up_view_of_a_microphone_set_up_in_a_recording_studio.jpg",
+    "credit": "Shixart1985 / Wikimedia Commons — microfone em estúdio de gravação, 24/01/2026; fotografia de arquivo, não representa instalações da Editis",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Close_up_view_of_a_microphone_set_up_in_a_recording_studio.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  }
+}
