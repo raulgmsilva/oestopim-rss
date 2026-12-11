@@ -202,7 +202,7 @@ def alepe_catalog():
 def alepe_document(key,context,slug):
     from gazette_links import verified_pdf
     from urllib.parse import urlencode
-    match=re.match(r"^alepe-api-projetos-(20\\d{2})-(\\d+)-(\\d+)$",slug)
+    match=re.match(r"^alepe-api-projetos-(20\d{2})-(\d+)-(\d+)$",slug)
     parts=key.split(":")
     if len(parts)!=3:return None
     kind,num,year=parts
@@ -212,7 +212,7 @@ def alepe_document(key,context,slug):
         if num!=sn or (year and year!=sy):return None
         rows=[r for r in alepe_catalog() if str(r.get("docid"))==docid and str(r.get("numero"))==num and str(r.get("ano"))==sy]
         year=sy
-    elif re.search(r"\\b(?:Alepe|Assembleia Legislativa de Pernambuco)\\b",context,re.I) and year:
+    elif re.search(r"\b(?:Alepe|Assembleia Legislativa de Pernambuco)\b",context,re.I) and year:
         rows=[r for r in alepe_catalog() if str(r.get("numero"))==num and str(r.get("ano"))==year]
     else:return None
     if len(rows)!=1:return None
