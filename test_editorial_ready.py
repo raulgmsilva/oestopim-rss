@@ -55,6 +55,13 @@ class EditorialReadyTests(unittest.TestCase):
         d=draft();d["richContent"]["nodes"][3]=paragraph("Missing source")
         with self.assertRaises(ValueError):R.reviewed_nodes(d,set())
 
+    def test_publishnews_slot_respects_existing_scheduled_posts(self):
+        now=R.instant("2026-12-11T17:10:00Z")
+        self.assertEqual(R.next_publishnews_slot(now,["2026-12-11T18:00:00Z","2026-12-11T18:30:00Z"]),"2026-12-11T19:00:00Z")
+
+    def test_publishnews_slot_rolls_to_next_editorial_day(self):
+        self.assertEqual(R.next_publishnews_slot(R.instant("2026-12-12T00:50:00Z"),[]),"2026-12-12T10:00:00Z")
+
     def test_publication_uses_common_gate_and_verifies_cleaned_body(self):
         d=draft(table=True)
         def pages(path,key,*args):return [] if key=="posts" else [d]

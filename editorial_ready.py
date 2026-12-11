@@ -1,6 +1,7 @@
 """Publish only explicitly reviewed authorial Wix drafts, with unique covers."""
 import os,json
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from cover_guard import assert_ready
 import sync as C
 from credits_format import normalize as normalize_credits
@@ -14,6 +15,17 @@ SCHEDULED_BATCH={
 AUTHOR="9999c9e1-00bd-440a-9ea3-c16a425cce31"
 def instant(value):
     return datetime.fromisoformat(value.replace("Z","+00:00"))
+
+def next_publishnews_slot(now,occupied):
+    """Choose a free half-hour slot in the Recife editorial day."""
+    local=now.astimezone(ZoneInfo("America/Recife"))
+    candidate=(local+timedelta(minutes=30)).replace(second=0,microsecond=0)
+    candidate+=timedelta(minutes=(-candidate.minute)%30)
+    for _ in range(336):
+        if 7<=candidate.hour<22 and all(abs(candidate-instant(t))>=timedelta(minutes=30) for t in occupied):
+            return candidate.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
+        candidate+=timedelta(minutes=30)
+    raise ValueError("no free editorial slot in next seven days")
 
 def credit_blocks(nodes):
     """Read both the existing paragraph credits and the site's credit tables."""
@@ -43,9 +55,12 @@ def reviewed_nodes(draft,live_ids,*,scheduled_approval=False):
 def main():
     if os.environ.get("ENABLE_PUBLISH")!="true":raise ValueError("publication disabled")
     live={p["id"]:p for p in C.pages("blog/v3/posts/query","posts",("RICH_CONTENT",))}
+    drafts=list(C.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
+    occupied=[d["scheduledPublishDate"] for d in drafts if d.get("status")=="SCHEDULED" and d.get("scheduledPublishDate")]
+    occupied.extend(t for t in SCHEDULED_BATCH.values() if instant(t)>datetime.now(timezone.utc))
     published=0;scheduled=0
-    for d in C.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)):
-        if published>=10:break
+    for d in drafts:
+        if published+scheduled>=10:break
         pid=d["id"]
         try:
             date=SCHEDULED_BATCH.get(pid)
@@ -55,6 +70,11 @@ def main():
                 print("EDITORIAL SCHEDULE DEFERRED",pid,"date/author/status mismatch",flush=True);continue
             nodes=reviewed_nodes(d,live,scheduled_approval=bool(date))
             if nodes is None:continue
+            slug=str(d.get("slug") or d.get("seoSlug") or "")
+            if not date and slug.startswith("publishnews-autoral-"):
+                if d.get("memberId")!=AUTHOR or d.get("status")!="UNPUBLISHED":
+                    print("EDITORIAL SCHEDULE DEFERRED",pid,"author/status mismatch",flush=True);continue
+                date=next_publishnews_slot(datetime.now(timezone.utc),occupied)
             payload={"id":pid,"memberId":d["memberId"],"richContent":{**d["richContent"],"nodes":nodes},"media":d["media"]}
             if date:
                 assert_ready(C,C.cover_id(d))
@@ -64,6 +84,7 @@ def main():
                     raise RuntimeError("schedule metadata mismatch")
                 if [C.plain_node(n) for n in p.get("richContent",{}).get("nodes",[])]!=[C.plain_node(n) for n in nodes]:
                     raise RuntimeError("scheduled body mismatch")
+                occupied.append(date)
                 scheduled+=1;print("EDITORIAL SCHEDULE VERIFIED",pid,date,flush=True)
                 continue
             C.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":payload,"action":"UPDATE_PUBLISH"})
