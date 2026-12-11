@@ -117,6 +117,7 @@ def main():
             print("PUBLISHNEWS DRAFT VERIFIED",d["id"],k,flush=True)
         except Exception as e:
             row.update(state="blocked",error=str(e)[:250]);errors.append({"url":k,"error":str(e)[:250]})
+            print("PUBLISHNEWS BLOCKED",k,str(e)[:250],flush=True)
         write(rows,errors)
     try:
         # Keep the existing unique-cover and native schedule gateway, restricted to this source.

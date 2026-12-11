@@ -38,11 +38,28 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # A queued run may start from an older checkout than its predecessor.
+          # Reconcile the generated report on current main, retaining any extra
+          # leads from main; never force-push or overwrite editorial packages.
+          cp publishnews-production-state.json "$RUNNER_TEMP/publishnews-result.json"
+          git restore --worktree -- cover-fingerprints.json
+          git fetch origin main
+          git checkout --detach origin/main
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path=Path("publishnews-production-state.json")
+          current=json.loads(path.read_text()) if path.exists() else {}
+          new=json.loads((Path(os.environ["RUNNER_TEMP"])/"publishnews-result.json").read_text())
+          rows={r["url"]:r for r in current.get("items",[])}
+          rows.update({r["url"]:r for r in new["items"]})
+          new["items"]=list(rows.values())
+          new["total"]=len(rows)
+          new["counts"]={}
+          for r in rows.values():new["counts"][r["state"]]=new["counts"].get(r["state"],0)+1
+          path.write_text(json.dumps(new,ensure_ascii=False,indent=2)+"\n")
+          PY
           git add publishnews-production-state.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Reconcile PublishNews editorial queue"
-          # The audit refreshes a local generated fingerprint cache.
-          # Its dedicated audit workflow owns persistence of that file.
-          git restore --worktree -- cover-fingerprints.json
-          git pull --rebase origin main
           git push origin HEAD:main
