@@ -1,0 +1,36 @@
+name: Publicação de matérias autorais revisadas
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - editorial_ready.py
+      - test_editorial_ready.py
+      - editorial-ready-refresh.txt
+      - .github/workflows/editorial-ready.yml
+permissions:
+  contents: read
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_editorial_ready test_alepe_cover_guard
+      # Refresh every unknown archive image before the publication gate runs.
+      # Missing historical fingerprints must never be ignored or bypassed.
+      - run: python -u cover_guard.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+      - run: python -u editorial_ready.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
