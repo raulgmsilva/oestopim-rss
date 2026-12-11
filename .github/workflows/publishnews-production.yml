@@ -1,0 +1,45 @@
+name: PublishNews - produção e agendamento persistentes
+on:
+  schedule:
+    - cron: '18 */2 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - publishnews_queue.py
+      - test_publishnews_queue.py
+      - publishnews-packages/**
+      - publishnews-production-refresh.txt
+      - .github/workflows/publishnews-production.yml
+permissions:
+  contents: write
+concurrency:
+  group: estopim-rss
+  cancel-in-progress: false
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_publishnews_queue test_editorial_ready test_alepe_cover_guard
+      - run: python -u cover_guard.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+      - run: python -u publishnews_queue.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          ENABLE_PUBLISH: 'true'
+      - name: Persist reconciled production queue
+        if: always() && hashFiles('publishnews-production-state.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publishnews-production-state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Reconcile PublishNews editorial queue"
+          git pull --rebase origin main
+          git push origin HEAD:main

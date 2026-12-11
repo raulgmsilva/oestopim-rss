@@ -52,7 +52,7 @@ def reviewed_nodes(draft,live_ids,*,scheduled_approval=False):
     # The review marker controls the queue; it is not article content.
     return [n for n in nodes if C.plain_node(n)!=MARK]
 
-def main():
+def main(only_publishnews=False):
     if os.environ.get("ENABLE_PUBLISH")!="true":raise ValueError("publication disabled")
     live={p["id"]:p for p in C.pages("blog/v3/posts/query","posts",("RICH_CONTENT",))}
     drafts=list(C.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)))
@@ -61,6 +61,7 @@ def main():
     published=0;scheduled=0
     for d in drafts:
         if published+scheduled>=20:break
+        if only_publishnews and not str(d.get("slug") or d.get("seoSlug") or "").startswith("publishnews-autoral-"):continue
         pid=d["id"]
         try:
             date=SCHEDULED_BATCH.get(pid)
