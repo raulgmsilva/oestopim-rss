@@ -1,8 +1,19 @@
 """Publish only explicitly reviewed authorial Wix drafts, with unique covers."""
 import os,json
+from datetime import datetime, timezone
+from cover_guard import assert_ready
 import sync as C
 from credits_format import normalize as normalize_credits
 MARK="Apuração editorial: pronto para publicação"
+# Agenda editorial explicitamente solicitada para 11/12/2026, horários UTC.
+SCHEDULED_BATCH={
+    "e9fb2421-4506-4c45-bb2d-bbb965c511ab": "2026-12-11T21:15:00Z",
+    "2273093e-d486-420f-b9c5-effbbf801c1e": "2026-12-11T22:30:00Z",
+    "f362e6d8-69a6-4523-b81b-0870a89323ec": "2026-12-12T00:00:00Z",
+}
+AUTHOR="9999c9e1-00bd-440a-9ea3-c16a425cce31"
+def instant(value):
+    return datetime.fromisoformat(value.replace("Z","+00:00"))
 
 def credit_blocks(nodes):
     """Read both the existing paragraph credits and the site's credit tables."""
@@ -12,13 +23,13 @@ def credit_blocks(nodes):
         else:
             yield node
 
-def reviewed_nodes(draft,live_ids):
+def reviewed_nodes(draft,live_ids,*,scheduled_approval=False):
     # A reviewed queue may publish new drafts only. Never publish a live post's
     # unrelated pending changes or republish old material because of a marker.
-    if draft["id"] in live_ids:return None
+    if draft["id"] in live_ids or draft.get("status")=="SCHEDULED":return None
     if str(draft.get("slug") or draft.get("seoSlug") or "").startswith("alepe-api-"):return None
     nodes=draft.get("richContent",{}).get("nodes",[])
-    if not any(C.plain_node(n)==MARK for n in nodes):return None
+    if not scheduled_approval and not any(C.plain_node(n)==MARK for n in nodes):return None
     nodes=normalize_credits(nodes)
     blocks=list(credit_blocks(nodes))
     text=[C.plain_node(n) for n in blocks]
@@ -32,14 +43,29 @@ def reviewed_nodes(draft,live_ids):
 def main():
     if os.environ.get("ENABLE_PUBLISH")!="true":raise ValueError("publication disabled")
     live={p["id"]:p for p in C.pages("blog/v3/posts/query","posts",("RICH_CONTENT",))}
-    published=0
+    published=0;scheduled=0
     for d in C.pages("blog/v3/draft-posts/query","draftPosts",("RICH_CONTENT",)):
         if published>=10:break
         pid=d["id"]
         try:
-            nodes=reviewed_nodes(d,live)
+            date=SCHEDULED_BATCH.get(pid)
+            if date and (pid in live or d.get("status")=="SCHEDULED"):
+                continue
+            if date and (instant(date)<=datetime.now(timezone.utc) or d.get("memberId")!=AUTHOR or d.get("status")!="UNPUBLISHED"):
+                print("EDITORIAL SCHEDULE DEFERRED",pid,"date/author/status mismatch",flush=True);continue
+            nodes=reviewed_nodes(d,live,scheduled_approval=bool(date))
             if nodes is None:continue
             payload={"id":pid,"memberId":d["memberId"],"richContent":{**d["richContent"],"nodes":nodes},"media":d["media"]}
+            if date:
+                assert_ready(C,C.cover_id(d))
+                C.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":payload,"action":"UPDATE_SCHEDULE","scheduledPublishDate":date})
+                p=C.api("GET","blog/v3/draft-posts/"+pid+"?fieldsets=RICH_CONTENT")["draftPost"]
+                if p.get("status")!="SCHEDULED" or instant(p.get("scheduledPublishDate",""))!=instant(date) or C.cover_id(p)!=C.cover_id(d) or any(p.get(k)!=d.get(k) for k in ("title","memberId","categoryIds")):
+                    raise RuntimeError("schedule metadata mismatch")
+                if [C.plain_node(n) for n in p.get("richContent",{}).get("nodes",[])]!=[C.plain_node(n) for n in nodes]:
+                    raise RuntimeError("scheduled body mismatch")
+                scheduled+=1;print("EDITORIAL SCHEDULE VERIFIED",pid,date,flush=True)
+                continue
             C.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":payload,"action":"UPDATE_PUBLISH"})
             p=C.verify_body(pid,nodes)
             if C.cover_id(p)!=C.cover_id(d):raise RuntimeError("cover mismatch")
@@ -51,4 +77,5 @@ def main():
             if isinstance(e,RuntimeError):raise
             if "Auditoria de capas" in str(e):break
     print("EDITORIAL READY SUMMARY",published,flush=True)
+    print("EDITORIAL SCHEDULE SUMMARY",scheduled,flush=True)
 if __name__=="__main__":main()
