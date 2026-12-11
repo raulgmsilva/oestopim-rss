@@ -1,0 +1,38 @@
+name: Categorização de análises em Opinião
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - opinion_categories.py
+      - .github/workflows/opinion-categories.yml
+  schedule:
+    - cron: '23 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: estopim-opinion-categories
+  cancel-in-progress: false
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: |
+          python -m py_compile opinion_categories.py
+          python - <<'PY'
+          from opinion_categories import is_analysis
+          assert is_analysis({"title":"Análise | Impacto da lei"},set(),set())
+          assert is_analysis({"title":"Análise política: Congresso"},set(),set())
+          assert is_analysis({"slug":"analise-economica-exemplo"},set(),set())
+          assert not is_analysis({"title":"Projeto segue em análise na Câmara"},set(),set())
+          assert not is_analysis({"title":"Análise de laboratório confirma resultado"},set(),set())
+          assert not is_analysis({"title":"Alepe: Projeto de lei ordinária 4396/2026","slug":"alepe-api-projetos-2026-4396-17118"},set(),set())
+          PY
+      - run: python -u opinion_categories.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
