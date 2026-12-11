@@ -46,6 +46,7 @@ def main():
             published+=1;print("EDITORIAL READY VERIFIED",pid,p.get("slug"),flush=True)
         except Exception as e:
             print("EDITORIAL READY DEFERRED",pid,str(e)[:160],flush=True)
-            if "Auditoria de capas" in str(e) or isinstance(e,RuntimeError):break
+            if isinstance(e,RuntimeError):raise
+            if "Auditoria de capas" in str(e):break
     print("EDITORIAL READY SUMMARY",published,flush=True)
 if __name__=="__main__":main()

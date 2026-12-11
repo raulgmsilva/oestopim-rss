@@ -2,6 +2,8 @@
 import os
 os.environ.setdefault("WIX_API_KEY","offline-test")
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from copy import deepcopy
 from unittest.mock import patch
 import editorial_ready as R
@@ -48,7 +50,7 @@ class EditorialReadyTests(unittest.TestCase):
             self.assertNotIn(R.MARK,[R.C.plain_node(n) for n in nodes])
             return d
         with patch.object(R.C,"pages",side_effect=pages),patch.object(R.C,"api") as api,patch.object(R.C,"verify_body",side_effect=verify),patch.dict(os.environ,{"ENABLE_PUBLISH":"true"}):
-            R.main()
+            with redirect_stdout(StringIO()):R.main()
         api.assert_called_once()
         self.assertEqual(api.call_args.args[0],"PATCH")
         self.assertEqual(api.call_args.args[2]["action"],"UPDATE_PUBLISH")
