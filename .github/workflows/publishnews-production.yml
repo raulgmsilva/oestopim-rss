@@ -41,5 +41,8 @@ jobs:
           git add publishnews-production-state.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Reconcile PublishNews editorial queue"
+          # The audit refreshes a local generated fingerprint cache.
+          # Its dedicated audit workflow owns persistence of that file.
+          git restore --worktree -- cover-fingerprints.json
           git pull --rebase origin main
           git push origin HEAD:main

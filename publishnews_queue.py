@@ -120,6 +120,9 @@ def main():
         write(rows,errors)
     try:
         # Keep the existing unique-cover and native schedule gateway, restricted to this source.
+        # Rebuild ownership from Wix now that temporary slug reservations
+        # have become real draft IDs. Keep all duplicate checks enabled.
+        C._cover_guard=None
         R.main(only_publishnews=True)
     finally:
         posts=list(C.pages("blog/v3/posts/query","posts",("RICH_CONTENT",)))
