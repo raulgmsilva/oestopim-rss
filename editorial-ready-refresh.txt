@@ -1,2 +1,1 @@
-2026-12-11
-Publicar e verificar os dois rascunhos autorais revisados de PublishNews: 897ae719-ef54-47b2-8ce0-b27114acd300 (APEL) e 42592801-19ec-4bfa-882d-5e7392204464 (PNLD). Preservar a auditoria de capas e a tabela de créditos.
+PublishNews: agendar reportagem Prêmio Sesc f60dd96c-51b2-4909-b788-14a29416e6ec, 2026-12-11T19:33Z
