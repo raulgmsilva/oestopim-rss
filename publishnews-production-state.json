@@ -1,0 +1,207 @@
+{
+  "checkedAt": "2026-12-11T19:47:04.229215+00:00",
+  "total": 27,
+  "counts": {
+    "awaiting_reporting": 16,
+    "scheduled": 6,
+    "published": 5
+  },
+  "items": [
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/ano-da-ia-no-mercado-editorial-2026",
+      "sourceTitle": "O ano da IA no mercado editorial em 3.619 matérias",
+      "publishedAt": "2026-12-11T15:36:52+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/instituto-para-a-democratizacao-da-leitura-digital-quer-conectar-negocios-e-politicas-publicas-de-leitura",
+      "sourceTitle": "Instituto para a Democratização da Leitura Digital quer conectar negócios e políticas públicas de leitura",
+      "publishedAt": "2026-12-11T15:28:01+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/mercado-editorial-chines-2025",
+      "sourceTitle": "Mercado editorial chinês perde receita e lucro em 2025, mas lançamentos crescem e exportações sobem",
+      "publishedAt": "2026-12-11T14:55:23+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/italia-bate-recorde-na-venda-de-direitos-de-traducao-em-2025",
+      "sourceTitle": "Itália bate recorde na venda de direitos de tradução em 2025",
+      "publishedAt": "2026-12-11T14:37:31+00:00",
+      "state": "scheduled",
+      "id": "d3049822-0143-4bfb-b672-02447aa4c778",
+      "title": "Itália bate recorde de exportação de direitos literários; editoras menores respondem por 42% dos contratos",
+      "scheduledAt": "2026-12-11T23:00:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/ambientes-de-alta-confianca-atraem-e-mantem-talentos-diz-diretora-do-great-place-to-work",
+      "sourceTitle": "‘Ambientes de alta confiança atraem e mantêm talentos’, diz diretora do Great Place to Work",
+      "publishedAt": "2026-12-11T14:11:44+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/workshop-obras-natal",
+      "sourceTitle": "Workshop explica como movimentar obras durante o Natal",
+      "publishedAt": "2026-12-11T12:00:31+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/paginas-de-livros-do-publishnews-mostram-preco-de-capa-e-historico-na-lista",
+      "sourceTitle": "Páginas de livros do PublishNews passam a mostrar preço de capa e histórico na lista de mais vendidos",
+      "publishedAt": "2026-12-10T15:47:46+00:00",
+      "state": "scheduled",
+      "id": "f362e6d8-69a6-4523-b81b-0870a89323ec",
+      "title": "Preço de capa e trajetória nos rankings ajudam a interpretar o mercado de livros",
+      "scheduledAt": "2026-12-12T00:00:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/miguel-dalte-premio",
+      "sourceTitle": "Miguel D’Alte vence Prêmio Literário José Saramago 2026",
+      "publishedAt": "2026-12-10T15:39:46+00:00",
+      "state": "published",
+      "id": "feb70655-2874-4ccf-9c25-9659e775d26a",
+      "title": "Miguel d’Alte vence Saramago; romance sobre exílio terá edição brasileira em 2027",
+      "scheduledAt": null
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/spotify-catalogo-de-audiolivros-sem-limite-de-horas",
+      "sourceTitle": "Spotify cria catálogo de audiolivros sem limite de horas para assinantes do Audiobooks+",
+      "publishedAt": "2026-12-10T15:35:30+00:00",
+      "state": "scheduled",
+      "id": "e9fb2421-4506-4c45-bb2d-bbb965c511ab",
+      "title": "Spotify amplia escuta de audiolivros, mas acesso ilimitado vale apenas para catálogo selecionado",
+      "scheduledAt": "2026-12-11T21:15:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/amazon-india-goodreads",
+      "sourceTitle": "Amazon encerra loja do Kindle na Índia e demite parte da equipe do Goodreads",
+      "publishedAt": "2026-12-10T15:33:55+00:00",
+      "state": "scheduled",
+      "id": "2273093e-d486-420f-b9c5-effbbf801c1e",
+      "title": "Amazon restringe mercado de e-books na Índia e confirma cortes no Goodreads",
+      "scheduledAt": "2026-12-11T22:30:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/apel-livros-no-natal",
+      "sourceTitle": "APEL usa presentes inúteis para convencer portugueses a dar livros no Natal",
+      "publishedAt": "2026-12-10T15:21:00+00:00",
+      "state": "published",
+      "id": "897ae719-ef54-47b2-8ce0-b27114acd300",
+      "title": "Portugal aposta no humor para transformar livros em presentes de Natal",
+      "scheduledAt": null
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/editora-de-audiolivros",
+      "sourceTitle": "Grupo editorial francês lança editora de audiolivros com voz sintética",
+      "publishedAt": "2026-12-10T13:51:58+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/setor-do-livro-soma-738-mil-empregos-formais-e-folha-de-r-4-bilhoes",
+      "sourceTitle": "Setor do livro soma 73,8 mil empregos formais e folha de R$ 4 bilhões",
+      "publishedAt": "2026-12-10T13:13:38+00:00",
+      "state": "published",
+      "id": "31cd2c04-4c13-4c5a-ab94-a64c06d1e5c8",
+      "title": "Empresas do livro crescem 18,5%, mas emprego avança só 1,6%; Nordeste reúne 8,8 mil vagas",
+      "scheduledAt": null
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/09/50-poetas-antologia",
+      "sourceTitle": "50 poetas homenageiam Belchior em antologia",
+      "publishedAt": "2026-12-09T16:41:15+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/09/pnld-2027",
+      "sourceTitle": "Pressão orçamentária segue complicando planejamento, produção e distribuição do livro didático",
+      "publishedAt": "2026-12-09T16:37:46+00:00",
+      "state": "published",
+      "id": "42592801-19ec-4bfa-882d-5e7392204464",
+      "title": "Projeto no Senado quer transformar financiamento do livro didático em obrigação permanente da União",
+      "scheduledAt": null
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/09/direitos-autorais-no-digital",
+      "sourceTitle": "CBL cria núcleo de proteção de direitos autorais no digital",
+      "publishedAt": "2026-12-09T13:36:49+00:00",
+      "state": "published",
+      "id": "832896f0-2a55-4d2f-a260-7f40871f84e0",
+      "title": "CBL centraliza denúncias de pirataria digital em serviço restrito aos associados",
+      "scheduledAt": null
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/09/premio-sesc-de-literatura-2026",
+      "sourceTitle": "Prêmio Sesc de Literatura lança livros vencedores de 2026",
+      "publishedAt": "2026-12-09T13:21:42+00:00",
+      "state": "scheduled",
+      "id": "f60dd96c-51b2-4909-b788-14a29416e6ec",
+      "title": "Prêmio Sesc lança três novos autores após recorde de inscrições em 2026",
+      "scheduledAt": "2026-12-11T23:30:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/morre-frank-miller",
+      "sourceTitle": "Morre Frank Miller, autor de ‘O cavaleiro das trevas’ e ‘Sin City’, aos 69 anos",
+      "publishedAt": "2026-12-08T17:37:01+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/politicas-culturais",
+      "sourceTitle": "Livro debate a percepção de políticas culturais na mídia",
+      "publishedAt": "2026-12-08T15:49:19+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/livreira-particular-presentes-de-natal-ia",
+      "sourceTitle": "Livraria de Viena oferece livreira particular para escolher presentes de Natal",
+      "publishedAt": "2026-12-08T15:45:34+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/pesquisa-da-amazon-aponta-que-59-das-familias-ja-compram-livros-escolares-online-no-brasil",
+      "sourceTitle": "Pesquisa da Amazon aponta que 59% das famílias já compram livros escolares online no Brasil",
+      "publishedAt": "2026-12-08T15:37:32+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/um-santo-por-dia-padre-reginaldo-manzotti-lanca-365-dias-com-os-santos",
+      "sourceTitle": "Um santo por dia: Padre Reginaldo Manzotti lança ‘365 dias com os santos’",
+      "publishedAt": "2026-12-08T14:53:03+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/ccxp26",
+      "sourceTitle": "Podcast do PublishNews #450 — CCXP26 por quem publica",
+      "publishedAt": "2026-12-08T14:03:53+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/arvore-livro-fisico",
+      "sourceTitle": "Árvore investe R$ 2,4 milhões em livros físicos",
+      "publishedAt": "2026-12-08T13:18:02+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/degustadora-10-final",
+      "sourceTitle": "Degustadora Editora anuncia 10 finalistas de seu 3º Concurso Literário",
+      "publishedAt": "2026-12-08T13:16:23+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-livro-periferico",
+      "sourceTitle": "Sesc Consolação recebe Feira do Livro Periférico",
+      "publishedAt": "2026-12-07T15:29:44+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/07/cepe-abre-inscricoes-para-premios-ate-janeiro-de-2027",
+      "sourceTitle": "Cepe abre inscrições para prêmios até janeiro de 2027",
+      "publishedAt": "2026-12-07T15:28:20+00:00",
+      "state": "scheduled",
+      "id": "79d46209-5af3-4549-9025-387074d8a4cd",
+      "title": "Cepe oferece cinco prêmios de R$ 20 mil para originais literários; inscrições vão até janeiro",
+      "scheduledAt": "2026-12-12T00:30:00Z"
+    }
+  ],
+  "errors": []
+}
