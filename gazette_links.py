@@ -17,6 +17,7 @@ MPPE="https://portal.mppe.mp.br/diario-oficial"
 AMUPE="https://www.diariomunicipal.com.br/amupe/pesquisar"
 TCE="https://portal.tcepe.tc.br/diario-publico/"
 DIRECTORY="https://www.mpm.mp.br/diarios-online"
+JUSTICE="https://www.cnj.jus.br/dje/"
 USA="https://www.federalregister.gov/"
 STATES={
 "acre":"https://www.diario.ac.gov.br/","alagoas":"https://www.imprensaoficial.al.gov.br/",
@@ -32,7 +33,7 @@ STATES={
 "rondonia":"https://diof.ro.gov.br/","roraima":"https://imprensaoficial.rr.gov.br/",
 "santa catarina":"https://doe.sea.sc.gov.br/","sao paulo":"https://www.doe.sp.gov.br/",
 "sergipe":"https://segrase.se.gov.br/diario-oficial","tocantins":"https://diariooficial.to.gov.br/"}
-PORTALS={DOU,PE,ALEPE,MPPE,AMUPE,TCE,DIRECTORY,USA,*STATES.values()}
+PORTALS={DOU,PE,ALEPE,MPPE,AMUPE,TCE,DIRECTORY,JUSTICE,USA,*STATES.values()}
 def norm(s):return unicodedata.normalize("NFKD",s).encode("ascii","ignore").decode().casefold()
 STATE_RX="|".join(s.replace(" ","\\s+") for s in sorted(STATES,key=len,reverse=True))
 # Unicode spelling variants, kept separate from upper-case acronyms.
@@ -53,7 +54,7 @@ def official_gazette_url(u):
         if h in ("www.diariomunicipal.com.br","diariomunicipal.com.br") and path.startswith("/amupe/"):return True
         if h=="www.federalregister.gov" and (path.startswith("/documents/") or path=="/"):return True
         if h.endswith(".in.gov.br") or h=="in.gov.br":return bool(re.search(r"/leiturajornal|/web/dou(?:/|$)|/imprensa/servlet/inpdfviewer|/servicos/diario-oficial-da-uniao",path))
-        if h in ("www.alepe.pe.gov.br","alepe.pe.gov.br") and (path.rstrip("/")=="/do" or "/diario-oficial" in path or "/flip/pubs/diario-oficial-" in path):return True
+        if h in ("www.alepe.pe.gov.br","alepe.pe.gov.br") and (path=="/servicos/download.php" and "diario-oficial-" in p.query.lower() or path.rstrip("/")=="/do" or "/diario-oficial" in path or "/flip/pubs/diario-oficial-" in path):return True
         if h.endswith((".gov.br",".leg.br",".jus.br",".mp.br",".tc.br")) and re.search(r"/diario[-_]?oficial|/diario[-_]?publico|/diario[-_]?da[-_]?justica|/djen(?:/|$)",path):return True
         return False
     except (ValueError,TypeError):return False
@@ -83,10 +84,11 @@ def journal(mention,local,whole,slug):
     if "pernambuco" in w and re.search(r"\bsancionad[ao]|\bsancao|\bgovernadora\b",p):return "pernambuco"
     if re.search(r"\b(?:alepe|assembleia legislativa)\b",p) and "pernambuco" in w:return "alepe"
     if re.search(r"\b(?:do estado|governo do estado|governo de pernambuco|raquel lyra|cepe|cprh|upe)\b",p) and "pernambuco" in w:return "pernambuco"
+    if slug.startswith("alepe-api-projetos-"):return "alepe"
     if slug.startswith("doe-pe-") or ("pernambuco" in w and "do estado" in t):return "pernambuco"
     if slug.startswith(("agencia-camara-","agencia-senado-","agencia-brasil-","agencia-gov-","agencia-radio-")) or re.search(r"\b(?:ministerio|anvisa|presidente da republica|governo federal|antt|medida provisoria)\b",p):return "dou"
     if "pernambuco" in w and not re.search(r"\b(?:uniao|governo federal)\b",p):return "pernambuco"
-    return "directory"
+    return "alepe" if slug.startswith("alepe-api-projetos-") else "directory"
 def dates(s,reference=""):
     s=norm(s);found=set()
     try:ref=date.fromisoformat(reference[:10])
@@ -111,6 +113,16 @@ def edition_date(local,whole,slug,reference):
         if re.search(r"^(?:fonte documental|documento original|fonte complementar|fonte e materia original|analise politica)",norm(row)) and FULL.search(row):
             docdates.update(dates(row,reference))
     if len(docdates)==1:return next(iter(docdates))
+    if slug.startswith("alepe-api-projetos-"):
+        from legal_links import alepe_catalog
+        m=re.fullmatch(r"alepe-api-projetos-(20\d{2})-(\d+)-(\d+)",slug)
+        if m:
+            rows=[r for r in alepe_catalog() if str(r.get("ano"))==m[1] and str(r.get("numero"))==m[2] and str(r.get("docid"))==m[3]]
+            if len(rows)==1:
+                try:
+                    from datetime import datetime
+                    return datetime.strptime(rows[0]["datapublicacao"],"%d/%m/%Y").date().isoformat()
+                except (KeyError,ValueError,TypeError):pass
     match=re.match(r"doe-pe-(20\d{2})(\d{2})(\d{2})-",slug)
     if match:return "-".join(match.groups())
     # A date of retroactive effect or signature must not be used as the publication date.
@@ -171,7 +183,7 @@ def resolve(kind,local,whole,slug,reference,originals):
             section=sec.group(1) if sec else "1" if re.search(r"\b(?:lei|decreto|medida provis[oó]ria)\b",local,re.I) else ""
             return DOU+"?data="+d.strftime("%d-%m-%Y")+("&secao=dou"+section if section else "")
         return DOU
-    return {"mppe":MPPE,"amupe":AMUPE,"tce":TCE,"usa":USA,"justice":DIRECTORY,"directory":DIRECTORY,**STATES}.get(kind,DIRECTORY)
+    return {"mppe":MPPE,"amupe":AMUPE,"tce":TCE,"usa":USA,"justice":JUSTICE,"directory":DIRECTORY,**STATES}.get(kind,DIRECTORY)
 def mentions(s,whole):
     found=[(m.start(),m.end(),m.group()) for m in FULL.finditer(s)]
     for m in ACR.finditer(s):
