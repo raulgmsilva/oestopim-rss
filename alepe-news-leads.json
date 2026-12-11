@@ -1,0 +1,386 @@
+{
+  "checkedAt": "2026-12-11T10:40:23.727269+00:00",
+  "source": "Alepe — notícias oficiais",
+  "sourceUrl": "https://www.alepe.pe.gov.br/noticias/",
+  "status": "ok",
+  "mode": "original_reporting",
+  "leads": [
+    {
+      "title": "Governo e empresas são cobrados por problema após concessão parcial da Compesa",
+      "url": "https://www.alepe.pe.gov.br/2026/12/10/governo-e-empresas-sao-cobrados-por-problema-apos-concessao-parcial-da-compesa",
+      "publishedAt": "2026-12-10T22:44:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "8e2a9f31024218a3b4c9279cffd8f6304315dce4ba525acf8d0b6112d3a6eac7",
+      "documentsToVerify": [
+        {
+          "label": "Comissão de Saúde",
+          "url": "https://www.alepe.pe.gov.br/comissao/saude-e-assistencia-social"
+        },
+        {
+          "label": "João Paulo do PT",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/joao-paulo"
+        },
+        {
+          "label": "Dani Portela",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/dani-portela"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Após restauro histórico, Museu Palácio Joaquim Nabuco é inaugurado",
+      "url": "https://www.alepe.pe.gov.br/2026/12/10/apos-restauro-historico-museu-palacio-joaquim-nabuco-e-inaugurado",
+      "publishedAt": "2026-12-10T11:02:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "e2e56abcbe8e3b54de04f4e6c64d94192e96e9492ece5851d8b02287d492d9de",
+      "documentsToVerify": [
+        {
+          "label": "Álvaro Porto",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/alvaro-porto"
+        },
+        {
+          "label": "Francismar Pontes",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/francismar-pontes"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Plenário aprova 28 projetos do pacote enviado pelo Governo",
+      "url": "https://www.alepe.pe.gov.br/2026/12/09/plenario-aprova-28-projetos-do-pacote-enviado-pelo-governo",
+      "publishedAt": "2026-12-10T00:11:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "0620ebe9278dd01175d265f341900832ede7d0408c9a41fa55262c28d10ed44f",
+      "documentsToVerify": [
+        {
+          "label": "Álvaro Porto",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/alvaro-porto"
+        },
+        {
+          "label": "Projeto de Lei (PL) nº 4392/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17115&tipoprop=p"
+        },
+        {
+          "label": "Abimael Santos",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/abimael-santos"
+        },
+        {
+          "label": "Cayo Albino",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/cayo-albino"
+        },
+        {
+          "label": "Coronel Alberto Feitosa",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/coronel-alberto-feitosa"
+        },
+        {
+          "label": "Diogo Moraes",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/diogo-moraes"
+        },
+        {
+          "label": "Mário Ricardo",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/mario-ricardo"
+        },
+        {
+          "label": "Sileno Guedes",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/sileno-guedes"
+        },
+        {
+          "label": "Rosa Amorim",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/rosa-amorim"
+        },
+        {
+          "label": "discutidos pelas comissões temáticas",
+          "url": "https://www.alepe.pe.gov.br/2026/12/09/comissoes-concluem-discussao-sobre-ipva-para-veiculos-eletricos"
+        },
+        {
+          "label": "PL nº 4396/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?ano=2026&numero=4396&tipo=projeto"
+        },
+        {
+          "label": "PL nº 4282/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=16661&tipoprop=p"
+        },
+        {
+          "label": "Prodepe (Programa de Desenvolvimento do Estado de Pernambuco)",
+          "url": "https://legis.alepe.pe.gov.br/texto.aspx?id=4308&tipo="
+        },
+        {
+          "label": "PL nº 548/2023",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=10428&tipoprop=p"
+        },
+        {
+          "label": "Antonio Coelho",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/antonio-coelho"
+        },
+        {
+          "label": "PL desarquivado nº 2771/2021",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?ano=2021&numero=2771&tipo=projeto"
+        },
+        {
+          "label": "PL nº 832/2023",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=11792&tipoprop=p"
+        },
+        {
+          "label": "PL nº 487/2023",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=10344&tipoprop=p"
+        },
+        {
+          "label": "Gilmar Júnior",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/gilmar-junior"
+        },
+        {
+          "label": "Simone Santana",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/simone-santana"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Comissões concluem discussão sobre IPVA para veículos elétricos",
+      "url": "https://www.alepe.pe.gov.br/2026/12/09/comissoes-concluem-discussao-sobre-ipva-para-veiculos-eletricos",
+      "publishedAt": "2026-12-09T20:44:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "2937a55d18b4e97c4b201ad123d9282baa5eff2cbf744790efbda4c047731232",
+      "documentsToVerify": [
+        {
+          "label": "Finanças",
+          "url": "https://www.alepe.pe.gov.br/comissao/financas-orcamento-e-tributacao"
+        },
+        {
+          "label": "Administração Pública",
+          "url": "https://www.alepe.pe.gov.br/comissao/administracao-publica"
+        },
+        {
+          "label": "Projeto de Lei nº 4392/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17115&tipoprop=p"
+        },
+        {
+          "label": "Rodrigo Farias",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/rodrigo-farias"
+        },
+        {
+          "label": "Antonio Coelho",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/antonio-coelho"
+        },
+        {
+          "label": "Débora Almeida",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/debora-almeida"
+        },
+        {
+          "label": "Edson Vieira",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/edson-vieira"
+        },
+        {
+          "label": "William Brigido",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/william-brigido"
+        },
+        {
+          "label": "Diogo Moraes",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/diogo-moraes"
+        },
+        {
+          "label": "PL nº 4382/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17105&tipoprop=p"
+        },
+        {
+          "label": "PL nº 4391/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17114&tipoprop=p"
+        },
+        {
+          "label": "PL nº 4388/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17111&tipoprop=p"
+        },
+        {
+          "label": "PL nº 4389/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17112&tipoprop=p"
+        },
+        {
+          "label": "PL nº 4390/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17113&tipoprop=p"
+        },
+        {
+          "label": "PL nº 4381/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17104&tipoprop=p"
+        },
+        {
+          "label": "PL nº 4387/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17110&tipoprop=p"
+        },
+        {
+          "label": "PL nº 4395/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=17119&tipoprop=p"
+        },
+        {
+          "label": "Lei Complementar Federal nº 227/2026",
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm"
+        },
+        {
+          "label": "PL nº 4396/2026",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?ano=2026&numero=4396&tipo=projeto"
+        },
+        {
+          "label": "Itamaracá",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?ano=2026&numero=4384&tipo=projeto"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Desenvolvimento debate impactos de ajuste e incentivos fiscais",
+      "url": "https://www.alepe.pe.gov.br/2026/12/09/alepe-debate-impactos-do-ajuste-fiscal-e-dos-incentivos-fiscais-em-pernambuco",
+      "publishedAt": "2026-12-09T19:14:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "4e24a39fad9756babc9a67e7d8e4e5ecb7d55b387bc132949d68bfd06b72efc5",
+      "documentsToVerify": [
+        {
+          "label": "Comissão de Desenvolvimento Econômico",
+          "url": "https://www.alepe.pe.gov.br/comissao/desenvolvimento-economico-e-turismo"
+        },
+        {
+          "label": "João Paulo do PT",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/joao-paulo"
+        },
+        {
+          "label": "Mário Ricardo",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/mario-ricardo"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Após restauro histórico, Alepe inaugura Museu Palácio Joaquim Nabuco",
+      "url": "https://www.alepe.pe.gov.br/2026/12/09/apos-restauro-historico-alepe-inaugura-museu-em-predio-centenario-do-palacio-joaquim-nabuco",
+      "publishedAt": "2026-12-09T17:13:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "3e57f6022a095c91428f65f2e509b9d1cc87670960de4f1f826fd3edf60b408b",
+      "documentsToVerify": [
+        {
+          "label": "Álvaro Porto",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/alvaro-porto"
+        },
+        {
+          "label": "Francismar Pontes",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/francismar-pontes"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Enquete: opine sobre medidas contra cambistas e taxa de serviço em ingressos",
+      "url": "https://www.alepe.pe.gov.br/2026/12/09/enquete-opine-sobre-medidas-contra-cambistas-e-taxa-de-servico-em-ingressos",
+      "publishedAt": "2026-12-09T16:11:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "60f587976de0e6dadb1d2a2185a5db45d463e0ada3da788ddacece856d196630",
+      "documentsToVerify": [
+        {
+          "label": "Lei Estadual nº 16.559/2019",
+          "url": "https://legis.alepe.pe.gov.br/texto.aspx?id=41601&tipo=TEXTOATUALIZADO"
+        },
+        {
+          "label": "Comissão de Justiça",
+          "url": "https://www.alepe.pe.gov.br/comissao/constituicao-legislacao-e-justica"
+        },
+        {
+          "label": "Luciano Duque",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/luciano-duque"
+        },
+        {
+          "label": "Projeto de Lei (PL) nº 896/2023",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=11902&tipoprop=p"
+        },
+        {
+          "label": "PL nº 1837/2024",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=13214&tipoprop=p"
+        },
+        {
+          "label": "Gilmar Júnior",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/gilmar-junior"
+        },
+        {
+          "label": "Enquete",
+          "url": "https://www.alepe.pe.gov.br/enquetes"
+        },
+        {
+          "label": "Veja notícias relacionadas",
+          "url": "https://www.alepe.pe.gov.br/2026/12/03/enquete-alepe-discute-medidas-contra-cambistas-e-taxa-de-servico-em-ingressos-opine"
+        },
+        {
+          "label": "Decreto Federal nº 13.108/2026",
+          "url": "https://www.in.gov.br/web/dou/-/decreto-n-13.108-de-31-de-agosto-de-2026-729402953"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Semana na Alepe: dezembro é mês de pacotes",
+      "url": "https://www.alepe.pe.gov.br/2026/12/04/semana-na-alepe-dezembro-e-mes-de-pacotes",
+      "publishedAt": "2026-12-04T12:55:00+00:00",
+      "verifiedAt": "2026-12-11T10:40:23.727269+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "09b878799dcdc20614a8ccecb94a33f11dc3dbf58b6b06684746bbabccb2caf7",
+      "documentsToVerify": [
+        {
+          "label": "Na terça (1º)",
+          "url": "https://www.alepe.pe.gov.br/2026/12/01/reajuste-para-governadora-e-ipva-de-carros-eletricos-acima-de-r-150-mil-sao-acatados-pela-comissao-de-justica"
+        },
+        {
+          "label": "Comissão de Justiça",
+          "url": "https://www.alepe.pe.gov.br/comissao/constituicao-legislacao-e-justica"
+        },
+        {
+          "label": "Na quarta (2)",
+          "url": "https://www.alepe.pe.gov.br/2026/12/02/servidores-pedem-fim-da-cota-mensal-de-atendimentos-no-sassepe"
+        },
+        {
+          "label": "Comissão de Saúde",
+          "url": "https://www.alepe.pe.gov.br/comissao/saude-e-assistencia-social"
+        },
+        {
+          "label": "João Paulo do PT",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/joao-paulo"
+        },
+        {
+          "label": "Débora Almeida",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/debora-almeida"
+        },
+        {
+          "label": "Lei Geral de Proteção de Dados Pessoais (LGPD)",
+          "url": "https://transparencia.alepe.pe.gov.br/dados-pessoais/lgpd-alepe"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    }
+  ],
+  "errors": [],
+  "audiovisualReferences": [
+    {
+      "titulo": "Assista na íntegra à reunião plenária desta quarta (9)",
+      "dataPublicacao": "2026-12-09",
+      "url": "https://www.alepe.pe.gov.br/2026/12/09/assista-ao-vivo-a-reuniao-plenaria-desta-quarta-9/",
+      "state": "audiovisual_reference_requires_review"
+    },
+    {
+      "titulo": "Assista na íntegra à reunião plenária desta quarta (2)",
+      "dataPublicacao": "2026-12-02",
+      "url": "https://www.alepe.pe.gov.br/2026/12/02/assista-ao-vivo-a-reuniao-plenaria-desta-quarta-2/",
+      "state": "audiovisual_reference_requires_review"
+    }
+  ],
+  "apiCollectorUnchanged": true,
+  "publicationPolicy": "Verify facts, allegations and legislative stage independently; write original reporting; deduplicate against Wix; credit official sources in final table; use editorial_ready.py and cover_guard.py for new news drafts only. Proposition analysis remains in alepe_individual.py."
+}
