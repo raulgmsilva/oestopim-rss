@@ -18,6 +18,8 @@ def document(u):
     if official_gazette_url(u):return True
     if not official(u):return False
     p=urlsplit(u);path=p.path.lower()
+    if p.hostname=="dadosabertos.alepe.pe.gov.br" and path=="/api/v1/proposicoes/projetos/":return bool(re.search(r"(?:^|&)numero=\\d+(?:&|$)",p.query) and re.search(r"(?:^|&)ano=\\d{4}(?:&|$)",p.query))
+    if p.hostname in ("www.alepe.pe.gov.br","alepe.pe.gov.br") and path=="/servicos/download.php" and "diario-oficial-" in p.query.lower():return True
     return bool(re.search(r"\.pdf$|/legin/|/norma/\d+|/ccivil_03/|/proposicoesweb/(?:fichadetramitacao|prop_mostrarintegra)|/sdleg-getter/documento|/materia/\d+|/processo[s]?/|/jurisprudencia/|/documento[s]?/|/urn/|/atos-normativos/|/legislacao/",path))
 # Verified official legislative catalog pages, not inferred file names.
 SEEDS={
@@ -42,8 +44,8 @@ ALIASES={
  "Lei de Diretrizes e Bases da Educação Nacional":"lei:9394:1996","Lei de Diretrizes e Bases":"lei:9394:1996","LDB":"lei:9394:1996",
  "Marco Civil da Internet":"lei:12965:2014","Código de Defesa do Consumidor":"lei:8078:1990","Lei de Abuso de Autoridade":"lei:13869:2019","Constituição Federal de 1988":"constituicao","Constituição Federal":"constituicao","Constituição da República Federativa do Brasil":"constituicao","Constituição de 1988":"constituicao",
 }
-KIND={"lei complementar":"lc","lc":"lc","decreto lei":"decreto-lei","decreto-lei":"decreto-lei","decreto legislativo":"decreto legislativo","emenda constitucional":"ec","ec":"ec","medida provisoria":"mpv","mpv":"mpv","mp":"mpv","projeto de lei complementar":"plp","plp":"plp","projeto de lei":"pl","pl":"pl","proposta de emenda a constituicao":"pec","pec":"pec","projeto de decreto legislativo":"pdl","pdl":"pdl","projeto de resolucao":"prs","prs":"prs","plc":"plc","pls":"pls","plv":"plv","lei ordinaria":"lei","lei federal":"lei","lei":"lei","decreto":"decreto","resolucao":"resolucao","portaria":"portaria","instrucao normativa":"instrucao normativa","nota tecnica":"nota tecnica","nota oficial":"nota oficial","relatorio":"relatorio","parecer":"parecer","processo":"processo","inquerito":"inquerito","acao penal":"ap","ap":"ap","adi":"adi","adpf":"adpf","adc":"adc","ado":"ado","recurso extraordinario":"re","re":"re","habeas corpus":"hc","hc":"hc","sumula vinculante":"sv","sumula":"sumula"}
-TYPE=r"Projeto de Lei Complementar|Projeto de Decreto Legislativo|Projeto de Lei|Projeto de Resolução|Proposta de Emenda à Constituição|Lei Complementar|Lei Ordinária|Lei Federal|Decreto[- ]Lei|Decreto Legislativo|Emenda Constitucional|Medida Provisória|Instrução Normativa|Nota Técnica|Nota Oficial|Ação Penal|Recurso Extraordinário|Habeas Corpus|Súmula Vinculante|Lei|Decreto|Resolução|Portaria|Relatório|Parecer|Processo|Inquérito|Súmula|PLP|PLV|PLC|PLS|PEC|PDL|PRS|MPV|PL|LC|EC|MP|ADI|ADPF|ADC|ADO|AP|RE|HC"
+KIND={"lei complementar":"lc","lc":"lc","decreto lei":"decreto-lei","decreto-lei":"decreto-lei","decreto legislativo":"decreto legislativo","emenda constitucional":"ec","ec":"ec","medida provisoria":"mpv","mpv":"mpv","mp":"mpv","projeto de lei complementar":"plp","plp":"plp","projeto de lei":"pl","projeto de lei ordinaria":"pl","projeto de lei orcamentaria anual":"pl","projeto de lei de diretrizes orcamentarias":"pl","pl":"pl","proposta de emenda a constituicao":"pec","pec":"pec","projeto de decreto legislativo":"pdl","pdl":"pdl","projeto de resolucao":"prs","prs":"prs","plc":"plc","pls":"pls","plv":"plv","lei ordinaria":"lei","lei federal":"lei","lei":"lei","decreto":"decreto","resolucao":"resolucao","portaria":"portaria","instrucao normativa":"instrucao normativa","nota tecnica":"nota tecnica","nota oficial":"nota oficial","relatorio":"relatorio","parecer":"parecer","processo":"processo","inquerito":"inquerito","acao penal":"ap","ap":"ap","adi":"adi","adpf":"adpf","adc":"adc","ado":"ado","recurso extraordinario":"re","re":"re","habeas corpus":"hc","hc":"hc","sumula vinculante":"sv","sumula":"sumula"}
+TYPE=r"Projeto de Lei Complementar|Projeto de Decreto Legislativo|Projeto de Lei Ordinária|Projeto de Lei Orçamentária Anual|Projeto de Lei de Diretrizes Orçamentárias|Projeto de Lei|Projeto de Resolução|Proposta de Emenda à Constituição|Lei Complementar|Lei Ordinária|Lei Federal|Decreto[- ]Lei|Decreto Legislativo|Emenda Constitucional|Medida Provisória|Instrução Normativa|Nota Técnica|Nota Oficial|Ação Penal|Recurso Extraordinário|Habeas Corpus|Súmula Vinculante|Lei|Decreto|Resolução|Portaria|Relatório|Parecer|Processo|Inquérito|Súmula|PLP|PLV|PLC|PLS|PEC|PDL|PRS|MPV|PL|LC|EC|MP|ADI|ADPF|ADC|ADO|AP|RE|HC"
 NUM=r"(?:\d{1,3}(?:\.\d{3})+|\d{1,8})"
 PAT=re.compile(r"(?<![\w-])(?P<kind>"+TYPE+r")\s*(?:n(?:[º°o.]|úmero|úm\.)?\s*\.?\s*)?(?P<num>"+NUM+r")(?![\d.])(?:\s*(?:/|,\s*de\s+|de\s+)(?:(?:\d{1,2}\s+de\s+[a-zç]+\s+de\s+)?(?P<year>18\d{2}|19\d{2}|20\d{2}|\d{2})(?!\d)))?(?![\w-])",re.I)
 ALIAS=re.compile(r"(?<![\w-])(?:"+"|".join(re.escape(x) for x in sorted(ALIASES,key=len,reverse=True))+r")(?![\w-])",re.I)
@@ -190,7 +192,43 @@ def legal_mentions(s):
     for m in CASE.finditer(s):out.append((m.start(),m.end(),"processo:"+m.group()))
     for m in DESCRIPTIVE.finditer(s):out.append((m.start(),m.end(),"publico:"+norm(m.group())))
     return sorted(out,key=lambda v:(v[0],-(v[1]-v[0])))
+@lru_cache(maxsize=1)
+def alepe_catalog():
+    import json
+    from pathlib import Path
+    try:return json.loads(Path(__file__).with_name("legislative-state.json").read_text(encoding="utf-8"))["datasets"]["projetos"]["rows"]
+    except (OSError,ValueError,KeyError):return []
+
+def alepe_document(key,context,slug):
+    from gazette_links import verified_pdf
+    from urllib.parse import urlencode
+    match=re.match(r"^alepe-api-projetos-(20\\d{2})-(\\d+)-(\\d+)$",slug)
+    parts=key.split(":")
+    if len(parts)!=3:return None
+    kind,num,year=parts
+    if kind not in {"pl","plp","prs","pec","pdl"}:return None
+    if match:
+        sy,sn,docid=match.groups()
+        if num!=sn or (year and year!=sy):return None
+        rows=[r for r in alepe_catalog() if str(r.get("docid"))==docid and str(r.get("numero"))==num and str(r.get("ano"))==sy]
+        year=sy
+    elif re.search(r"\\b(?:Alepe|Assembleia Legislativa de Pernambuco)\\b",context,re.I) and year:
+        rows=[r for r in alepe_catalog() if str(r.get("numero"))==num and str(r.get("ano"))==year]
+    else:return None
+    if len(rows)!=1:return None
+    r=rows[0];typ=norm(str(r.get("tipo","")))
+    if not ((kind in ("pl","plp") and typ.startswith("projeto de lei")) or (kind=="prs" and "resolucao" in typ) or (kind=="pec" and "emenda" in typ) or (kind=="pdl" and "decreto legislativo" in typ)):return None
+    from datetime import datetime
+    try:day=datetime.strptime(r["datapublicacao"],"%d/%m/%Y").date().isoformat()
+    except (KeyError,ValueError,TypeError):day=""
+    pdf=verified_pdf("alepe",day)
+    # The catalog identifies the original publication date; the XML is the exact
+    # official individual proposition when the edition PDF is unavailable.
+    return pdf or "https://dadosabertos.alepe.pe.gov.br/api/v1/proposicoes/projetos/?"+urlencode({"numero":num,"ano":year,"formato":"xml"})
+
 def resolve(key,context,slug=""):
+    local=alepe_document(key,context,slug)
+    if local:return local
     if key in SEEDS:
         if ":" in key and re.search(r"\b(?:municipal|estadual|distrital)\b",context,re.I) and not re.search(r"\bfederal\b",context,re.I):return None
         return pdf_or_page(SEEDS[key]) or SEEDS[key]
