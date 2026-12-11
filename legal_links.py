@@ -18,7 +18,7 @@ def document(u):
     if official_gazette_url(u):return True
     if not official(u):return False
     p=urlsplit(u);path=p.path.lower()
-    if p.hostname=="dadosabertos.alepe.pe.gov.br" and path=="/api/v1/proposicoes/projetos/":return bool(re.search(r"(?:^|&)numero=\\d+(?:&|$)",p.query) and re.search(r"(?:^|&)ano=\\d{4}(?:&|$)",p.query))
+    if p.hostname=="dadosabertos.alepe.pe.gov.br" and path=="/api/v1/proposicoes/projetos/":return bool(re.search(r"(?:^|&)numero=\d+(?:&|$)",p.query) and re.search(r"(?:^|&)ano=\d{4}(?:&|$)",p.query))
     if p.hostname in ("www.alepe.pe.gov.br","alepe.pe.gov.br") and path=="/servicos/download.php" and "diario-oficial-" in p.query.lower():return True
     return bool(re.search(r"\.pdf$|/legin/|/norma/\d+|/ccivil_03/|/proposicoesweb/(?:fichadetramitacao|prop_mostrarintegra)|/sdleg-getter/documento|/materia/\d+|/processo[s]?/|/jurisprudencia/|/documento[s]?/|/urn/|/atos-normativos/|/legislacao/",path))
 # Verified official legislative catalog pages, not inferred file names.
