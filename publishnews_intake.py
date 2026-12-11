@@ -54,7 +54,35 @@ def article_metadata(lead):
             "outboundLinksToVerify":outbound[:12],"state":"awaiting_independent_reporting"}
 
 def main():
-    result=E.collect(SOURCE)
+    # Discover every recent dated article link in the public HTML, including
+    # cards outside main/article and links containing only a photograph.
+    # Do not rely on the generic intake's eight-item limit.
+    try:
+        raw,final=E.fetch(SOURCE["page"],SOURCE)
+        doc=BeautifulSoup(raw,"html.parser")
+        import re
+        found={}
+        for link in doc.select("a[href]"):
+            target=urljoin(final,link["href"])
+            if target.startswith("http://") and E.host(target)==E.host(SOURCE["page"]):
+                target="https://"+target[7:]
+            if not E.allowed(target,SOURCE):continue
+            path=urlsplit(target).path
+            match=re.fullmatch(r"/materias/(20\d\d)/(\d\d)/(\d\d)/[^/]+/?",path)
+            if not match:continue
+            try:day=datetime(*map(int,match.groups()),tzinfo=timezone.utc)
+            except ValueError:continue
+            now=datetime.now(timezone.utc)
+            if not now-timedelta(days=6)<=day<=now+timedelta(days=1):continue
+            url=E.canonical(target)
+            found[url]={"url":url,"title":E.clean(link.get_text(" ",strip=True))}
+        items=sorted(found.values(),key=lambda x:urlsplit(x["url"]).path[:20],reverse=True)[:80]
+        result={"state":"listing" if items else "no_items","items":items,"errors":[]}
+        if not items:raise ValueError("no dated article links found in public HTML")
+    except Exception as ex:
+        result=E.collect(SOURCE)
+        result["errors"].insert(0,"Direct HTML discovery: "+str(ex)[:180])
+    print("PUBLISHNEWS HTML DISCOVERY",len(result["items"]),flush=True)
     leads=[];errors=[]
     def collect(lead):
         try:return article_metadata(lead),None
