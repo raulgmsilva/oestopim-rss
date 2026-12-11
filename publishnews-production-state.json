@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-11T19:55:58.447681+00:00",
+  "checkedAt": "2026-12-11T20:16:57.167174+00:00",
   "total": 27,
   "counts": {
-    "awaiting_reporting": 14,
-    "scheduled": 8,
+    "awaiting_reporting": 8,
+    "scheduled": 14,
     "published": 5
   },
   "items": [
@@ -116,7 +116,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/09/50-poetas-antologia",
       "sourceTitle": "50 poetas homenageiam Belchior em antologia",
       "publishedAt": "2026-12-09T16:41:15+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "917993c5-7bdc-4f7b-9a8b-c232de315aa8",
+      "title": "Cinquenta poetas revisitam Alucinação em antologia dedicada a Belchior",
+      "scheduledAt": "2026-12-12T13:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/09/pnld-2027",
@@ -149,7 +152,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/08/morre-frank-miller",
       "sourceTitle": "Morre Frank Miller, autor de ‘O cavaleiro das trevas’ e ‘Sin City’, aos 69 anos",
       "publishedAt": "2026-12-08T17:37:01+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "03a9a239-911f-4099-a7ff-d1d0cb612783",
+      "title": "Frank Miller morre aos 69 anos e deixa legado de renovação narrativa nos quadrinhos",
+      "scheduledAt": "2026-12-12T13:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/politicas-culturais",
@@ -167,13 +173,19 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/08/pesquisa-da-amazon-aponta-que-59-das-familias-ja-compram-livros-escolares-online-no-brasil",
       "sourceTitle": "Pesquisa da Amazon aponta que 59% das famílias já compram livros escolares online no Brasil",
       "publishedAt": "2026-12-08T15:37:32+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "3ceb6306-dd65-4ac4-9e67-74825ae7564d",
+      "title": "Preço lidera escolhas na compra de livros escolares, aponta pesquisa encomendada pela Amazon",
+      "scheduledAt": "2026-12-12T12:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/um-santo-por-dia-padre-reginaldo-manzotti-lanca-365-dias-com-os-santos",
       "sourceTitle": "Um santo por dia: Padre Reginaldo Manzotti lança ‘365 dias com os santos’",
       "publishedAt": "2026-12-08T14:53:03+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "5967bd4d-703b-419b-bf2b-cc2de43a2bf3",
+      "title": "Reginaldo Manzotti lança livro de leitura diária dedicado à trajetória dos santos",
+      "scheduledAt": "2026-12-12T12:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/ccxp26",
@@ -185,7 +197,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/08/arvore-livro-fisico",
       "sourceTitle": "Árvore investe R$ 2,4 milhões em livros físicos",
       "publishedAt": "2026-12-08T13:18:02+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "ae8eb3bc-d48b-4c2e-b64e-5390a58022c3",
+      "title": "Árvore investe em livros impressos e amplia programa de leitura híbrida nas escolas",
+      "scheduledAt": "2026-12-12T11:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/degustadora-10-final",
@@ -197,7 +212,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-livro-periferico",
       "sourceTitle": "Sesc Consolação recebe Feira do Livro Periférico",
       "publishedAt": "2026-12-07T15:29:44+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "6ddac95c-21eb-483f-9705-4d7667ad8cdb",
+      "title": "Feira do Livro Periférico celebra a trajetória de autores e editoras independentes",
+      "scheduledAt": "2026-12-12T11:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/07/cepe-abre-inscricoes-para-premios-ate-janeiro-de-2027",
