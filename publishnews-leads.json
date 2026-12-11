@@ -1,9 +1,135 @@
 {
-  "checkedAt": "2026-12-11T10:25:07.970901+00:00",
+  "checkedAt": "2026-12-11T16:59:14.995675+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
   "leads": [
+    {
+      "title": "O ano da IA no mercado editorial em 3.619 matérias",
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/ano-da-ia-no-mercado-editorial-2026",
+      "publishedAt": "2026-12-11T15:36:52+00:00",
+      "sourceAuthor": "Bruno Mendes",
+      "outboundLinksToVerify": [
+        {
+          "label": "Publitik",
+          "url": "https://publitik.com/"
+        },
+        {
+          "label": "fechou parceria com a ElevenLabs",
+          "url": "https://www.bookwire.net/company/newsroom/detail/elevenlabs-and-bookwire-sign-publishing-partnership"
+        },
+        {
+          "label": "passou de 50 milhões de minutos ouvidos",
+          "url": "https://publishnews.es/la-escucha-de-contenido-generado-por-ia-en-audible-ya-supera-los-50-millones-de-minutos"
+        },
+        {
+          "label": "subiu para US$ 60 milhões a projeção",
+          "url": "https://publishingperspectives.com/2026/12/wiley-reports-solid-growth-in-second-quarter-and-150-million-in-ai-revenue-since-2024"
+        },
+        {
+          "label": "mais de 250 editoras aderiram",
+          "url": "https://www.thebookseller.com/news/over-250-uk-publishers-opt-in-to-collective-ai-licensing-scheme"
+        },
+        {
+          "label": "lançaram a Bookpact.ai",
+          "url": "https://lunch.publishersmarketplace.com/2026/06/dutch-publishers-launch-opt-in-ai-licensing-platform"
+        },
+        {
+          "label": "foi de 9% para 31% em um ano",
+          "url": "https://buchmarkt.de/2026/02/25/ki-studie-der-ig-digital-2026-wie-ki-die-arbeit-in-buchverlagen-veraendert"
+        },
+        {
+          "label": "75% das editoras já usam IA no trabalho editorial",
+          "url": "https://www.giornaledellalibreria.it/news/innovazione/tra-licensing-e-tutela-del-diritto-dautore-gli-editori-a-torino-si-interrogano-sullia-7242.html"
+        },
+        {
+          "label": "abriu uma apuração",
+          "url": "https://www.thebookseller.com/news/caine-prize-initiates-human-centred-process-after-zimbabwean-winner-accused-of-ai-use"
+        },
+        {
+          "label": "concluiu que o texto foi escrito por uma pessoa",
+          "url": "https://chytomo.com/orhanizatory-premii-kejna-ne-znajshly-dokaziv-vykorystannia-shi-v-opovidanni-peremozhtsia"
+        },
+        {
+          "label": "admitiu plágios em textos antigos e o uso de IA em pesquisa",
+          "url": "https://www.thebookseller.com/news/thelyson-orelien-denies-using-ai-to-write-novel-but-admits-to-plagiarism-in-earlier-work"
+        },
+        {
+          "label": "rompeu com ele",
+          "url": "https://www.thebookseller.com/news/thelyson-oreliens-canadian-publisher-cuts-ties-over-ai-allegations"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Instituto para a Democratização da Leitura Digital quer conectar negócios e políticas públicas de leitura",
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/instituto-para-a-democratizacao-da-leitura-digital-quer-conectar-negocios-e-politicas-publicas-de-leitura",
+      "publishedAt": "2026-12-11T15:28:01+00:00",
+      "sourceAuthor": "Guilherme Sobota",
+      "outboundLinksToVerify": [
+        {
+          "label": "novo site do Instituto",
+          "url": "https://idld.org/"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Mercado editorial chinês perde receita e lucro em 2025, mas lançamentos crescem e exportações sobem",
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/mercado-editorial-chines-2025",
+      "publishedAt": "2026-12-11T14:55:23+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "China Press, Publication, Radio and Television Journal",
+          "url": "https://www.im-pg.com/zbzx/15524.shtml"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Itália bate recorde na venda de direitos de tradução em 2025",
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/italia-bate-recorde-na-venda-de-direitos-de-traducao-em-2025",
+      "publishedAt": "2026-12-11T14:37:31+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "Il Libraio",
+          "url": "https://www.illibraio.it/news/editoria/editoria-italiana-nel-mondo-2026-1514041"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "‘Ambientes de alta confiança atraem e mantêm talentos’, diz diretora do Great Place to Work",
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/ambientes-de-alta-confianca-atraem-e-mantem-talentos-diz-diretora-do-great-place-to-work",
+      "publishedAt": "2026-12-11T14:11:44+00:00",
+      "sourceAuthor": "Guilherme Sobota",
+      "outboundLinksToVerify": [
+        {
+          "label": "podem se inscrever por este link",
+          "url": "https://www.sympla.com.br/evento/3-ranking-melhores-empresas-para-trabalhar-mercado-editorial-2026/3673669?token=c4141d8ad9f2e758e49ea025ac5c99f9"
+        },
+        {
+          "label": "Certificação do GPTW",
+          "url": "https://gptw.com.br/"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Workshop explica como movimentar obras durante o Natal",
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/workshop-obras-natal",
+      "publishedAt": "2026-12-11T12:00:31+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "https://www.academiadoescritor.com.br/workshoppresente/.",
+          "url": "https://www.academiadoescritor.com.br/workshoppresente"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
     {
       "title": "Páginas de livros do PublishNews passam a mostrar preço de capa e histórico na lista de mais vendidos",
       "url": "https://www.publishnews.com.br/materias/2026/12/10/paginas-de-livros-do-publishnews-mostram-preco-de-capa-e-historico-na-lista",
@@ -89,6 +215,19 @@
       "state": "awaiting_independent_reporting"
     },
     {
+      "title": "Grupo editorial francês lança editora de audiolivros com voz sintética",
+      "url": "https://www.publishnews.com.br/materias/2026/12/10/editora-de-audiolivros",
+      "publishedAt": "2026-12-10T13:51:58+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "Livres Hebdo",
+          "url": "https://www.livreshebdo.fr/article/editis-lance-illia-works-une-maison-dedition-de-livres-audio-en-voix-de-synthese"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
       "title": "Setor do livro soma 73,8 mil empregos formais e folha de R$ 4 bilhões",
       "url": "https://www.publishnews.com.br/materias/2026/12/10/setor-do-livro-soma-738-mil-empregos-formais-e-folha-de-r-4-bilhoes",
       "publishedAt": "2026-12-10T13:13:38+00:00",
@@ -99,6 +238,14 @@
           "url": "https://cbl.org.br/wp-content/uploads/2026/12/Ecossistema-do-Livro-no-Brasil-2025_divulgacao.pdf"
         }
       ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "50 poetas homenageiam Belchior em antologia",
+      "url": "https://www.publishnews.com.br/materias/2026/12/09/50-poetas-antologia",
+      "publishedAt": "2026-12-09T16:41:15+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
       "state": "awaiting_independent_reporting"
     },
     {
@@ -123,6 +270,175 @@
         {
           "label": "Portal de Serviços da CBL",
           "url": "https://www.cblservicos.org.br/"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Prêmio Sesc de Literatura lança livros vencedores de 2026",
+      "url": "https://www.publishnews.com.br/materias/2026/12/09/premio-sesc-de-literatura-2026",
+      "publishedAt": "2026-12-09T13:21:42+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Morre Frank Miller, autor de ‘O cavaleiro das trevas’ e ‘Sin City’, aos 69 anos",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/morre-frank-miller",
+      "publishedAt": "2026-12-08T17:37:01+00:00",
+      "sourceAuthor": "Guilherme Sobota",
+      "outboundLinksToVerify": [
+        {
+          "label": "The Hollywood Reporter",
+          "url": "https://www.hollywoodreporter.com/movies/movie-news/frank-miller-dead-batman-dark-knight-returns-sin-city-1236771716"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Livro debate a percepção de políticas culturais na mídia",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/politicas-culturais",
+      "publishedAt": "2026-12-08T15:49:19+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Livraria de Viena oferece livreira particular para escolher presentes de Natal",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/livreira-particular-presentes-de-natal-ia",
+      "publishedAt": "2026-12-08T15:45:34+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "BuchMarkt",
+          "url": "https://buchmarkt.de/2026/11/17/buchhandelsidee-privates-christkindl-shopping-bei-morawa-in-wien"
+        },
+        {
+          "label": "ActuaLitté",
+          "url": "https://actualitte.com/article/135527/insolite/pour-50-eur-une-libraire-personnelle-vous-accompagne-pour-les-cadeaux"
+        },
+        {
+          "label": "Börsenblatt",
+          "url": "https://www.boersenblatt.net/news/buchhandel-news/morawa-startet-wiener-flagshipstore-378515"
+        },
+        {
+          "label": "comparou a ferramenta",
+          "url": "https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant"
+        },
+        {
+          "label": "citada pelo CMSWire",
+          "url": "https://www.cmswire.com/digital-experience/who-won-black-friday-conversions-ai-in-a-landslide"
+        },
+        {
+          "label": "divulgada em novembro",
+          "url": "https://timesbrasil.com.br/empresas-e-negocios/servicos-e-varejo/brasileiros-confiam-na-ia-para-comparar-precos-mas-resistem-a-autorizar-pagamentos"
+        },
+        {
+          "label": "segundo a Livres Hebdo",
+          "url": "https://www.livreshebdo.fr/article/lancement-de-badabook-service-de-recommandation-litteraire-par-intelligence-artificielle"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Pesquisa da Amazon aponta que 59% das famílias já compram livros escolares online no Brasil",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/pesquisa-da-amazon-aponta-que-59-das-familias-ja-compram-livros-escolares-online-no-brasil",
+      "publishedAt": "2026-12-08T15:37:32+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Um santo por dia: Padre Reginaldo Manzotti lança ‘365 dias com os santos’",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/um-santo-por-dia-padre-reginaldo-manzotti-lanca-365-dias-com-os-santos",
+      "publishedAt": "2026-12-08T14:53:03+00:00",
+      "sourceAuthor": "Studio PN",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Podcast do PublishNews #450 — CCXP26 por quem publica",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/ccxp26",
+      "publishedAt": "2026-12-08T14:03:53+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "Câmara Bras",
+          "url": "https://cbl.org.br/"
+        },
+        {
+          "label": "Gráfica Viena",
+          "url": "https://graficaviena.com/"
+        },
+        {
+          "label": "Nielsen BookData",
+          "url": "https://nielseniq.com/global/pt/landing-page/nielseniq-bookdata-brazil"
+        },
+        {
+          "label": "UmLivro",
+          "url": "https://umlivro.com.br/"
+        },
+        {
+          "label": "Spotify",
+          "url": "https://open.spotify.com/show/6656EKK9XPduEdsXYdM45N"
+        },
+        {
+          "label": "iTunes",
+          "url": "https://itunes.apple.com/us/podcast/podcast-do-publishnews/id1367163822?ign-mpt=uo%3D4&mt=2"
+        },
+        {
+          "label": "Google Podcasts",
+          "url": "https://www.google.com/podcasts?feed=aHR0cHM6Ly9hbmNob3IuZm0vcy83YmM5ZmQ4L3BvZGNhc3QvcnNz"
+        },
+        {
+          "label": "Overcast",
+          "url": "https://overcast.fm/itunes1367163822/podcast-do-publishnews"
+        },
+        {
+          "label": "YouTube",
+          "url": "https://www.youtube.com/@PublishnewsTV"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Árvore investe R$ 2,4 milhões em livros físicos",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/arvore-livro-fisico",
+      "publishedAt": "2026-12-08T13:18:02+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Degustadora Editora anuncia 10 finalistas de seu 3º Concurso Literário",
+      "url": "https://www.publishnews.com.br/materias/2026/12/08/degustadora-10-final",
+      "publishedAt": "2026-12-08T13:16:23+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Sesc Consolação recebe Feira do Livro Periférico",
+      "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-livro-periferico",
+      "publishedAt": "2026-12-07T15:29:44+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "site oficial",
+          "url": "https://www.sescsp.org.br/programacao/iv-feira-do-livro-periferico"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Cepe abre inscrições para prêmios até janeiro de 2027",
+      "url": "https://www.publishnews.com.br/materias/2026/12/07/cepe-abre-inscricoes-para-premios-ate-janeiro-de-2027",
+      "publishedAt": "2026-12-07T15:28:20+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "site da editora",
+          "url": "https://www.cepe.com.br/premio-cepe"
         }
       ],
       "state": "awaiting_independent_reporting"
