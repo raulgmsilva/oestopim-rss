@@ -33,6 +33,14 @@ class LegalLinksTest(unittest.TestCase):
         out,n,pending=L.enrich_legal([p],"Relatório")
         self.assertGreater(n,0)
         self.assertEqual(L.link_of(out[0]["nodes"][0]["textData"]["decorations"]),url)
+    @patch.object(L,"alepe_catalog",return_value=[{"docid":"17118","numero":"4396","ano":"2026","tipo":"PROJETO DE LEI ORDINÁRIA","datapublicacao":"02/12/2026"}])
+    @patch("gazette_links.verified_pdf",return_value="https://www.alepe.pe.gov.br/Flip/pubs/diario-oficial-2026-12-02/Flip.pdf")
+    def test_alepe_exact_identity(self,pdf,catalog):
+        p=para(("Projeto de Lei Ordinária nº 4396/2026",[]))
+        out,n,pending=L.enrich_legal([p],"Alepe","alepe-api-projetos-2026-4396-17118")
+        self.assertGreater(n,0)
+        self.assertEqual(L.link_of(out[0]["nodes"][0]["textData"]["decorations"]),pdf.return_value)
+        self.assertEqual(pending,0)
     def test_credits(self):
         p=para(("Créditos e fontes originais",[]));q=para(("Lei Maria da Penha",[]))
         self.assertEqual(L.enrich_legal([p,q])[0],[p,q])
