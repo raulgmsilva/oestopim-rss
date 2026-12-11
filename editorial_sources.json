@@ -98,5 +98,16 @@
     "policy_url": "",
     "pattern": "/sudene/pt-br/assuntos/noticias/[^/]+",
     "mode": "draft_reference"
+  },
+  {
+    "id": "publishnews",
+    "name": "PublishNews",
+    "category": "Cultura",
+    "page": "https://www.publishnews.com.br/",
+    "feeds": [],
+    "policy": "Monitoramento de pautas; apuração independente, atribuição e link à fonte original. Não republicar ou parafrasear integralmente sem autorização; imagens somente licenciadas. Rodízio de responsáveis editoriais após revisão: Raul Silva, Clarice Drummond, Murílo Alencar.",
+    "policy_url": "",
+    "pattern": "/materias/20\\d\\d/\\d\\d/\\d\\d/[^/]+",
+    "mode": "draft_reference"
   }
 ]
