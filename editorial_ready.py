@@ -60,7 +60,7 @@ def main():
     occupied.extend(t for t in SCHEDULED_BATCH.values() if instant(t)>datetime.now(timezone.utc))
     published=0;scheduled=0
     for d in drafts:
-        if published+scheduled>=10:break
+        if published+scheduled>=20:break
         pid=d["id"]
         try:
             date=SCHEDULED_BATCH.get(pid)
