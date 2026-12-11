@@ -35,14 +35,17 @@ def repair(p):
         if live.get("hasUnpublishedChanges") is not False:return {"id":pid,"status":"preservado","links":0,"pendencias":0}
         old=live.get("richContent",{}).get("nodes",[])
         if not old:return {"id":pid,"status":"sem conteúdo","links":0,"pendencias":0}
-        updated,count,unresolved=L.enrich_legal(old,live.get("title",""),live.get("slug",""))
+        from gazette_links import enrich as gazette_enrich
+        gazetted,gazette_count=gazette_enrich(old,live.get("title",""),live.get("slug",""),live.get("firstPublishedDate",""))
+        updated,count,unresolved=L.enrich_legal(gazetted,live.get("title",""),live.get("slug",""))
+        count+=gazette_count
         if not count:return {"id":pid,"status":"sem alterações","links":0,"pendencias":unresolved}
         draft=C.api("GET","blog/v3/draft-posts/"+pid+"?fieldsets=RICH_CONTENT")["draftPost"]
         rich=draft.get("richContent") or {}
         if draft.get("status")!="PUBLISHED" or draft.get("hasUnpublishedChanges") is not False or rich.get("nodes")!=old:
             return {"id":pid,"status":"preservado","links":0,"pendencias":unresolved}
         if os.environ.get("ENABLE_PUBLISH")!="true":return {"id":pid,"status":"teste","links":count,"pendencias":unresolved}
-        C.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":{"id":pid,"richContent":{**rich,"nodes":updated}},"action":"UPDATE_PUBLICATION"})
+        C.api("PATCH","blog/v3/draft-posts/"+pid,{"draftPost":{"id":pid,"richContent":{**rich,"nodes":updated}},"action":"UPDATE_PUBLISH"})
         after=C.api("GET","blog/v3/posts/"+pid+"?fieldsets=RICH_CONTENT")["post"]
         saved=after.get("richContent",{}).get("nodes",[])
         if [L.text(n) for n in saved]!=[L.text(n) for n in old]:raise RuntimeError("Texto editorial divergente")
