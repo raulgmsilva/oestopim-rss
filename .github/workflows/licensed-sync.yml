@@ -24,6 +24,10 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m py_compile licensed_sync.py
+      - name: Atualizar índice de capas antes da importação
+        run: python -u cover_guard.py
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
       - run: python -u licensed_sync.py
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
