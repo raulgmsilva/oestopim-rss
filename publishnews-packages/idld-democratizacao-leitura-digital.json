@@ -1,0 +1,42 @@
+{
+  "reviewed": true,
+  "source": "https://www.publishnews.com.br/materias/2026/12/11/instituto-para-a-democratizacao-da-leitura-digital-quer-conectar-negocios-e-politicas-publicas-de-leitura",
+  "title": "Novo instituto propõe articulação entre políticas públicas e mercado de leitura digital",
+  "excerpt": "IDLD reúne empresas e instituições em torno do acesso a livros; iniciativa precisa enfrentar desafios de conectividade, curadoria e direitos autorais.",
+  "paragraphs": [
+    "O Instituto para a Democratização da Leitura Digital (IDLD) foi apresentado em evento na Unibes Cultural, em São Paulo, nesta semana. Presidido por Rafael Lunes, cofundador do Skeelo, o organismo pretende aproximar empresas, governos e organizações sociais para ampliar o acesso a obras em formato digital.",
+    "Em sua página institucional, o IDLD descreve três frentes de trabalho: desenvolvimento de condições para acesso, produção de conhecimento sobre hábitos de leitura e criação de soluções tecnológicas. A proposta atribui aos responsáveis por cada projeto a escolha dos acervos e reserva ao instituto funções de infraestrutura e distribuição.",
+    "O instituto cita pesquisa da Nielsen BookData encomendada pelo Skeelo, segundo a qual 18 milhões de brasileiros passaram a ler mais após a adoção dos formatos digitais. O resultado deve ser interpretado como estimativa de comportamento declarado, e não como prova de que a tecnologia isoladamente produziu esse crescimento.",
+    "A expansão do acesso digital já integra iniciativas públicas, como o MEC Livros, biblioteca gratuita do Ministério da Educação. A convivência de soluções públicas e privadas torna especialmente importante distinguir objetivos educacionais de interesses comerciais e definir responsabilidades pela seleção das obras.",
+    "Para municípios distantes dos centros de distribuição de livros, a leitura digital pode reduzir barreiras de transporte. Ainda assim, a ausência de conexão adequada, dispositivos, recursos de acessibilidade e mediação qualificada pode limitar o alcance das plataformas.",
+    "Os efeitos da nova instituição deverão ser avaliados por projetos efetivamente executados, bibliodiversidade dos catálogos e resultados de acesso e formação leitora. A articulação anunciada não equivale, por enquanto, à implantação de uma nova política pública nacional."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "IDLD — manifesto, pilares e descrição institucional",
+      "url": "https://idld.org/"
+    },
+    {
+      "kind": "primary",
+      "label": "MEC Livros — apresentação institucional",
+      "url": "https://meclivros.mec.gov.br/institucional/sobre"
+    },
+    {
+      "kind": "complementary",
+      "label": "Veja São Paulo — anúncio do evento de lançamento",
+      "url": "https://vejasp.abril.com.br/cidades/unibes-cultural-recebe-lancamento-de-instituto-voltado-a-leitura-digital-no-dia-10/"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Reading_a_kindle_on_public_transit.jpg",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Reading_a_kindle_on_public_transit.jpg",
+    "credit": "Mia5793 — leitura em dispositivo eletrônico durante deslocamento, 16/03/2012; fotografia de arquivo sem alteração editorial",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  }
+}

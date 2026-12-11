@@ -1,0 +1,37 @@
+{
+  "reviewed": true,
+  "source": "https://www.publishnews.com.br/materias/2026/12/11/ano-da-ia-no-mercado-editorial-2026",
+  "title": "Inteligência artificial divide o mercado editorial entre novos negócios e disputas autorais",
+  "excerpt": "Retrospectiva do noticiário especializado contabiliza 3.619 textos sobre IA em 2026; acordos de distribuição e licenciamento expõem mudanças na cadeia do livro.",
+  "paragraphs": [
+    "Em 2026, a inteligência artificial consolidou sua presença no debate sobre a economia do livro. Um levantamento publicado nesta sexta-feira (11) pelo PublishNews, em parceria com o Publitik, identificou 3.619 textos sobre IA generativa em 50 veículos especializados, entre janeiro e 10 de dezembro.",
+    "Esse volume corresponde, segundo os responsáveis pela análise, a aproximadamente 8% do noticiário observado. O indicador mede a atenção da imprensa ao tema, não o percentual de editoras que adotam ferramentas de IA. Também não é uma medida direta do faturamento do setor.",
+    "Uma das mudanças comerciais verificáveis ocorreu em março, quando a Bookwire anunciou acordo com a ElevenLabs para disponibilizar, por meio de narração sintética, livros digitais de editoras que decidirem participar. O anúncio prevê conteúdo em vários idiomas, incluindo o português.",
+    "Na prática, a produção sonora automatizada pode alcançar títulos que nunca receberam versão em áudio. Entretanto, esse benefício potencial deve ser avaliado junto aos custos, aos contratos de autorização, à qualidade das vozes e às condições de trabalho dos narradores profissionais.",
+    "O licenciamento de acervos para sistemas de IA abre outra discussão: o valor econômico de obras protegidas não se confunde com a autorização para seu uso indiscriminado. A remuneração de autores e editoras e a possibilidade de recusa continuam relevantes em qualquer negociação.",
+    "A retrospectiva mostra, sobretudo, a convivência de oportunidades comerciais e conflitos de governança. Para 2027, o desafio será avaliar resultados concretos, em vez de tratar a simples incorporação de IA como garantia de inovação ou de melhoria da qualidade editorial."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Bookwire — anúncio oficial de parceria com ElevenLabs, março de 2026",
+      "url": "https://www.bookwire.com/company/newsroom/detail/elevenlabs-and-bookwire-sign-publishing-partnership/"
+    },
+    {
+      "kind": "primary",
+      "label": "Publitik — organização responsável pela coleta de dados da retrospectiva",
+      "url": "https://publitik.com/"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Man_in_a_checkered_shirt_enjoys_reading_a_book_while_wearing_headphones.jpg",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Man_in_a_checkered_shirt_enjoys_reading_a_book_while_wearing_headphones.jpg",
+    "credit": "Shixart1985 — leitor com livro e fones, 28/08/2025; fotografia de arquivo temática, sem alteração editorial",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  }
+}

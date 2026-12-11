@@ -1,0 +1,42 @@
+{
+  "reviewed": true,
+  "source": "https://www.publishnews.com.br/materias/2026/12/08/politicas-culturais",
+  "title": "Livro de Priscila Seixas examina a influência da mídia no debate sobre a Lei Rouanet",
+  "excerpt": "Obra será lançada em 15 de dezembro no Rio; pesquisadora discute como narrativas públicas interferem na compreensão do financiamento cultural.",
+  "paragraphs": [
+    "A pesquisadora e produtora cultural Priscila Seixas lançará em 15 de dezembro, no Rio de Janeiro, o livro Não somos corruptos: a Lei Rouanet e o poder da mídia. A publicação integra a programação Cultura que Transforma: Mulheres que Transformam, organizada pelo Instituto Burburinho Cultural.",
+    "A obra é apresentada como resultado de pesquisa de doutorado na Universidade Federal Fluminense e examina o papel da comunicação na construção das percepções sociais sobre o incentivo à cultura. O lançamento está marcado para as 17h, na Casa Brasil, com entrada gratuita, segundo a organização.",
+    "A Lei 8.313/1991 instituiu o Programa Nacional de Apoio à Cultura. Em seu mecanismo de incentivo fiscal, projetos passam por procedimentos de análise e podem buscar recursos de patrocinadores ou doadores que utilizam deduções tributárias dentro das condições legais.",
+    "Uma distinção central para o debate público é a diferença entre valor autorizado para captação e dinheiro efetivamente captado. A aprovação de uma proposta não significa que o proponente recebeu automaticamente o total solicitado. A execução envolve controles e prestação de contas, conforme o Ministério da Cultura.",
+    "A análise crítica das políticas culturais não se confunde com a circulação de informações falsas sobre seu funcionamento. É legítimo investigar critérios de seleção, distribuição regional e resultados, mas conclusões sobre irregularidades precisam estar amparadas em dados e documentos específicos.",
+    "O lançamento oferece ocasião para discutir o papel do jornalismo na fiscalização dessas políticas. A mediação responsável exige contextualizar indicadores, ouvir envolvidos e distinguir mecanismos legais, decisões administrativas e eventuais infrações comprovadas."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Instituto Burburinho Cultural — programação do lançamento",
+      "url": "https://www.sympla.com.br/evento/cultura-que-transforma-mulheres-que-transformam/3677960"
+    },
+    {
+      "kind": "primary",
+      "label": "Ministério da Cultura — funcionamento do incentivo cultural",
+      "url": "https://www.gov.br/cultura/pt-br/assuntos/noticias/entenda-o-funcionamento-da-lei-rouanet-e-o-incentivo-a-cultura-no-brasil"
+    },
+    {
+      "kind": "complementary",
+      "label": "Correio Petropolitano — contextualização da obra",
+      "url": "https://correiopetropolitano.com.br/2026/12/11/lei-rouanet-sem-mitos-livro-investiga-a-desinformacao-e-o-financiamento-a-cultura-no-brasil/"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Interior%2C_Biblioteca_Nacional_do_RJ.jpg",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Interior%2C_Biblioteca_Nacional_do_RJ.jpg",
+    "credit": "Fabiano Caruso — interior da Biblioteca Nacional, Rio de Janeiro, 16/07/2010; fotografia temática de arquivo, não representa o local do lançamento",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+  }
+}
