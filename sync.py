@@ -53,6 +53,15 @@ def require_unique_cover(post):
 
 def api(method,path,body=None):
     global _editorial_index
+    if method in ("POST","PATCH") and path.startswith("blog/v3/") and isinstance(body,dict):
+        from credits_format import normalize as normalize_credits
+        posts=[body["draftPost"]] if isinstance(body.get("draftPost"),dict) else []
+        posts += [row.get("draftPost",row) for row in body.get("draftPosts",[]) if isinstance(row,dict)]
+        for post in posts:
+            rich=post.get("richContent")
+            if isinstance(rich,dict) and isinstance(rich.get("nodes"),list):
+                # Callers retain this list for post-publication verification.
+                rich["nodes"][:]=normalize_credits(rich["nodes"])
     if method=="POST" and re.fullmatch(r"blog/v3/draft-posts/[^/]+/publish",path.rstrip("/")):
         pid=path.rstrip("/").split("/")[-2]
         draft=api("GET","blog/v3/draft-posts/"+pid)["draftPost"]

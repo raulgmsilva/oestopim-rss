@@ -1,6 +1,7 @@
 """Publish only explicitly reviewed authorial Wix drafts, with unique covers."""
 import os,json
 import sync as C
+from credits_format import normalize as normalize_credits
 MARK="Apuração editorial: pronto para publicação"
 
 def credit_blocks(nodes):
@@ -18,6 +19,7 @@ def reviewed_nodes(draft,live_ids):
     if str(draft.get("slug") or draft.get("seoSlug") or "").startswith("alepe-api-"):return None
     nodes=draft.get("richContent",{}).get("nodes",[])
     if not any(C.plain_node(n)==MARK for n in nodes):return None
+    nodes=normalize_credits(nodes)
     blocks=list(credit_blocks(nodes))
     text=[C.plain_node(n) for n in blocks]
     if (C.CREDITS_HEADING not in text or not C.original_source(blocks)

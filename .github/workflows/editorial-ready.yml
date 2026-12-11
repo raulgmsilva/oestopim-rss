@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - editorial_ready.py
+      - credits_format.py
+      - test_credits_format.py
       - test_editorial_ready.py
       - editorial-ready-refresh.txt
       - .github/workflows/editorial-ready.yml
@@ -24,7 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m unittest -v test_editorial_ready test_alepe_cover_guard
+      - run: python -m unittest -v test_credits_format test_editorial_ready test_alepe_cover_guard
       # Refresh every unknown archive image before the publication gate runs.
       # Missing historical fingerprints must never be ignored or bypassed.
       - run: python -u cover_guard.py

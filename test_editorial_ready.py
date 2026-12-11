@@ -26,10 +26,22 @@ class EditorialReadyTests(unittest.TestCase):
         nodes=R.reviewed_nodes(d,set())
         self.assertEqual(d,before)
         self.assertNotIn(R.MARK,[R.C.plain_node(n) for n in nodes])
-        self.assertTrue(any(n.get("type")=="TABLE" for n in nodes))
+        self.assertFalse(any(n.get("type")=="TABLE" for n in nodes))
+        self.assertTrue(any(R.C.plain_node(n).startswith("Imagem de capa: ") for n in nodes))
+        self.assertTrue(R.C.original_source(nodes).startswith("https://www.publishnews.com.br/"))
 
     def test_live_pending_edits_are_never_published(self):
         self.assertIsNone(R.reviewed_nodes(draft(),{"new"}))
+
+    def test_shared_gateway_normalizes_the_callers_verification_list(self):
+        d=draft(table=True)
+        nodes=d["richContent"]["nodes"]
+        with patch.object(R.C.w,"request") as request:
+            request.return_value.ok=True
+            request.return_value.json.return_value={}
+            R.C.api("PATCH","blog/v3/draft-posts/new",{"draftPost":d,"action":"UPDATE"})
+        self.assertFalse(any(n.get("type")=="TABLE" for n in nodes))
+        self.assertTrue(R.C.original_source(nodes).startswith("https://www.publishnews.com.br/"))
 
     def test_unreviewed_and_alepe_drafts_are_not_published(self):
         d=draft();d["richContent"]["nodes"].pop()
