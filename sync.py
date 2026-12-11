@@ -663,7 +663,7 @@ def extract(e,source,selector,include_cover=True):
             p=s.new_tag("p");p.string=summary["content"];body.append(p)
     if not body: raise ValueError("Corpo editorial não localizado com segurança")
     page=norm(s.get_text(" ",strip=True))
-    official_text={"Agência Brasil":"agenciabrasil.ebc.com.br","Radioagência Nacional":"agenciabrasil.ebc.com.br","Agência Senado":"www12.senado.leg.br","Agência Câmara":"www.camara.leg.br"}
+    official_text={"Agência Brasil":"agenciabrasil.ebc.com.br","Radioagência Nacional":"agenciabrasil.ebc.com.br","Agência Senado":"www12.senado.leg.br","Agência Câmara":"www.camara.leg.br","Agência Gov":"agenciagov.ebc.com.br"}
     permitted=official_text.get(source)==urlsplit(url).hostname
     if not permitted and not any(x in page for x in ["reproducao e gratuita desde que citada a fonte","reproducao autorizada","reproducao permitida desde que citada a fonte","reproducao das noticias e autorizada"]):
         raise ValueError("Autorização integral não confirmada")
@@ -672,6 +672,10 @@ def extract(e,source,selector,include_cover=True):
     if source=="Agência Câmara": author=re.sub(r"\s*[-–]\s*\d{2}/\d{2}/\d{4}.*$","",author).strip()
     if not author and needs_audio: author="Rádio Senado" if source=="Agência Senado" else source
     if not author and source=="Agência Senado" and "/videos/" in url: author="TV Senado"
+    # Publisher confirmed republication rights for official Agência Gov material.
+    # Do not invent a person's byline when the official page is unsigned.
+    if not author and source=="Agência Gov" and urlsplit(url).hostname==EDITORIAL_HOSTS.get(source):
+        author="Agência Gov (fonte institucional; autoria individual não informada)"
     if not author: raise ValueError("Autoria não localizada")
     if any(x in norm(author) for x in ["reuters","agence france presse","associated press","agencia efe","sputnik","afp","lusa","rtp","agencia lupa"]): raise ValueError("Texto de parceiro externo")
     if any(x in page for x in ["reproducao proibida","reproducao nao autorizada"]): raise ValueError("Restrição expressa de reprodução")
