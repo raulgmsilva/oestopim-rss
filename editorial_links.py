@@ -255,7 +255,8 @@ def style(url,decorations):
     return out
 def enrich(nodes,title,index,slug="",reference=""):
     from gazette_links import enrich as enrich_gazette
-    from legal_links import enrich_legal, document
+    from legal_links import enrich_legal, document, legal_mentions
+    from gazette_links import mentions as gazette_mentions
     nodes,gazette_count=enrich_gazette(nodes,title,slug,reference)
     nodes,legal_count,unresolved=enrich_legal(nodes,title,slug)
     legal_count+=gazette_count
@@ -280,6 +281,12 @@ def enrich(nodes,title,index,slug="",reference=""):
                 editorial={"LINK","BOLD","COLOR","UNDERLINE"}.issubset(types) and any(d.get("type")=="COLOR" and d.get("colorData",{}).get("foreground","").lower()==RED for d in dec)
                 if editorial and s.strip():
                     if any(d.get("type")=="LINK" and d.get("linkData",{}).get("link",{}).get("target")=="BLANK" and document(d.get("linkData",{}).get("link",{}).get("url","")) for d in dec):return [copy.deepcopy(n)]
+                    if legal_mentions(s) or gazette_mentions(s,s):
+                        # Unresolved legal references must never be replaced with AI links.
+                        q=copy.deepcopy(n)
+                        q["textData"]["decorations"]=[d for d in dec if d.get("type")!="LINK"]
+                        added+=1
+                        return [q]
                     q=copy.deepcopy(n)
                     for d in q["textData"]["decorations"]:
                         if d.get("type")=="LINK":
@@ -289,7 +296,8 @@ def enrich(nodes,title,index,slug="",reference=""):
                                 link.update(url=target,target="SELF");added+=1
                     return [q]
                 return [copy.deepcopy(n)]
-            hits=list(rx.finditer(s))
+            protected=[(a,b) for a,b,*_ in legal_mentions(s)+gazette_mentions(s,s)]
+            hits=[m for m in rx.finditer(s) if not any(a<m.end() and b>m.start() for a,b in protected)]
             if not hits:return [copy.deepcopy(n)]
             result=[];pos=0
             def chunk(value,decor):
