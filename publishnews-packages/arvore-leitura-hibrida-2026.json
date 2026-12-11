@@ -1,0 +1,36 @@
+{
+  "reviewed": true,
+  "source": "https://www.publishnews.com.br/materias/2026/12/08/arvore-livro-fisico",
+  "title": "Árvore investe em livros impressos e amplia programa de leitura híbrida nas escolas",
+  "excerpt": "Empresa de leitura digital informa ter destinado cerca de R$ 2,4 milhões à compra de exemplares; números são atribuídos à própria companhia.",
+  "paragraphs": [
+    "A Árvore, empresa brasileira que atua com leitura e escrita nas escolas, passou a oferecer uma modalidade de formação leitora que combina livros impressos e recursos digitais. A mudança amplia o campo de atuação de uma plataforma associada à circulação de obras em ambiente eletrônico.",
+    "Segundo informações empresariais reproduzidas pela imprensa especializada, a companhia adquiriu mais de 150 mil exemplares de 16 editoras desde setembro de 2026, em investimento de aproximadamente R$ 2,4 milhões. Os números são da própria Árvore e não foram auditados de maneira independente nesta reportagem.",
+    "O programa reúne obras físicas, materiais de acompanhamento e recursos da plataforma. A página institucional apresenta a modalidade híbrida como uma combinação de curadoria, atividades de leitura, orientação aos educadores e ferramentas digitais.",
+    "A complementaridade entre papel e tela constitui uma possibilidade pedagógica, mas seus resultados não podem ser deduzidos apenas do investimento ou do número de exemplares comprados. A formação do leitor envolve mediação, escolha de obras adequadas, tempo destinado à leitura e condições de acesso.",
+    "A divulgação não esclarece o custo de adesão para cada instituição, a distribuição entre escolas públicas e particulares nem a relação completa dos títulos adquiridos. Esses aspectos são relevantes para avaliar o alcance da iniciativa e suas consequências para o mercado editorial e para o acesso à literatura."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Árvore — descrição oficial da leitura híbrida",
+      "url": "https://www.arvore.com.br/"
+    },
+    {
+      "kind": "complementary",
+      "label": "Ler Livros — valores, quantidades e lacunas do comunicado empresarial",
+      "url": "https://lerlivros.com.br/noticias/arvore-livros-impressos-escolas"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Biblioteca_Publica_Arthur_Vianna.jpg",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Biblioteca_Publica_Arthur_Vianna.jpg",
+    "credit": "Meibe Mascarenhas (M mascarenhas) — Biblioteca Pública Arthur Vianna, Pará; fotografia de arquivo, não representa escolas atendidas pela Árvore",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Biblioteca_Publica_Arthur_Vianna.jpg"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "reviewed": true,
+  "source": "https://www.publishnews.com.br/materias/2026/12/09/50-poetas-antologia",
+  "title": "Cinquenta poetas revisitam Alucinação em antologia dedicada a Belchior",
+  "excerpt": "Livro da Quelônio chega a São Paulo em 18 de dezembro, no ano dos 50 anos do álbum e dos 80 anos de nascimento do compositor.",
+  "paragraphs": [
+    "A poesia ganha novo ponto de encontro com a música brasileira na antologia Alucinação Belchior — 50 poetas, 50 poemas, 50 anos, publicada pela editora Quelônio. Após apresentação em Fortaleza, a obra tem lançamento anunciado para 18 de dezembro, às 18h30, na Livraria Espelho, em São Paulo.",
+    "Organizada por Alexandre Barbalho e Paulo Fraga-Queiroz, a coletânea parte das canções do artista cearense para estabelecer diálogos com diferentes gerações de poetas. O projeto coincide com o cinquentenário do disco Alucinação, de 1976, e com os 80 anos que Belchior completaria em outubro de 2026.",
+    "A organização do volume evoca a estrutura dos discos de vinil: uma parte concentra textos em diálogo com o álbum; a outra desloca o olhar para a figura do compositor e sua produção. O recurso permite que os poemas sejam lidos como criações autônomas, sem reduzi-los a explicações das letras das canções.",
+    "Além dos poemas, o livro incorpora contribuições em prosa e artes visuais. A publicação evidencia como a circulação de uma obra musical pode gerar novas leituras em linguagens distintas, e como a memória cultural se transforma à medida que outros autores reinterpretam um repertório.",
+    "A permanência de Belchior no debate cultural também convida a examinar os conflitos entre juventude, deslocamento e expectativas sociais presentes em suas composições. O valor da homenagem reside menos na repetição do discurso do cantor do que na possibilidade de novas vozes responderem às perguntas abertas por sua obra."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Quelônio — catálogo oficial",
+      "url": "https://www.quelonio.com.br/livrosquelonio"
+    },
+    {
+      "kind": "complementary",
+      "label": "O Povo — lançamento e estrutura da antologia",
+      "url": "https://mais.opovo.com.br/jornal/vidaearte/2026/10/24/antologia-celebra-80-anos-de-belchior-e-os-50-do-album-alucinacao.html"
+    },
+    {
+      "kind": "complementary",
+      "label": "TV7 — lançamento em São Paulo",
+      "url": "https://tv7.com.br/cultura/livro-em-homenagem-a-belchior-tem-lancamento-em-sao-paulo-em-dezembro/"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Belchior.jpg",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Belchior.jpg",
+    "credit": "Eliane Kobayakawa — Belchior em 21/05/2006; fotografia de arquivo sem alteração editorial",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  }
+}
