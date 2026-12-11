@@ -1,9 +1,14 @@
 name: Hiperlinks jurídicos — revisão em lotes de 1000
 on:
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
   push:
     paths:
       - .github/workflows/legal-links-backfill.yml
+      - legal_links.py
+      - gazette_links.py
+      - legal_links_backfill.py
 permissions:
   contents: read
 concurrency:
@@ -20,7 +25,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m py_compile legal_links.py legal_links_backfill.py editorial_links.py
-      - run: python -m unittest -v test_legal_links test_editorial_links
+      - run: python -m unittest -v test_legal_links test_gazette_links test_editorial_links
       - run: python -u legal_links_backfill.py
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
