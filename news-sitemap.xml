@@ -1,6 +1,1359 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-9fc617f9651b088ccdc1</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-12T00:30:02.589000+00:00</news:publication_date>
+      <news:title>Cepe oferece cinco prêmios de R$ 20 mil para originais literários; inscrições vão até janeiro</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-preco-capa-ranking-livros-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-12T00:00:10.352000+00:00</news:publication_date>
+      <news:title>Preço de capa e trajetória nos rankings ajudam a interpretar o mercado de livros</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-premio-sesc-livros-vencedores-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T23:30:03.784000+00:00</news:publication_date>
+      <news:title>Prêmio Sesc lança três novos autores após recorde de inscrições em 2026</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-italia-direitos-traducao-recorde-2025</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T23:00:09.803000+00:00</news:publication_date>
+      <news:title>Itália bate recorde de exportação de direitos literários; editoras menores respondem por 42% dos contratos</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-amazon-kindle-india-goodreads-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T22:30:03.867000+00:00</news:publication_date>
+      <news:title>Amazon restringe mercado de e-books na Índia e confirma cortes no Goodreads</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ministro-alexandre-padilha-inaugura-centro-de-diagn%C3%B3stico-por-imagem-e-anuncia-hemodin%C3%A2mica-15c61adf</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T22:00:11.383000+00:00</news:publication_date>
+      <news:title>Ministro Alexandre Padilha inaugura centro de diagnóstico por imagem e anuncia hemodinâmica no Recife</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ind%C3%BAstria-de-pernambuco-lidera-alta-acumulada-de-81-no-ano-mas-tombo-de-143-em-outubro-acen-b272cc74</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T21:48:03.180000+00:00</news:publication_date>
+      <news:title>Indústria de Pernambuco lidera alta acumulada de 8,1% no ano, mas tombo de 14,3% em outubro acende alerta</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pmpe-pro%C3%ADbe-policiais-de-expor-opera%C3%A7%C3%B5es-abordagens-e-fardamento-em-redes-sociais-pessoais</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T21:30:03.026000+00:00</news:publication_date>
+      <news:title>PMPE proíbe policiais de expor operações, abordagens e fardamento em redes sociais pessoais</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/levantamento-revela-que-pernambuco-faz-quase-quatro-vezes-mais-patrulhamentos-do-que-opera%C3%A7-4a16cb6a</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T21:20:02.659000+00:00</news:publication_date>
+      <news:title>Levantamento revela que Pernambuco faz quase quatro vezes mais patrulhamentos do que operações policiais</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/levantamento-revela-que-pernambuco-faz-quase-quatro-vezes-mais-patrulhamentos-do-que-opera%C3%A7%C3%B5es-polic</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T21:15:03.436000+00:00</news:publication_date>
+      <news:title>Levantamento revela que Pernambuco faz quase quatro vezes mais patrulhamentos do que operações policiais</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-spotify-audiobooks-catalogo-ilimitado-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T21:15:02.337000+00:00</news:publication_date>
+      <news:title>Spotify amplia escuta de audiolivros, mas acesso ilimitado vale apenas para catálogo selecionado</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/neoenergia-anuncia-r-150-milh%C3%B5es-contra-efeitos-do-el-ni%C3%B1o-e-concentra-obras-no-agreste-a2dfe9c8</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T21:05:02.899000+00:00</news:publication_date>
+      <news:title>Neoenergia anuncia R$ 150 milhões contra efeitos do El Niño e concentra obras no Agreste</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/helder-de-viana-%C3%A9-eleito-por-unanimidade-presidente-da-c%C3%A2mara-municipal-de-santa-terezinha-7b9ead30</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:50:02.491000+00:00</news:publication_date>
+      <news:title>Helder de Viana é eleito por unanimidade presidente da Câmara Municipal de Santa Terezinha</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/grafica-custodia-vence-ata-materiais-pedagogicos-sao-bento-una</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:48:01.662000+00:00</news:publication_date>
+      <news:title>Gráfica sediada em Custódia vence ata de registro de preços para materiais pedagógicos em São Bento do Una</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/helder-de-viana-%C3%A9-eleito-por-unanimidade-presidente-da-c%C3%A2mara-municipal-de-santa-terezinha</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:45:02.159000+00:00</news:publication_date>
+      <news:title>Helder de Viana é eleito por unanimidade presidente da Câmara Municipal de Santa Terezinha</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/custodia-inapta-eleicao-cimpajeu-faltas-debitos-samu-sim</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:31:01.891000+00:00</news:publication_date>
+      <news:title>Custódia perde direito a voto no CIMPAJEÚ por faltas consecutivas, justificativa sem prova e débitos no SAMU e SIM</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/itapetim-encerra-projeto-biblioteca-legal-ap%C3%B3s-sete-meses-e-quita-segunda-parcela-do-13%C2%BA-sal%C3%A1rio</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:30:03.289000+00:00</news:publication_date>
+      <news:title>Itapetim encerra Projeto Biblioteca Legal após sete meses e quita segunda parcela do 13º salário</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/empres%C3%A1rio-de-metalurgia-e-fruticultura-%C3%A9-assassinado-a-tiros-em-petrolina</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:15:03.258000+00:00</news:publication_date>
+      <news:title>Empresário de metalurgia e fruticultura é assassinado a tiros em Petrolina</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alagoinha-reforma-escola-roque-geraldo-desagio-25-por-cento</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:14:01.976000+00:00</news:publication_date>
+      <news:title>Reforma e ampliação de escola rural em Alagoinha fecha em R$ 430,8 mil com deságio de 25% na concorrência</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/cal%C3%A7ada-da-fama-do-forr%C3%B3-homenageia-maestro-zui-n%C3%A1dia-maia-quinteto-violado-e-gilvan-neves-em-caruar</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T20:00:10.007000+00:00</news:publication_date>
+      <news:title>Calçada da Fama do Forró homenageia Maestro Zui, Nádia Maia, Quinteto Violado e Gilvan Neves em Caruaru</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alagoinha-publica-atraso-cache-200-mil-luan-forro-estilizado</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:57:02.157000+00:00</news:publication_date>
+      <news:title>Alagoinha publica com um mês de atraso cachê de R$ 200 mil para Luan e Forró Estilizado nas festas de fim de ano</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/com%C3%A9rcio-de-caruaru-projeta-alta-de-4-nas-vendas-de-natal-em-2026-sob-teste-da-nova-rotina-89cb938f</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:50:02.754000+00:00</news:publication_date>
+      <news:title>Comércio de Caruaru projeta alta de 4% nas vendas de Natal em 2026 sob teste da nova rotina de horários</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ibimirim-cessao-cinco-servidores-itaiba-encargo-iprevi-2027</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:40:05.313000+00:00</news:publication_date>
+      <news:title>Ibimirim recebe cinco servidores cedidos por Itaíba para 2027 com encargo previdenciário de 50,64%</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/opera%C3%A7%C3%A3o-agreste-legal-apreende-23-toneladas-de-mercadorias-falsificadas-e-sem-imposto-em-caruaru</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:30:02.440000+00:00</news:publication_date>
+      <news:title>Operação Agreste Legal apreende 2,3 toneladas de mercadorias falsificadas e sem imposto em Caruaru</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ibimirim-cria-secretaria-cultura-leis-1008-1011-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:23:02.382000+00:00</news:publication_date>
+      <news:title>Ibimirim cria Secretaria de Cultura e reestrutura Desenvolvimento Econômico sob alerta da Lei de Responsabilidade Fiscal</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/c%C3%A2mara-de-caruaru-aprova-estatuto-que-regulamenta-guarda-municipal-armada-e-adia-prazo-do-c-e07010fd</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:20:02.323000+00:00</news:publication_date>
+      <news:title>Câmara de Caruaru aprova Estatuto que regulamenta Guarda Municipal armada e adia prazo do Colégio da PM</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ibimirim-lei-1010-2026-plano-municipal-primeira-infancia</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:06:02.042000+00:00</news:publication_date>
+      <news:title>Sancionado em 2026, Plano da Primeira Infância de Ibimirim tem vigência retroativa a 2022 e regra para transição</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/garanhuns-abre-licita%C3%A7%C3%A3o-de-r-202-milh%C3%B5es-para-perfurar-31-po%C3%A7os-tubulares-na-zona-rural-a2d30b9a</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T19:05:02.140000+00:00</news:publication_date>
+      <news:title>Garanhuns abre licitação de R$ 2,02 milhões para perfurar 31 poços tubulares na zona rural</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/garanhuns-troca-sistema-tribut%C3%A1rio-para-se-adaptar-ao-ibs-e-anuncia-pausa-nos-servi%C3%A7os-fisc-cc16a579</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T18:50:02.321000+00:00</news:publication_date>
+      <news:title>Garanhuns troca sistema tributário para se adaptar ao IBS e anuncia pausa nos serviços fiscais em janeiro</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ibimirim-refis-lei-1009-2026-desconto-juros-multas</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T18:49:01.565000+00:00</news:publication_date>
+      <news:title>Ibimirim sanciona REFIS com perdão total de juros e multas à vista e prazo até 31 de dezembro</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/salgueiro-reinaugura-pra%C3%A7a-ceu-das-artes-e-lan%C3%A7a-reforma-de-r-3277-mil-na-ubs-da-cohab-42fe993a</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T18:35:02.438000+00:00</news:publication_date>
+      <news:title>Salgueiro reinaugura Praça CEU das Artes e lança reforma de R$ 327,7 mil na UBS da Cohab</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ibimirim-pregoes-2-12-milhoes-pneus-saude-vespera-recesso</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T18:32:01.961000+00:00</news:publication_date>
+      <news:title>Pregões de R$ 2,12 milhões para pneus e equipamentos de saúde têm disputa marcada para a véspera do ponto facultativo em Ibimirim</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/prefeitura-de-serra-talhada-entrega-pavimenta%C3%A7%C3%A3o-de-sete-ruas-no-ipsep-em-obra-de-r-1-milh%C3%A3-e4270c24</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T18:20:02.834000+00:00</news:publication_date>
+      <news:title>Prefeitura de Serra Talhada entrega pavimentação de sete ruas no IPSEP em obra de R$ 1 milhão</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/venturosa-funerarias-113-mil-semana-santa-publicacao-tardia</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T18:15:02.448000+00:00</news:publication_date>
+      <news:title>Assistência Social de Venturosa registra R$ 113,2 mil em funerárias e publica compra da Semana Santa nove meses depois</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/prefeitura-de-sanhar%C3%B3-anuncia-entrega-de-novos-equipamentos-para-unidades-b%C3%A1sicas-de-sa%C3%BAde-2ccf67dd</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T18:05:03.044000+00:00</news:publication_date>
+      <news:title>Prefeitura de Sanharó anuncia entrega de novos equipamentos para Unidades Básicas de Saúde</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/com-outorga-de-r-50-mil-na-b3-liquiport-fecha-contrato-de-r-766-milh%C3%B5es-para-erguer-terminal-de-gr%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:58:02.055000+00:00</news:publication_date>
+      <news:title>Com outorga de R$ 50 mil na B3, LiquiPort fecha contrato de R$ 76,6 milhões para erguer terminal de grãos no Porto do Recife</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/tarcisio-do-acordeon-500-mil-festival-queijo-venturosa</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:58:01.694000+00:00</news:publication_date>
+      <news:title>Show de Tarcísio do Acordeon custou R$ 500 mil em Venturosa, em pacote de R$ 709 mil com eventos e cachês</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/saude-hapvida-unimed-fila-cancer-sus-contratos-fundacoes-mppe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:50:02.783000+00:00</news:publication_date>
+      <news:title>Saúde sob pressão no MPPE mira Hapvida, Unimed e fila de câncer no SUS; órgão assina contratos e aprova atas do IMIP e Fundação Nilo Coelho</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/relator-do-tce-pe-mant%C3%A9m-show-de-r-700-mil-de-p%C3%A9ricles-em-pesqueira-mas-exige-garantia-para-bfbce65b</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:50:02.187000+00:00</news:publication_date>
+      <news:title>Relator do TCE-PE mantém show de R$ 700 mil de Péricles em Pesqueira, mas exige garantia para pagamento antecipado</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/saude-arcoverde-contrata-mei-agua-potavel-bombonas-crise-abastecimento</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:45:02.309000+00:00</news:publication_date>
+      <news:title>Após promessa de fim do rodízio e estreia conturbada da Aqua Pernambuco, Saúde de Arcoverde contrata MEI para água em bombonas</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/educacao-venturosa-1-43-milhao-didaticos-mobiliario-pnae</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:41:02.399000+00:00</news:publication_date>
+      <news:title>Educação de Venturosa movimenta R$ 1,43 milhão com compra de R$ 424 mil em didáticos no fim do ano letivo</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/festa-do-maxixe-turismo-em-bom-jardim-sa%C3%ADda-segura-em-eventos-e-deslize-de-datas-em-edital-da-apac</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:40:02.288000+00:00</news:publication_date>
+      <news:title>Festa do Maxixe, turismo em Bom Jardim, saída segura em eventos e deslize de datas em edital da APAC</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/fornecedora-automotiva-marelli-corta-capital-social-em-r-1422-milh%C3%B5es-em-goiana-para-quitar-empr%C3%A9sti</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:36:02.063000+00:00</news:publication_date>
+      <news:title>Fornecedora automotiva Marelli corta capital social em R$ 142,2 milhões em Goiana para quitar empréstimo com a própria controladora</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/justi%C3%A7a-federal-barra-novas-obras-irregulares-de-tanques-de-til%C3%A1pia-dentro-do-parque-nacional-do-cat</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:35:02.964000+00:00</news:publication_date>
+      <news:title>Justiça Federal barra novas obras irregulares de tanques de tilápia dentro do Parque Nacional do Catimbau</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/inclusao-escolar-climatizacao-merenda-recife-jaboatao-mppe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:30:04.335000+00:00</news:publication_date>
+      <news:title>Inclusão escolar, falta de ar-condicionado e merenda estadual entram na mira do MPPE no Recife e em Jaboatão</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/venturosa-combustivel-1-milhao-71-dias-frota-estradas</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:24:02.181000+00:00</news:publication_date>
+      <news:title>Venturosa registra R$ 1,02 milhão em combustível para 71 dias e soma R$ 1,60 milhão em frota e estradas rurais</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/zeca-cavalcanti-se-re%C3%BAne-com-lideran%C3%A7as-da-copama-e-anuncia-volta-do-programa-de-escuta-pop-015af0ee</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:20:02.466000+00:00</news:publication_date>
+      <news:title>Zeca Cavalcanti se reúne com lideranças da COPAMA e anuncia volta do programa de escuta popular em Arcoverde para 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/inaj%C3%A1-vira-capital-da-melancia-e-dormentes-consolida-t%C3%ADtulo-estadual-do-ovino-bergan%C3%AAs</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:20:01.971000+00:00</news:publication_date>
+      <news:title>Inajá vira Capital da Melancia e Dormentes consolida título estadual do ovino Berganês</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/hospital-em%C3%ADlia-c%C3%A2mara-estoura-metas-em-at%C3%A9-233-mas-fecha-2025-no-vermelho-com-r-446-milh%C3%B5es-a-receb</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:14:02.048000+00:00</news:publication_date>
+      <news:title>Hospital Emília Câmara estoura metas em até 233%, mas fecha 2025 no vermelho com R$ 4,46 milhões a receber do Estado</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/olinda-ultimato-45-dias-forum-municipal-educacao-mppe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:10:02.123000+00:00</news:publication_date>
+      <news:title>Olinda recebe ultimato de 45 dias para instalar Fórum Municipal de Educação sob risco de ação por improbidade</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/obras-5-44-milhoes-venturosa-construtora-inhumas-pavimentacao</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:07:02.129000+00:00</news:publication_date>
+      <news:title>Obras de R$ 5,44 milhões em Venturosa concentram R$ 2,57 milhões em única construtora e entregam pavimentação a empresa de transporte escolar</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alepe-pauta-pol%C3%ADtica-contra-a-febre-oropouche-e-aprova-odontologia-hospitalar-em-comiss%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T17:00:56.030000+00:00</news:publication_date>
+      <news:title>Alepe pauta política contra a Febre Oropouche e aprova Odontologia Hospitalar em comissão</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/aditivo-de-25-eleva-contrato-de-m%C3%B3veis-escolares-para-r-9277-milh%C3%B5es-na-educa%C3%A7%C3%A3o-que-tamb%C3%A9m-renova-v</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:52:02.116000+00:00</news:publication_date>
+      <news:title>Aditivo de 25% eleva contrato de móveis escolares para R$ 92,77 milhões na Educação, que também renova vigilância em recuperação judicial</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/venturosa-publica-10-milhoes-contratos-atraso-modalidade-oculta</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:50:02.778000+00:00</news:publication_date>
+      <news:title>Prefeitura de Venturosa publica R$ 10,42 milhões em contratos com até dez meses de atraso e oculta modalidades</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/falhas-rede-protecao-infantil-recife-araripina-litoral-sul-mppe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:50:01.968000+00:00</news:publication_date>
+      <news:title>Falhas na rede de proteção infantil atingem Conselho Tutelar no Recife, órfãos em Araripina e investigação no Litoral Sul</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/merenda-escolar-de-pernambuco-pode-priorizar-mel-de-apicultores-e-agricultura-familiar</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:40:02.136000+00:00</news:publication_date>
+      <news:title>Merenda escolar de Pernambuco pode priorizar mel de apicultores e agricultura familiar</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pesqueira-pregao-128-mil-fogos-artificio-erro-data</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:33:02.701000+00:00</news:publication_date>
+      <news:title>Prefeitura de Pesqueira abre pregão de R$ 128,1 mil para fogos de artifício com erro de data no aviso oficial</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/mppe-agressao-idoso-alzheimer-belmonte-resgate-emergencial-surubim</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:30:03.861000+00:00</news:publication_date>
+      <news:title>MPPE apura agressão a idoso com Alzheimer em abrigo de Belmonte e determina resgate em 24 horas em Surubim</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/sa%C3%BAde-aprova-mais-verba-para-itapetim-e-mirandiba-e-cria-centro-de-vacinas-especiais-para-20-cidades</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:30:02.582000+00:00</news:publication_date>
+      <news:title>Saúde aprova mais verba para Itapetim e Mirandiba e cria centro de vacinas especiais para 20 cidades da Mata Norte</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/projeto-que-pro%C3%ADbe-ve%C3%ADculos-de-tra%C3%A7%C3%A3o-animal-na-orla-mar%C3%ADtima-vai-%C3%A0-discuss%C3%A3o-na-alepe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:20:02.909000+00:00</news:publication_date>
+      <news:title>Projeto que proíbe veículos de tração animal na orla marítima vai à discussão na Alepe</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ata-sertania-2020-quinto-aditivo-videomonitoramento-garanhuns</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:16:01.484000+00:00</news:publication_date>
+      <news:title>Ata de Sertânia de 2020 segue rendendo aditivos em Garanhuns e chega ao 5º termo de prorrogação para 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/cultivo-cana-invade-rvs-mata-engenho-tapacura-sao-lourenco</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:10:03.762000+00:00</news:publication_date>
+      <news:title>Cultivo de cana-de-açúcar invade Refúgio da Vida Silvestre Mata do Engenho Tapacurá e leva MPPE a convocar seis proprietários</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/arpe-aprova-expans%C3%A3o-da-rede-de-g%C3%A1s-natural-da-coperg%C3%A1s-no-polo-gesseiro-do-araripe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:08:02.251000+00:00</news:publication_date>
+      <news:title>Arpe aprova expansão da rede de gás natural da Copergás no Polo Gesseiro do Araripe</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/retificacao-contrato-433-saude-arcoverde-corte-17-porcento-falha-revisao</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:05:04.043000+00:00</news:publication_date>
+      <news:title>Retificação no Contrato 433.2026 da Saúde repete corte de 17,65% e expõe falha de revisão na gestão contratual de Arcoverde</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/projetos-na-alepe-miram-ataques-de-c%C3%A3es-errantes-a-rebanhos-de-ovinos-e-caprinos-no-interior</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T16:00:11.142000+00:00</news:publication_date>
+      <news:title>Projetos na Alepe miram ataques de cães errantes a rebanhos de ovinos e caprinos no interior</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/sertania-inapta-eleicao-cimpajeu-faltas-debitos-samu</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:59:01.618000+00:00</news:publication_date>
+      <news:title>Sertânia fica fora da votação do CIMPAJEÚ por faltas a plenárias e acumula débitos do SAMU e de rateio</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/prefeitura-paulista-ameaca-penal-sentenca-parque-mata-do-frio</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:50:03.356000+00:00</news:publication_date>
+      <news:title>Prefeitura de Paulista sofre ameaça penal por descumprir sentença judicial do Parque Natural da Mata do Frio</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/estado-repassa-terrenos-em-escada-e-igarassu-%C3%A0-cehab-para-conjuntos-do-minha-casa-minha-vida-entidad</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:46:01.408000+00:00</news:publication_date>
+      <news:title>Estado repassa terrenos em Escada e Igarassu à Cehab para conjuntos do Minha Casa Minha Vida Entidades</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/portaria-117-2026-composicao-cacs-fundeb-pedra</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:42:02.100000+00:00</news:publication_date>
+      <news:title>Portaria nº 117/2026 define nova composição do conselho que fiscaliza recursos do FUNDEB em Pedra</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alepe-avan%C3%A7a-em-castra%C3%A7%C3%A3o-p%C3%BAblica-para-c%C3%A3es-e-gatos-de-rua-e-pol%C3%ADtica-de-valoriza%C3%A7%C3%A3o-de-protetores</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:40:02.484000+00:00</news:publication_date>
+      <news:title>Alepe avança em castração pública para cães e gatos de rua e política de valorização de protetores</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/degradacao-restinga-praia-coqueiral-silencio-cprh-mppe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:30:03.184000+00:00</news:publication_date>
+      <news:title>Degradação de restinga na Praia do Coqueiral expõe silêncio de cinco meses da CPRH e leva MPPE a dar ultimato</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pedra-dispensa-eletronica-seguro-transporte-escolar-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:25:03.006000+00:00</news:publication_date>
+      <news:title>Prefeitura de Pedra abre dispensa eletrônica de até R$ 33,7 mil para seguro de ônibus do transporte escolar</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/vit%C3%B3ria-de-santo-ant%C3%A3o-doa-terreno-de-132-mil-metros-quadrados-ao-estado-para-erguer-iml-pol%C3%ADcia-cie</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:24:01.423000+00:00</news:publication_date>
+      <news:title>Vitória de Santo Antão doa terreno de 13,2 mil metros quadrados ao Estado para erguer IML, Polícia Científica e Dinter</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/substitutivo-na-alepe-tipifica-agress%C3%A3o-a-animal-dom%C3%A9stico-como-viol%C3%AAncia-dom%C3%A9stica-contra-a-mulher</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:20:01.985000+00:00</news:publication_date>
+      <news:title>Substitutivo na Alepe tipifica agressão a animal doméstico como violência doméstica contra a mulher</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/impasse-eleicao-mesa-diretora-sao-jose-da-coroa-grande-mppe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:10:03.361000+00:00</news:publication_date>
+      <news:title>Impasse na eleição da Mesa Diretora da Câmara de São José da Coroa Grande leva MPPE a cobrar edital em 5 dias</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pedra-caixas-dagua-beneficio-eventual-diferenca-preco</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:08:02.863000+00:00</news:publication_date>
+      <news:title>Compra de 500 caixas d'água para benefício eventual soma R$ 138,5 mil com diferença de 25% pelo mesmo volume</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/governo-aciona-exce%C3%A7%C3%A3o-da-lei-eleitoral-para-contratar-16-tempor%C3%A1rios-e-evitar-colapso-na-uti-pedi%C3%A1t</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:02:02.949000+00:00</news:publication_date>
+      <news:title>Governo aciona exceção da Lei Eleitoral para contratar 16 temporários e evitar colapso na UTI pediátrica do PROCAPE</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alepe-abre-debate-sobre-log%C3%ADstica-reversa-e-reciclagem-obrigat%C3%B3ria-de-baterias-de-ve%C3%ADculos-el%C3%A9tricos</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T15:00:12.677000+00:00</news:publication_date>
+      <news:title>Alepe abre debate sobre logística reversa e reciclagem obrigatória de baterias de veículos elétricos</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pedra-registra-174-mil-urnas-funerarias-infantis-natimortos</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:51:02.325000+00:00</news:publication_date>
+      <news:title>Assistência Social registra R$ 174,1 mil em urnas funerárias, com 110 caixões infantis e de natimortos para um ano</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/santa-maria-da-boa-vista-ultimato-mppe-ccz-br-428-proibicao-exterminio</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:50:03.248000+00:00</news:publication_date>
+      <news:title>Sem controle de zoonoses e com acidentes na BR-428, Santa Maria da Boa Vista recebe ultimato para criar CCZ e proibir extermínio</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/saude-arcoverde-corta-27-mil-ata-registro-preco-errata-sem-objeto</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:45:02.510000+00:00</news:publication_date>
+      <news:title>Saúde de Arcoverde corta R$ 27,6 mil em Ata de Registro de Preço por errata telegráfica e esconde objeto e fornecedor</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/recarga-de-carros-el%C3%A9tricos-em-condom%C3%ADnios-e-seguran%C3%A7a-contra-inc%C3%AAndio-avan%C3%A7am-em-duas-comiss%C3%B5es</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:40:03.358000+00:00</news:publication_date>
+      <news:title>Recarga de carros elétricos em condomínios e segurança contra incêndio avançam em duas comissões</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-sanciona-pacote-de-isen%C3%A7%C3%B5es-fiscais-para-a-fifa-e-fornecedores-da-copa-feminina-2027-sem-</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:40:02.584000+00:00</news:publication_date>
+      <news:title>Pernambuco sanciona pacote de isenções fiscais para a FIFA e fornecedores da Copa Feminina 2027 sem detalhar impacto na arrecadação</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/terceira-cozinha-comunitaria-pedra-pregoes-189-mil</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:34:02.469000+00:00</news:publication_date>
+      <news:title>Implantação da 3ª Cozinha Comunitária em Pedra soma R$ 189,6 mil em dois pregões em sequência</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/bastidores-mppe-ferias-em-dinheiro-diarias-residencia-fora-comarca</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:30:02.615000+00:00</news:publication_date>
+      <news:title>Bastidores do MPPE: férias convertidas em dinheiro para 8 membros, diárias de R$ 1.195 e fila para morar fora da comarca</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/projeto-na-alepe-cria-alerta-precoce-comunit%C3%A1rio-em-morros-e-barreiras-com-foco-em-infraestrutura-ve</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:20:02.575000+00:00</news:publication_date>
+      <news:title>Projeto na Alepe cria alerta precoce comunitário em morros e barreiras com foco em infraestrutura verde</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/estado-garante-por-10-anos-im%C3%B3vel-no-centro-de-arcoverde-para-unidade-regional-da-jucepe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:18:02.441000+00:00</news:publication_date>
+      <news:title>Estado garante por 10 anos imóvel no Centro de Arcoverde para Unidade Regional da Jucepe</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pocos-tubulares-pedra-aditivo-contrato-1-66-milhao</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:17:01.802000+00:00</news:publication_date>
+      <news:title>Contrato de poços tubulares em Pedra chega a R$ 1,66 milhão após aditivo de 15,48% e prorrogação de 180 dias</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/portugal-aposta-no-humor-para-transformar-livros-em-presentes-de-natal</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:10:53.571000+00:00</news:publication_date>
+      <news:title>Portugal aposta no humor para transformar livros em presentes de Natal</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/projeto-no-senado-quer-transformar-financiamento-do-livro-did%C3%A1tico-em-obriga%C3%A7%C3%A3o-permanente-da-uni%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:10:52.586000+00:00</news:publication_date>
+      <news:title>Projeto no Senado quer transformar financiamento do livro didático em obrigação permanente da União</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pauta-mppe-interior-nepotismo-alugueis-contratos-verba-camara</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:10:03.089000+00:00</news:publication_date>
+      <news:title>Do Sertão à Mata Sul, pauta do MPPE concentra suspeitas de nepotismo em aluguéis, contratos com cunhado e verba sem prestação de contas</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alepe-revoga-licita%C3%A7%C3%A3o-de-impress%C3%A3o-corporativa-e-corta-708-em-contrato-com-o-ecad-ap%C3%B3s-censo-2022</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:00:34.947000+00:00</news:publication_date>
+      <news:title>Alepe revoga licitação de impressão corporativa e corta 7,08% em contrato com o ECAD após Censo 2022</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/cozinhas-comunitarias-pedra-alta-precos-alimentos-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T14:00:24.618000+00:00</news:publication_date>
+      <news:title>Cozinhas Comunitárias de Pedra registram salto de até 237% no preço de alimentos idênticos em menos de três meses</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/aux%C3%ADlio-moradia-de-r-350-para-fam%C3%ADlias-da-ocupa%C3%A7%C3%A3o-rosa-de-luxemburgo-exp%C3%B5e-abismo-frente-ao-aluguel</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:56:02.069000+00:00</news:publication_date>
+      <news:title>Auxílio-moradia de R$ 350 para famílias da Ocupação Rosa de Luxemburgo expõe abismo frente ao aluguel no Recife</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pauta-csmp-mppe-terceirizados-ipa-urb-recife-obras-paradas-jaboatao</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:50:03.220000+00:00</news:publication_date>
+      <news:title>Pauta do Conselho do MPPE expõe investigações sobre terceirizados no IPA, carros alugados na URB e obras paradas em Jaboatão</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alepe-contrata-estudo-para-criar-plano-de-sa%C3%BAde-pr%C3%B3prio-e-renova-loca%C3%A7%C3%A3o-de-carros-com-a-localiza</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:40:03.373000+00:00</news:publication_date>
+      <news:title>Alepe contrata estudo para criar plano de saúde próprio e renova locação de carros com a Localiza</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/governo-prorroga-at%C3%A9-fim-de-2028-modelo-provis%C3%B3rio-de-pagamento-%C3%A0s-empresas-de-%C3%B4nibus-do-grande-reci</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:34:55.060000+00:00</news:publication_date>
+      <news:title>Governo prorroga até fim de 2028 modelo provisório de pagamento às empresas de ônibus do Grande Recife</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/cameras-audio-sala-professores-creche-horario-reduzido-recife-mppe</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:30:02.917000+00:00</news:publication_date>
+      <news:title>Câmeras com áudio na sala dos professores e creche em horário reduzido colocam Educação do Recife sob investigação</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/arcoverde-habilita-dois-representantes-hortifruti-cozinhas-comunitarias</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:25:02.606000+00:00</news:publication_date>
+      <news:title>Com rede anunciada de 60 mil refeições mensais, Arcoverde habilita só dois representantes para fornecer hortifrúti às Cozinhas Comunitárias</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/alepe-concede-t%C3%ADtulo-de-cidad%C3%A3o-pernambucano-ao-ministro-dos-povos-ind%C3%ADgenas-eloy-terena</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:20:02.287000+00:00</news:publication_date>
+      <news:title>Alepe concede Título de Cidadão Pernambucano ao ministro dos Povos Indígenas, Eloy Terena</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/lei-amplia-contrata%C3%A7%C3%A3o-tempor%C3%A1ria-para-atividades-fim-do-estado-e-reacende-alerta-sobre-precariza%C3%A7%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:12:02.175000+00:00</news:publication_date>
+      <news:title>Lei amplia contratação temporária para atividades-fim do Estado e reacende alerta sobre precarização</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/mppe-rejeita-contas-2019-2023-funcordis-beneficios-fiscais</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:10:02.842000+00:00</news:publication_date>
+      <news:title>MPPE rejeita contas de 2019 e 2023 da FUNCORDIS e aciona Procuradorias para rever benefícios fiscais</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/cacique-chic%C3%A3o-xukuru-l%C3%ADder-assassinado-em-pesqueira-entra-no-pante%C3%A3o-dos-her%C3%B3is-de-pernambuco</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T13:00:11.407000+00:00</news:publication_date>
+      <news:title>Cacique Chicão Xukuru, líder assassinado em Pesqueira, entra no Panteão dos Heróis de Pernambuco</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/nova-lei-define-como-os-184-munic%C3%ADpios-de-pernambuco-v%C3%A3o-dividir-o-ibs-da-reforma-tribut%C3%A1ria</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:50:03.343000+00:00</news:publication_date>
+      <news:title>Nova lei define como os 184 municípios de Pernambuco vão dividir o IBS da Reforma Tributária</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/procuradora-geral-iguaracy-inquerito-ferias-apos-exoneracao-parecer</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:50:02.377000+00:00</news:publication_date>
+      <news:title>Procuradora-Geral de Iguaracy vira alvo de inquérito por gozo de férias após exoneração e parecer assinado em causa própria</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/comiss%C3%A3o-da-alepe-aprova-mudan%C3%A7a-no-prodepe-para-alongar-prazos-e-renova%C3%A7%C3%A3o-de-incentivos-fiscais</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:41:48.305000+00:00</news:publication_date>
+      <news:title>Comissão da Alepe aprova mudança no PRODEPE para alongar prazos e renovação de incentivos fiscais</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/prefeitura-dormentes-14-anos-sem-concurso-comissionados-superam-efetivos</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:30:04.103000+00:00</news:publication_date>
+      <news:title>Há 14 anos sem concurso, Prefeitura de Dormentes tem 599 comissionados e temporários contra 410 efetivos</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-encerra-isen%C3%A7%C3%A3o-total-de-ipva-para-carros-el%C3%A9tricos-acima-de-r-150-mil-a-partir-de-2027</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:28:02.126000+00:00</news:publication_date>
+      <news:title>Pernambuco encerra isenção total de IPVA para carros elétricos acima de R$ 150 mil a partir de 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/concorr%C3%AAncia-chinesa-acende-alerta-na-alepe-sobre-corte-de-turno-e-2-mil-demiss%C3%B5es-na-stellantis-em-</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:20:01.691000+00:00</news:publication_date>
+      <news:title>Concorrência chinesa acende alerta na Alepe sobre corte de turno e 2 mil demissões na Stellantis em Goiana</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/circular-das-faltas-caruaru-limbo-atestados-medicos-educacao</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:10:12.761000+00:00</news:publication_date>
+      <news:title>"Circular das Faltas" em Caruaru cria limbo de atestados médicos e expõe até mil servidores da Educação a descontos</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/estado-injeta-r-2463-milh%C3%B5es-de-empr%C3%A9stimos-em-rodovias-no-mesmo-dia-em-que-refor%C3%A7a-pagamento-da-d%C3%ADv</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:06:02.138000+00:00</news:publication_date>
+      <news:title>Estado injeta R$ 246,3 milhões de empréstimos em rodovias no mesmo dia em que reforça pagamento da dívida externa</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/camara-arcoverde-progressao-funcional-lei-retroacao-2015-omite-impacto</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:05:03.342000+00:00</news:publication_date>
+      <news:title>Câmara de Arcoverde concede progressão funcional amparada em lei com retroação a 2015, mas omite impacto na folha</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-abre-m%C3%A3o-de-r-103-bilh%C3%B5es-em-incentivos-fiscais-e-enfrenta-conta-da-reforma-tribut%C3%A1ria-at</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T12:00:08.218000+00:00</news:publication_date>
+      <news:title>Pernambuco abre mão de R$ 10,3 bilhões em incentivos fiscais e enfrenta conta da Reforma Tributária até 2033</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/iluminacao-natal-caruaru-aditivos-9-milhoes-mppe-recomenda-trava</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:50:02.994000+00:00</news:publication_date>
+      <news:title>Iluminação de Natal em Caruaru acumula R$ 9,53 milhões em aditivos, e MPPE recomenda travar parcela de R$ 1 milhão</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/governo-corta-r-339-milh%C3%B5es-de-hospitais-filantr%C3%B3picos-e-r-10-milh%C3%B5es-do-cuida-pe-para-refor%C3%A7ar-rede</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:44:02.403000+00:00</news:publication_date>
+      <news:title>Governo corta R$ 33,9 milhões de hospitais filantrópicos e R$ 10 milhões do Cuida PE para reforçar rede complementar de saúde</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/burnout-subnotificado-e-transfer%C3%AAncias-sem-di%C3%A1logo-exp%C3%B5em-colapso-interno-na-compesa-p%C3%B3s-concess%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:40:03.184000+00:00</news:publication_date>
+      <news:title>Burnout subnotificado e transferências sem diálogo expõem colapso interno na Compesa pós-concessão</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/mppe-dois-auditores-orcamento-bilionario-riscos-sem-auditoria-2027</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:30:03.339000+00:00</news:publication_date>
+      <news:title>Com apenas dois auditores para R$ 1,08 bilhão, Controladoria do MPPE admite que parte relevante dos riscos ficará sem auditoria em 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-cbl-nucleo-protecao-autoral-pirataria-digital-2026</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:26:16.762000+00:00</news:publication_date>
+      <news:title>CBL centraliza denúncias de pirataria digital em serviço restrito aos associados</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/governo-sanciona-r-9889-milh%C3%B5es-em-refor%C3%A7o-de-caixa-para-folha-de-pessoal-da-alepe-mppe-tce-e-defens</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:22:02.824000+00:00</news:publication_date>
+      <news:title>Governo sanciona R$ 98,89 milhões em reforço de caixa para folha de pessoal da Alepe, MPPE, TCE e Defensoria</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/governo-arpe-e-concession%C3%A1rias-fogem-de-debate-na-alepe-sobre-caos-no-abastecimento-e-tarifa-885-mai</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:20:02.741000+00:00</news:publication_date>
+      <news:title>Governo, Arpe e concessionárias fogem de debate na Alepe sobre caos no abastecimento e tarifa 8,85% mais cara</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/tjpe-repassa-r-220-milh%C3%B5es-de-caixa-pr%C3%B3prio-ao-governo-raquel-lyra-para-bancar-seguran%C3%A7a-p%C3%BAblica-e-s</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T11:00:08.828000+00:00</news:publication_date>
+      <news:title>TJPE repassa R$ 220 milhões de caixa próprio ao governo Raquel Lyra para bancar segurança pública e sistema prisional</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-ecossistema-livro-2025-empregos-nordeste</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T10:30:13.095000+00:00</news:publication_date>
+      <news:title>Empresas do livro crescem 18,5%, mas emprego avança só 1,6%; Nordeste reúne 8,8 mil vagas</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-miguel-dalte-saramago-2026-romance-brasil</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-11T10:30:12.272000+00:00</news:publication_date>
+      <news:title>Miguel d’Alte vence Saramago; romance sobre exílio terá edição brasileira em 2027</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/poeira-da-cimento-forte-devasta-lavouras-no-engenho-tiriri-no-cabo-mesmo-com-licen%C3%A7a-ambiental-da-cp</loc>
     <news:news>
       <news:publication>
@@ -217,7 +1570,7 @@
         <news:language>pt</news:language>
       </news:publication>
       <news:publication_date>2026-12-11T03:00:04.599000+00:00</news:publication_date>
-      <news:title>Lagoa do Carro admite pagar R$ 1.900 a 173 professores temporários — menos da metade da própria lei municipal — e entra sob ultimato do MPPE</news:title>
+      <news:title>Lagoa do Carro admite pagar R$ 1.900 a 173 professores temporários, menos da metade da própria lei municipal, e entra sob ultimato do MPPE</news:title>
     </news:news>
   </url>
   <url>
@@ -921,227 +2274,7 @@
         <news:language>pt</news:language>
       </news:publication>
       <news:publication_date>2026-12-10T10:59:11.896000+00:00</news:publication_date>
-      <news:title>Alepe aprova fim da isenção de IPVA para carros elétricos acima de R$ 150 mil e reajusta subsídios do Executivo</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/oportunidades-emprego-pernambuco-10-dezembro-2026</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-10T01:20:05.149000+00:00</news:publication_date>
-      <news:title>Pernambuco oferece 73 vagas de emprego em quatro cidades nesta quinta-feira (10); salários chegam a R$ 1.700</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/tempo-pernambuco-10-dezembro-2026-alerta-sert%C3%A3o</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-10T01:19:49.936000+00:00</news:publication_date>
-      <news:title>Sertão de Pernambuco segue sob alerta de baixa umidade nesta quinta-feira (10)</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/exportacoes-pernambuco-novembro-2026-crescimento-39-acumulado</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-10T01:19:49.702000+00:00</news:publication_date>
-      <news:title>Exportações de Pernambuco crescem 3,9% em novembro, mas acumulado do ano ainda registra retração</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-vazamentos-gas-aumento-49-4-bombeiros-alerta-prevencao</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-10T01:13:38.375000+00:00</news:publication_date>
-      <news:title>Vazamentos de gás aumentam 49,4% em Pernambuco entre janeiro e outubro; Bombeiros reforçam alerta</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/santander-3-mil-vagas-gratuitas-medicos-estudantes-medicina-pernambuco-2027</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T19:55:38.619000+00:00</news:publication_date>
-      <news:title>Médicos e estudantes de Medicina de Pernambuco podem concorrer a 3 mil vagas gratuitas em curso de gestão e IA</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/estudantes-direito-ufpe-julgamento-simulado-tjpe</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T19:10:05.497000+00:00</news:publication_date>
-      <news:title>Estudantes de Direito da UFPE participam de julgamento simulado no TJPE</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/tentativa-homicidio-aniversario-filho-restaurante-iputinga-recife</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T17:18:11.579000+00:00</news:publication_date>
-      <news:title>Polícia investiga tentativa de homicídio contra homem durante aniversário do filho em restaurante no Recife</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/natal-solidario-arcoverde-joao-colares-alerta-interior-19-dezembro-2026</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T17:18:11.461000+00:00</news:publication_date>
-      <news:title>Natal Solidário em Arcoverde terá show de João Colares e arrecadação de alimentos no dia 19 de dezembro</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/operacao-anonimato-garanhuns-tres-mandados-busca-dezembro-2026</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T17:18:11.460000+00:00</news:publication_date>
-      <news:title>Operação Anonimato cumpre três mandados de busca em investigação sobre tráfico de drogas e armas em Garanhuns</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/zanara-mascote-copa-mundo-feminina-2027-arena-pernambuco-sete-jogos</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T17:18:11.458000+00:00</news:publication_date>
-      <news:title>Zanara é a mascote da Copa do Mundo Feminina de 2027; Pernambuco receberá sete partidas</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/fundacao-altino-ventura-recadastramento-cirurgia-catarata-pernambuco</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T17:02:15.766000+00:00</news:publication_date>
-      <news:title>Fundação Altino Ventura recadastra pacientes que aguardam cirurgia de catarata; saiba como atualizar seus dados</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/plantao-policial-pernambuco-9-dezembro-2026-homicidios-investigacoes</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T17:02:15.764000+00:00</news:publication_date>
-      <news:title>Plantão policial: boletim aponta dez homicídios em 24 horas em Pernambuco e investigações em diferentes regiões</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/cremepe-fiscaliza-hospital-oswaldo-cruz-fechamento-sete-leitos-uti-recife</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T17:02:15.752000+00:00</news:publication_date>
-      <news:title>Cremepe fiscaliza Hospital Universitário Oswaldo Cruz após fechamento de sete leitos de UTI por falta de médicos</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/defesa-civil-alerta-baixa-umidade-pernambuco-55-municipios-arcoverde-dezembro-2026</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T15:18:45.805000+00:00</news:publication_date>
-      <news:title>Defesa Civil emite alerta de baixa umidade para 55 municípios de Pernambuco, incluindo Arcoverde</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/conexao-esportiva-nautico-sport-santa-cruz-9-dezembro-2026</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T15:18:45.803000+00:00</news:publication_date>
-      <news:title>Conexão Esportiva: Náutico reformula a base, Sport se prepara para eleição e Santa Cruz inicia preparação para 2027</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/giro-jornais-pernambuco-manchetes-9-dezembro-2026</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T15:18:45.803000+00:00</news:publication_date>
-      <news:title>Giro dos jornais: ajuste fiscal, maioridade penal, fé no Morro da Conceição e calor nos ônibus são destaques desta quarta (9)</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/previsao-tempo-pernambuco-9-dezembro-2026-sertao-39-graus</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T15:18:45.801000+00:00</news:publication_date>
-      <news:title>Pernambuco terá chuva fraca no litoral e máxima de 39°C no Sertão nesta quarta-feira (9)</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/compesa-e-brk-implantam-tecnologia-de-oxigena%C3%A7%C3%A3o-para-melhorar-%C3%A1gua-do-capibaribe-e-de-canal-no-reci</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T14:38:11.684000+00:00</news:publication_date>
-      <news:title>Compesa e BRK implantam tecnologia de oxigenação para melhorar água do Capibaribe e de canal no Recife</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-realiza-circuito-vozes-da-cidadania-com-atividades-gratuitas-no-recife-em-caruaru-e-moren</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T14:38:11.663000+00:00</news:publication_date>
-      <news:title>Pernambuco realiza Circuito Vozes da Cidadania com atividades gratuitas no Recife, em Caruaru e Moreno</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/sem-recursos-associa%C3%A7%C3%A3o-astron%C3%B4mica-de-arcoverde-pede-apoio-%C3%A0-c%C3%A2mara-para-retomar-atividades</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-09T13:58:29.258000+00:00</news:publication_date>
-      <news:title>Sem recursos, Associação Astronômica de Arcoverde pede apoio à Câmara para retomar atividades</news:title>
+      <news:title>Alepe aprova IPVA para carros elétricos acima de R$ 150 mil, eleva em até 61% subsídios do Executivo e ignora promessa de isenção para motos</news:title>
     </news:news>
   </url>
 </urlset>
