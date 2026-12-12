@@ -1,13 +1,6 @@
 name: Correção de capas repetidas
 on:
-  schedule:
-    - cron: '24,54 * * * *'
   workflow_dispatch:
-  push:
-    paths:
-      - cover_repair.py
-      - .github/workflows/cover-repair.yml
-      - cover-repair-refresh.txt
 permissions:
   contents: read
 concurrency:
@@ -15,6 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   repair:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
