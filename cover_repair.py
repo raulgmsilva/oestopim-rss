@@ -169,6 +169,7 @@ def candidates(p,d):
             yield u,f"Fotografia de arquivo/ilustrativa — {desc}. Não representa necessariamente o fato noticiado. Autor: {author}. Fonte: {page}. Licença: {name} ({lic})."
 def repair(p):
     global COMMONS_COOLDOWN
+    raise ValueError("Published covers are editorially protected; audit only")
     pid=p["id"]
     if p.get("hasUnpublishedChanges") is not False:raise ValueError("unpublished editorial changes")
     old=C.cover_id(p)
@@ -212,7 +213,8 @@ def repair(p):
     if old in C._cover_guard.owners:C._cover_guard.owners[old].discard(pid)
     return {"id":pid,"slug":p.get("slug"),"old":old,"new":new["id"]}
 def main():
-    if os.environ.get("ENABLE_PUBLISH")!="true":raise ValueError("publishing disabled")
+    print("Published covers protected; automatic repair disabled")
+    return
     allposts=list(C.pages("blog/v3/posts/query","posts"))
     groups={}
     for p in allposts:

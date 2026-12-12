@@ -67,7 +67,8 @@ def original_candidates(prefix,source,url,title):
         yield raw,credit
 
 def main():
-    if os.environ.get("ENABLE_PUBLISH")!="true":raise SystemExit("Publicação não habilitada")
+    print("Published covers protected; automatic historical replacement disabled")
+    return
     allposts={};start=time.monotonic()
     for offset in range(0,2000,100):
         rows=C.api("GET","blog/v3/posts?paging.limit=100&paging.offset="+str(offset)+"&fieldsets=RICH_CONTENT").get("posts",[])
