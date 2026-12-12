@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-11T20:24:15.019089+00:00",
+  "checkedAt": "2026-12-12T10:32:40.550645+00:00",
   "total": 27,
   "counts": {
-    "scheduled": 22,
-    "published": 5
+    "scheduled": 14,
+    "published": 13
   },
   "items": [
     {
@@ -28,19 +28,19 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/11/mercado-editorial-chines-2025",
       "sourceTitle": "Mercado editorial chinês perde receita e lucro em 2025, mas lançamentos crescem e exportações sobem",
       "publishedAt": "2026-12-11T14:55:23+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "fb817f2f-f388-4fcb-af82-6436efb4ea13",
       "title": "China amplia lançamentos de livros em 2025, mas receita e tiragem do setor recuam",
-      "scheduledAt": "2026-12-12T10:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/11/italia-bate-recorde-na-venda-de-direitos-de-traducao-em-2025",
       "sourceTitle": "Itália bate recorde na venda de direitos de tradução em 2025",
       "publishedAt": "2026-12-11T14:37:31+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "d3049822-0143-4bfb-b672-02447aa4c778",
       "title": "Itália bate recorde de exportação de direitos literários; editoras menores respondem por 42% dos contratos",
-      "scheduledAt": "2026-12-11T23:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/11/ambientes-de-alta-confianca-atraem-e-mantem-talentos-diz-diretora-do-great-place-to-work",
@@ -64,10 +64,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/10/paginas-de-livros-do-publishnews-mostram-preco-de-capa-e-historico-na-lista",
       "sourceTitle": "Páginas de livros do PublishNews passam a mostrar preço de capa e histórico na lista de mais vendidos",
       "publishedAt": "2026-12-10T15:47:46+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "f362e6d8-69a6-4523-b81b-0870a89323ec",
       "title": "Preço de capa e trajetória nos rankings ajudam a interpretar o mercado de livros",
-      "scheduledAt": "2026-12-12T00:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/10/miguel-dalte-premio",
@@ -82,19 +82,19 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/10/spotify-catalogo-de-audiolivros-sem-limite-de-horas",
       "sourceTitle": "Spotify cria catálogo de audiolivros sem limite de horas para assinantes do Audiobooks+",
       "publishedAt": "2026-12-10T15:35:30+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "e9fb2421-4506-4c45-bb2d-bbb965c511ab",
       "title": "Spotify amplia escuta de audiolivros, mas acesso ilimitado vale apenas para catálogo selecionado",
-      "scheduledAt": "2026-12-11T21:15:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/10/amazon-india-goodreads",
       "sourceTitle": "Amazon encerra loja do Kindle na Índia e demite parte da equipe do Goodreads",
       "publishedAt": "2026-12-10T15:33:55+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "2273093e-d486-420f-b9c5-effbbf801c1e",
       "title": "Amazon restringe mercado de e-books na Índia e confirma cortes no Goodreads",
-      "scheduledAt": "2026-12-11T22:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/10/apel-livros-no-natal",
@@ -109,10 +109,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/10/editora-de-audiolivros",
       "sourceTitle": "Grupo editorial francês lança editora de audiolivros com voz sintética",
       "publishedAt": "2026-12-10T13:51:58+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "9d4cc9a9-f04f-453a-a557-707f4df3693c",
       "title": "Editis cria selo de audiolivros com vozes sintéticas e coloca consentimento autoral em debate",
-      "scheduledAt": "2026-12-12T10:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/10/setor-do-livro-soma-738-mil-empregos-formais-e-folha-de-r-4-bilhoes",
@@ -154,10 +154,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/09/premio-sesc-de-literatura-2026",
       "sourceTitle": "Prêmio Sesc de Literatura lança livros vencedores de 2026",
       "publishedAt": "2026-12-09T13:21:42+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "f60dd96c-51b2-4909-b788-14a29416e6ec",
       "title": "Prêmio Sesc lança três novos autores após recorde de inscrições em 2026",
-      "scheduledAt": "2026-12-11T23:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/08/morre-frank-miller",
@@ -244,10 +244,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/07/cepe-abre-inscricoes-para-premios-ate-janeiro-de-2027",
       "sourceTitle": "Cepe abre inscrições para prêmios até janeiro de 2027",
       "publishedAt": "2026-12-07T15:28:20+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "79d46209-5af3-4549-9025-387074d8a4cd",
       "title": "Cepe oferece cinco prêmios de R$ 20 mil para originais literários; inscrições vão até janeiro",
-      "scheduledAt": "2026-12-12T00:30:00Z"
+      "scheduledAt": null
     }
   ],
   "errors": []
