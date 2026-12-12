@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-12T14:05:30.910163+00:00",
+  "checkedAt": "2026-12-12T16:03:59.298387+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
@@ -415,32 +415,6 @@
       "publishedAt": "2026-12-08T13:16:23+00:00",
       "sourceAuthor": "Redação PublishNews",
       "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Sesc Consolação recebe Feira do Livro Periférico",
-      "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-livro-periferico",
-      "publishedAt": "2026-12-07T15:29:44+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "site oficial",
-          "url": "https://www.sescsp.org.br/programacao/iv-feira-do-livro-periferico"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Cepe abre inscrições para prêmios até janeiro de 2027",
-      "url": "https://www.publishnews.com.br/materias/2026/12/07/cepe-abre-inscricoes-para-premios-ate-janeiro-de-2027",
-      "publishedAt": "2026-12-07T15:28:20+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "site da editora",
-          "url": "https://www.cepe.com.br/premio-cepe"
-        }
-      ],
       "state": "awaiting_independent_reporting"
     }
   ],
