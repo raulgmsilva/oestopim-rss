@@ -220,7 +220,33 @@ def text_of(node):
 def photo(img,source):
     parent=img.find_parent("figure") or img.find_parent(class_="foto-com-creditos") or img.find_parent(class_="image-container") or img.find_parent(class_="materia__midia")
     credit=(parent.select_one(".materia__creditos-imagem, .credito-foto, .midia-creditos, .credito, figcaption") if parent else None)
-    caption=text_of(credit) or img.get("credito","") or img.get("title","")
+    caption=text_of(credit) or img.get("credito","")
+    # Native Senate special reports attach credits to a gallery anchor or a
+    # short caption directly beside the image, rather than a figure.
+    if source=="Agência Senado" and img.find_parent(class_="container-infomateria"):
+        if "overlayImg" in img.get("class",[]):
+            anchor=img.find_parent("a")
+            description=(anchor.get("title","") or anchor.get("alt","")) if anchor else ""
+            if re.search(r"\b(?:Foto|Imagem|Crédito)\s*:",description,re.I):
+                caption=caption or description
+            if not caption:
+                section=img.find_parent("section")
+                if section:
+                    group=text_of(section)
+                    if "Agência Brasil" in group or "Agência Senado" in group or "Divulgação/" in group:
+                        caption="Créditos coletivos da galeria original: "+group
+        elif "image-richtext" in img.get("class",[]):
+            detail=text_of(img.parent)
+            if re.match(r"^(?:Foto|Imagem|Crédito)\s*:",detail,re.I) and len(detail)<240:
+                caption=caption or detail
+        elif img.find_parent("figure"):
+            special=img.find_parent(class_="container-infomateria")
+            outer=special.find_parent("body") if special else None
+            if outer:
+                info=next((text_of(x) for x in outer.select(".Arrange--middle .text-center.l-mb-l span") if re.match(r"^Infografia\s*:",text_of(x),re.I)),"")
+                if info and "/arte-" in (img.get("src","")):
+                    caption=caption or info
+    caption=caption or img.get("title","")
     raw=next((x for x in (img.get("data-original"),img.get("data-echo"),img.get("data-lazy-src"),img.get("data-src"),img.get("src")) if x and not x.startswith(("data:","blob:")) and not re.search(r"(?:placeholder|spacer|blank\.gif|transparent\.gif)",x,re.I)),None)
     candidates=[]
     for srcset in (img.get("data-srcset"),img.get("srcset")):
@@ -425,6 +451,8 @@ def related_cover_candidates(source, url):
     if urlsplit(response.url).scheme != "https" or urlsplit(response.url).hostname != EDITORIAL_HOSTS.get(source):
         raise ValueError("Redirecionamento da reportagem relacionada não confirmado")
     soup=BeautifulSoup(response.content,"html.parser")
+    if re.search(r"\b(reproducao proibida|reproducao nao autorizada)\b",norm(soup.get_text(" ",strip=True))):
+        raise ValueError("Restrição expressa de reprodução na reportagem relacionada")
     selector=next(f[3] for f in FEEDS if f[1]==source)
     return tuple((u,credit+" | Fotografia de reportagem relacionada ao mesmo assunto: "+response.url)
                  for u,credit in original_photo_candidates(soup,soup.select_one(selector),source,response.url)
@@ -451,6 +479,16 @@ def reviewed_cover_candidates(e,source):
 
 def infomateria_inline_body(soup,title):
     """Recognize only a bounded, titled long-form report with its own credits."""
+    # The native long-form template separates its byline and credits from the
+    # actual .container-infomateria. Confirm both exact title and credit block.
+    native=soup.select_one(".container-infomateria")
+    if native and not native.find(["nav","footer"]):
+        headings=native.select("h1,h2,h3")
+        paragraphs=[p for p in native.select("p") if len(text_of(p))>=60]
+        credits=soup.select(".Arrange--middle .text-center.l-mb-l span")
+        byline=next((text_of(x) for x in credits if re.match(r"^Reportagem\s*:",text_of(x),re.I)),"")
+        if any(norm(text_of(h))==norm(title) for h in headings) and len(paragraphs)>=3 and byline:
+            return native,re.sub(r"^Reportagem\s*:\s*","",byline,flags=re.I)
     for heading in soup.find_all(["h1","h2","h3"]):
         if norm(heading.get_text(" ",strip=True))!=norm(title):continue
         for root in heading.parents:
@@ -760,6 +798,10 @@ def extract(e,source,selector,include_cover=True):
         inline,inline_author=infomateria_inline_body(s,e.title)
         if inline is not None:
             body=inline;special_credit=inline_author
+            # The post title is already rendered by Wix. Drop responsive
+            # duplicate title banners, not the editorial paragraphs.
+            for tag in list(body.select(".header-paralax, .titulo-responsive")):
+                if tag.parent and not tag.select_one("p,img,figure"):tag.decompose()
         frame=s.select_one("iframe.JanelaEmbed[src], iframe[src*='webstories.senado.leg.br']") if inline is None else None
         if frame:
             story_url=urljoin(url,frame["src"])
@@ -877,6 +919,14 @@ def extract(e,source,selector,include_cover=True):
     subtitle=text_of(sub)
     if source=="Agência Senado" and (senate_chrome(subtitle) or re.search(r"Compartilhe este conteúdo no",subtitle,re.I)):
         subtitle=""
+    if source=="Agência Senado" and "/infomaterias/" in url and body.get("class") and "container-infomateria" in body.get("class",[]):
+        for tag in s.select(".Arrange--middle .text-center.l-mb-l span"):
+            credit=text_of(tag)
+            if ":" in credit and len(credit)<300:
+                key,value=credit.split(":",1)
+                if norm(key) in ("edicao","pesquisa e edicao de fotos","edicao de imagens e multimidia","infografia","foto de capa"):
+                    blocks.append(("credit",key.strip()+" (original)",value.strip()))
+        blocks.append(("rich",[("Acesse também a reportagem visual original, com as galerias e a diagramação da Agência Senado.",url)],"p"))
     portrait=author_portrait(s,author,source,page_response.url)
     return blocks,author,urljoin(url,cover) if cover else "",caption,subtitle,audio,needs_audio,portrait
 def render_blocks(blocks,credits):
@@ -897,6 +947,8 @@ def render_blocks(blocks,credits):
             credits.append(("Imagem interna",b[2],None))
         elif b[0]=="omitted":
             credits.append(("Imagem interna",b[1],None))
+        elif b[0]=="credit":
+            credits.append((b[1],b[2],None))
         elif b[0]=="rich":
             parts=[para(t,u)["nodes"][0] for t,u in b[1]]
             if b[2] in ("h2","h3","h4"): nodes.append({"type":"HEADING","nodes":parts,"headingData":{"level":int(b[2][1])}})
@@ -938,6 +990,32 @@ def original_photo_candidates(s,body,source,url):
         return bool(re.search(r"\b(proibida reproducao|reproducao proibida|reproducao nao autorizada|todos os direitos reservados|all rights reserved)\b",norm(credit)))
     if source in ("Agência Brasil","Radioagência Nacional") and alt_credit and not prohibited(alt):
         for u in meta:add(u,alt_credit.group(1).strip()+" | Fonte: "+source)
+    if source=="Agência Senado" and "/materias/" in url:
+        # The verified article carousel sits beside the editorial text; its
+        # image URL ends in /mural/imagem_materia, whereas og:image ends in
+        # the filename. A basename comparison alone misses these photographs.
+        article_path=urlsplit(url).path.rstrip("/")+"/"
+        for im in s.select("#materia #carrosselFotos img.fonteslide[credito]"):
+            try:
+                raw,credit,_=photo(im,source)
+                target=urljoin(url,raw)
+                if urlsplit(target).path.startswith(article_path) and not prohibited(credit):
+                    add(target,credit)
+            except ValueError:continue
+    if source=="Agência Senado" and "/infomaterias/" in url:
+        native=s.select_one(".container-infomateria")
+        if native:
+            # Prefer original, credited climate/reportage photographs rather
+            # than a generic institutional cover or an uncredited infographic.
+            for im in native.select("img.overlayImg, img.image-richtext"):
+                try:
+                    raw,credit,_=photo(im,source)
+                    if not prohibited(credit) and "credito individual nao informado" not in norm(credit):
+                        if "overlayImg" in im.get("class",[]):
+                            anchor=im.find_parent("a")
+                            if not anchor or not re.search(r"\b(?:Foto|Imagem|Crédito)\s*:",anchor.get("title","") or anchor.get("alt",""),re.I):continue
+                        add(raw,credit)
+                except ValueError:continue
     if source=="Agência Senado" and "/videos/" in url:
         for raw in meta:
             m=re.fullmatch(r"https://(?:img\.youtube\.com|i\.ytimg\.com)/vi/([A-Za-z0-9_-]{11})/[^/?#]+(?:\?.*)?",raw)

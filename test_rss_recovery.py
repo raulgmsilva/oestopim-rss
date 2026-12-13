@@ -28,5 +28,27 @@ class RSSRecoveryTests(unittest.TestCase):
             self.assertEqual(guard.call_count,2)
             self.assertFalse(guard.call_args.kwargs["reserve"])
 
+    def test_native_infomateria_separate_credits_and_gallery(self):
+        title="O Brasil está pronto para o Super El Niño?"
+        paragraphs="".join("<p>"+("Texto original extenso sobre o clima e as medidas preventivas. "*3)+"</p>" for _ in range(3))
+        url="https://www12.senado.leg.br/noticias/infomaterias/teste"
+        html='<div class="container-infomateria"><h2>'+title+'</h2>'+paragraphs+'<section><div class="justified-gallery"><a title="Seca em Manaus. Foto: Autora Teste/Agência Brasil"><img class="overlayImg" src="'+url+'/galeria-1/image/@@images/image/imagem_materia"></a></div></section></div><div class="Arrange Arrange--middle"><div class="text-center l-mb-l"><span>Reportagem: Autora Teste</span><span>Infografia: Editor Teste</span></div></div>'
+        soup=BeautifulSoup(html,"html.parser")
+        body,author=sync.infomateria_inline_body(soup,title)
+        self.assertEqual(author,"Autora Teste")
+        self.assertEqual(len(body.select("p")),3)
+        photos=sync.original_photo_candidates(soup,body,"Agência Senado",url)
+        self.assertEqual(len(photos),1)
+        self.assertIn("Autora Teste/Agência Brasil",photos[0][1])
+        self.assertIsNone(sync.infomateria_inline_body(soup,"Outra matéria")[0])
+
+    def test_senado_carousel_outside_body_keeps_credit_and_excludes_other_articles(self):
+        url="https://www12.senado.leg.br/noticias/materias/teste"
+        html='<div id="materia"><div id="carrosselFotos"><img class="fonteslide" credito="Carlos Moura/Agência Senado" src="'+url+'/foto.jpg/mural/imagem_materia"><img class="fonteslide" credito="Outra foto" src="https://www12.senado.leg.br/noticias/materias/outra/foto.jpg/mural/imagem_materia"></div><div id="content-core"><p>Texto.</p></div></div>'
+        soup=BeautifulSoup(html,"html.parser")
+        # No social preview necessary. Only the exact article's carousel.
+        photos=sync.original_photo_candidates(soup,soup.select_one("#content-core"),"Agência Senado",url)
+        self.assertEqual(photos,[(url+"/foto.jpg/mural/imagem_materia","Carlos Moura/Agência Senado | Fonte: Agência Senado")])
+
 if __name__=="__main__":
     unittest.main()
