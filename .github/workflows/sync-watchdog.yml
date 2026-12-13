@@ -1,0 +1,32 @@
+name: Contingência do cronograma editorial
+on:
+  schedule:
+    - cron: '24,54 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - sync_watchdog.py
+      - .github/workflows/sync-watchdog.yml
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: estopim-rss-watchdog
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Testar regras de contingência
+        run: python3 sync_watchdog.py --self-test
+      - name: Verificar cronograma sem duplicar sincronizações
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python3 sync_watchdog.py --dry-run
+          else
+            python3 sync_watchdog.py
+          fi
