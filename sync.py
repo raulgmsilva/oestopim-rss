@@ -43,13 +43,13 @@ w=requests.Session()
 w.headers.update({"Authorization":KEY,"wix-site-id":SITE,"Content-Type":"application/json"})
 _editorial_index=None
 _cover_guard=None
-def require_unique_cover(post):
+def require_unique_cover(post, *, reserve=True):
     global _cover_guard
     import sys
     from cover_guard import Guard
     if _cover_guard is None:
         _cover_guard=Guard(sys.modules[__name__])
-    _cover_guard.check(post)
+    _cover_guard.check(post, reserve=reserve)
 
 def api(method,path,body=None):
     global _editorial_index
@@ -262,12 +262,14 @@ def commons_image(filename,description):
     caption=f"Imagem de arquivo/ilustrativa — {description}. Autor: {author}. Licença: {license_name} ({license_url}). Fonte: {info['descriptionurl']}."
     return info["url"],caption,description
 @lru_cache(maxsize=128)
-def search_commons(title):
+def search_commons_candidates(title):
     # Search only openly licensed repositories; match substantive terms, not arbitrary results.
     stop=set("para com sem sobre entre depois contra pelo pela pelos pelas brasil agencia governo federal nacional nesta neste nesta novo nova novas novos mais sera foram hoje noticia pernambuco estado estados abre abertura credito creditos suplementar suplementares milhao milhoes bilhao bilhoes reais secretaria ministerio recurso recursos valor valores publica publicacao anunciou anuncia divulga divulgou medida medidas programa projeto publica aprovado aprova aprovada".split())
     terms=[t for t in norm(title).split() if len(t)>3 and t not in stop and not t.isdigit()]
     if len(set(terms))<3: raise ValueError("Tema sem termos específicos suficientes para validar uma capa alternativa")
-    queries=[" ".join(terms[:8])," ".join(terms[:5])]
+    queries=[" ".join(terms[:8])," ".join(terms[:5])," ".join(terms[:3])]
+    candidates=[]
+    seen=set()
     for q in dict.fromkeys(queries):
         try:
             r=public_get("https://commons.wikimedia.org/w/api.php",params={"action":"query","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":24,"prop":"imageinfo","iiprop":"url|mime|size|extmetadata","format":"json","formatversion":2},headers={"User-Agent":"O Estopim RSS editorial importer (https://www.oestopim.com.br)"},timeout=12)
@@ -275,7 +277,9 @@ def search_commons(title):
             for item in r.json().get("query",{}).get("pages",[]):
                 info=(item.get("imageinfo") or [{}])[0]
                 meta=info.get("extmetadata",{})
-                val=lambda k: BeautifulSoup(meta.get(k,{}).get("value",""),"html.parser").get_text(" ",strip=True)
+                def val(k):
+                    value=meta.get(k,{}).get("value","") or ""
+                    return BeautifulSoup(value,"html.parser").get_text(" ",strip=True) if "<" in value else value.strip()
                 name=val("LicenseShortName"); license_url=val("LicenseUrl"); author=val("Artist")
                 if not re.fullmatch(r"https://creativecommons\.org/(licenses/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)|publicdomain/(zero|mark)/1\.0)/?",license_url): continue
                 if not author or not name or info.get("mime") not in ("image/jpeg","image/png","image/webp") or info.get("width",0)<800 or info.get("height",0)<450: continue
@@ -290,13 +294,19 @@ def search_commons(title):
                 if len(match)<max(3,(len(set(terms[:8]))+1)//2):continue
                 if not any(re.search(r"\b"+re.escape(a+" "+b)+r"\b",metadata) for a,b in zip(terms[:8],terms[1:8])):continue
                 caption=f"Imagem ilustrativa/de arquivo, não registra necessariamente o fato noticiado. Autor: {author}. Fonte: {page_url}. Licença: {name} ({license_url})."
-                return file_url,caption,description
+                if file_url not in seen:
+                    seen.add(file_url)
+                    candidates.append((file_url,caption,description))
+                if len(candidates)>=12:return tuple(candidates)
         except requests.HTTPError as ex:
             if ex.response is not None and ex.response.status_code in (403,429):raise
             logging.warning("Busca Commons indisponível: %s",type(ex).__name__)
         except Exception as ex:
             logging.warning("Busca Commons indisponível: %s",type(ex).__name__)
+    if candidates:return tuple(candidates)
     raise ValueError("Nenhuma fotografia licenciada com pertinência confirmada")
+def search_commons(title):
+    return search_commons_candidates(title)[0]
 def curated_cover(e,source):
     headline=norm(e.title)
     if re.search(r"\b(criosfera|geleiras|recuo das areas congeladas|derretimento do gelo)\b",headline):
@@ -380,6 +390,37 @@ def resolve_cover(e,source,cover,caption,labels):
             return media(u,"IMAGE"),credit
         except Exception as ex:logging.warning("Fotografia alternativa pertinente não confirmada: %s",type(ex).__name__)
     # Never generate the public warning card. Missing cover is a recoverable draft.
+    return None,"Fotografia original indisponível; recuperação automática pendente."
+
+def resolve_new_cover(e,source,cover,caption,labels):
+    """Select a licensed, unique cover before publication; do not reserve rejected candidates."""
+    seen=set()
+    def try_candidate(url,credit):
+        if not url or url in seen:return None
+        seen.add(url)
+        try:
+            m=media(url,"IMAGE")
+            require_unique_cover({"media":{"wixMedia":{"image":{"id":m["id"]}}}},reserve=False)
+            return m,credit
+        except Exception as ex:
+            logging.warning("Candidata de capa rejeitada: %s | %s",str(ex),url)
+            return None
+    result=try_candidate(cover,caption)
+    if result:return result
+    try:
+        response=download(e.link)
+        if urlsplit(response.url).hostname!=EDITORIAL_HOSTS.get(source):raise ValueError("Origem editorial não confirmada")
+        soup=BeautifulSoup(response.content,"html.parser")
+        selector=next(f[3] for f in FEEDS if f[1]==source)
+        for url,credit in original_photo_candidates(soup,soup.select_one(selector),source,response.url)[:12]:
+            result=try_candidate(url,credit)
+            if result:return result
+    except Exception as ex:logging.warning("Alternativas de origem indisponíveis: %s",str(ex))
+    try:
+        for url,credit,_ in search_commons_candidates(e.title):
+            result=try_candidate(url,credit)
+            if result:return result
+    except Exception as ex:logging.warning("Fotografia alternativa pertinente não confirmada: %s",str(ex))
     return None,"Fotografia original indisponível; recuperação automática pendente."
 
 def audio_url(raw,base,hosts):
@@ -1317,7 +1358,7 @@ def run():
                         failures+=1
                         continue
                     date=date_of(e)
-                    m,caption=resolve_cover(e,source,cover,caption,labels)
+                    m,caption=resolve_new_cover(e,source,cover,caption,labels)
                     credits=[("Autoria original",author,None),("Curadoria","Redação de O estopim",None),("Agência de origem",source,canonical),("Publicação original",date,None),("Imagem de capa",caption,None)]
                     if portrait:credits.append(("Foto da autoria",author,portrait))
                     pending_cover=not bool(m)
