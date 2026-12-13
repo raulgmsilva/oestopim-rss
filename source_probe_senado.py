@@ -49,7 +49,7 @@ def probe(item):
         e=SimpleNamespace(title=title,link=url,get=lambda key,default=None:default)
         try:
             blocks,author,cover,caption,sub,audio,required,portrait=sync.extract(e,SRC,SELECTOR)
-            result["extract"]={"ok":True,"blocks":len(blocks),"author":author,"cover":cover,"credit":caption,"audio_count":len(audio)}
+            result["extract"]={"ok":True,"blocks":len(blocks),"author":author,"cover":cover,"credit":caption,"audio_count":len(audio),"image_blocks":sum(1 for b in blocks if b[0]=="image"),"credits": [b[1:] for b in blocks if b[0]=="credit"]}
         except Exception as ex:
             result["extract"]={"ok":False,"error":str(ex)}
         for agency,pattern,urls in sync.RELATED_COVER_RULES:
@@ -65,29 +65,7 @@ def probe(item):
     print("SOURCE PROBE "+json.dumps(result,ensure_ascii=False),flush=True)
 if __name__=="__main__":
     from concurrent.futures import ThreadPoolExecutor
-
-
-def photo_probe(url):
-    response=sync.download(url)
-    soup=BeautifulSoup(response.content,"html.parser")
-    result={"url":response.url,"images":[],"meta":[]}
-    for t in soup.select('meta[property="og:image"],meta[property="og:image:alt"],meta[name="twitter:image"],meta[name="twitter:image:alt"]'):
-        result["meta"].append(dict(t.attrs))
-    for img in soup.select("img"):
-        raw=img.get("src") or img.get("data-src") or ""
-        if not raw or any(x in raw.lower() for x in ("logo","placeholder","sprite","favicon")):continue
-        target=urljoin(response.url,raw)
-        # Exclude recommendations and site chrome. Inspect exact article-specific images.
-        if "/mural/imagem_materia" not in target and "/@@images/" not in target:continue
-        result["images"].append({"url":target,"attrs":dict(img.attrs),"parents":[{"tag":p.name,"attrs":dict(p.attrs),"text":p.get_text(" ",strip=True)[:350]} for p in list(img.parents)[:4]]})
-    print("PHOTO PROBE "+json.dumps(result,ensure_ascii=False),flush=True)
-
-if __name__=="__main__":
-    urls=[ROOT+"infomaterias/2026/12/o-brasil-esta-pronto-para-o-super-el-nino"]
-    for source,pattern,links in sync.RELATED_COVER_RULES:
-        if source==SRC and any(sync.re.search(pattern,sync.norm(title)) for _,title in PAGES):
-            urls.extend(links)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        for future in [pool.submit(photo_probe,u) for u in dict.fromkeys(urls)]:
+        for future in [pool.submit(probe,item) for item in PAGES]:
             try:future.result()
-            except Exception as ex:print("PHOTO PROBE ERROR "+str(ex),flush=True)
+            except Exception as ex:print("SOURCE PROBE ERROR "+str(ex),flush=True)
