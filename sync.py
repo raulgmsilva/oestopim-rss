@@ -392,6 +392,81 @@ def resolve_cover(e,source,cover,caption,labels):
     # Never generate the public warning card. Missing cover is a recoverable draft.
     return None,"Fotografia original indisponível; recuperação automática pendente."
 
+# Exact, reviewed companion reports and licensed archive files. Never select
+# unrelated news or change historical covers; the same uniqueness gate applies.
+RELATED_COVER_RULES = (
+    ("Agência Senado", r"\bizalci\b.*\bauditores independentes\b", ("https://www12.senado.leg.br/noticias/materias/2026/12/10/izalci-exalta-trabalha-dos-auditores-independentes-em-sessao-especial",)),
+    ("Agência Senado", r"\bcancer de prostata\b", ("https://www12.senado.leg.br/noticias/materias/2026/12/09/cas-aprova-campanhas-sobre-cancer-de-prostata-em-locais-de-grande-circulacao",)),
+    ("Agência Senado", r"\bcdh\b.*\bpornografia\b", ("https://www12.senado.leg.br/noticias/materias/2026/12/11/participantes-de-audiencia-alertam-para-efeitos-do-consumo-de-pornografia",)),
+    ("Agência Senado", r"\bstreaming\b", ("https://www12.senado.leg.br/noticias/materias/2026/12/09/senado-aprova-regulacao-do-streaming-que-vai-a-sancao",)),
+    ("Agência Senado", r"\bbancos e presidios\b.*\bcangaco\b", ("https://www12.senado.leg.br/noticias/materias/2026/12/09/avancam-regras-para-planos-de-defesa-contra-roubo-a-banco-e-ataque-a-presidio",)),
+    ("Agência Senado", r"\baliquota da cbs\b", ("https://www12.senado.leg.br/noticias/materias/2026/12/09/senado-fixa-em-10-5-a-aliquota-de-referencia-da-cbs-novo-tributo-para-2027","https://www12.senado.leg.br/noticias/materias/2026/12/09/comissao-do-senado-aprova-contribuicao-sobre-bens-e-servicos-de-10-5-para-2027")),
+    ("Agência Senado", r"\bcredito rural\b.*\businas solares\b", ("https://www12.senado.leg.br/noticias/materias/2026/12/10/comissao-aprova-uso-de-credito-rural-para-pequenas-usinas-de-energia-solar",)),
+    ("Agência Câmara", r"\bpec do ajuste fiscal\b", ("https://www.camara.leg.br/noticias/1328732-camara-aprova-pec-do-ajuste-fiscal-em-dois-turnos-proposta-foi-promulgada-nesta-sexta-feira","https://www.camara.leg.br/noticias/1328515-pec-do-ajuste-fiscal-motta-anuncia-acordo-para-retirar-limite-a-repasses-aos-estados","https://www.camara.leg.br/noticias/1328416-deputados-analisam-pec-do-ajuste-fiscal-vinda-do-senado-acompanhe","https://www.camara.leg.br/noticias/1328507-camara-aprova-em-1o-turno-o-texto-base-da-pec-do-ajuste-fiscal-acompanhe")),
+    ("Radioagência Nacional", r"\bqueimadas no para\b.*\bintoxicacao\b", ("https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-12/povos-indigenas-cobram-medidas-contra-queimadas-em-santarem","https://agenciabrasil.ebc.com.br/justica/noticia/2026-12/governo-libera-rs-1-milhao-para-ajuda-no-combate-a-queimadas-no-para","https://agenciabrasil.ebc.com.br/saude/noticia/2026-12/pessoa-intoxicada-por-fumaca-das-queimadas-morre-em-santarem-no-para")),
+)
+ARCHIVE_COVER_RULES = (
+    (r"\bmega sena\b", (("Loteria Mega-Sena (2011).jpg","Loteria Mega-Sena em fotografia de arquivo de 2011; não representa o sorteio atual"),)),
+    (r"\bpec do ajuste fiscal\b", (
+        ("Plenário do Congresso - 55285040444.jpg","Plenário da Câmara em sessão legislativa de arquivo; não é a votação da PEC atual"),
+        ("Plenário do Congresso - 55284858383.jpg","Plenário da Câmara em deliberação de arquivo; não é a votação atual"),
+        ("Plenário do Congresso - 55284943729.jpg","Sessão legislativa anterior na Câmara; não é a votação atual"),
+        ("Plenário do Congresso - 55284711316.jpg","Plenário da Câmara em sessão anterior; não é a votação atual"),
+        ("Plenário do Congresso - 55284808151.jpg","Deliberação legislativa anterior; não é a votação atual"),
+    )),
+    (r"\bcancer de prostata\b", (("Novembro Azul.jpg","Campanha de prevenção ao câncer de próstata em foto de arquivo"),("Caminhão da Braspress com campanha de conscientização da luta contra o câncer de próstata.jpg","Campanha de conscientização sobre câncer de próstata em foto de arquivo"))),
+    (r"\bstreaming\b", (("Netflix button remote (40062279010).jpg","Controle remoto com botão de serviço de streaming; fotografia ilustrativa de arquivo"),("Netflix button on Sharp Aquos remote 20131106.jpg","Controle remoto de televisão com acesso a streaming; fotografia de arquivo"))),
+)
+@lru_cache(maxsize=64)
+def related_cover_candidates(source, url):
+    if urlsplit(url).scheme != "https" or urlsplit(url).hostname != EDITORIAL_HOSTS.get(source):
+        raise ValueError("Origem da reportagem relacionada não confirmada")
+    response=download(url)
+    if urlsplit(response.url).scheme != "https" or urlsplit(response.url).hostname != EDITORIAL_HOSTS.get(source):
+        raise ValueError("Redirecionamento da reportagem relacionada não confirmado")
+    soup=BeautifulSoup(response.content,"html.parser")
+    selector=next(f[3] for f in FEEDS if f[1]==source)
+    return tuple((u,credit+" | Fotografia de reportagem relacionada ao mesmo assunto: "+response.url)
+                 for u,credit in original_photo_candidates(soup,soup.select_one(selector),source,response.url)
+                 if "credito individual nao informado" not in norm(credit))
+
+def reviewed_cover_candidates(e,source):
+    headline=norm(e.title)
+    for agency,pattern,urls in RELATED_COVER_RULES:
+        if source!=agency or not re.search(pattern,headline):continue
+        for url in urls:
+            if url==e.link:continue
+            try:
+                yield from related_cover_candidates(source,url)
+            except Exception as ex:
+                logging.warning("Fotografia de reportagem relacionada indisponível: %s | %s",str(ex),url)
+    for pattern,files in ARCHIVE_COVER_RULES:
+        if not re.search(pattern,headline):continue
+        for filename,description in files:
+            try:
+                u,credit,_=commons_image(filename,description)
+                yield u,credit
+            except Exception as ex:
+                logging.warning("Fotografia de arquivo indisponível: %s | %s",str(ex),filename)
+
+def infomateria_inline_body(soup,title):
+    """Recognize only a bounded, titled long-form report with its own credits."""
+    for heading in soup.find_all(["h1","h2","h3"]):
+        if norm(heading.get_text(" ",strip=True))!=norm(title):continue
+        for root in heading.parents:
+            if root.name in ("html","body","[document]"):break
+            paragraphs=[p for p in root.find_all("p") if len(p.get_text(" ",strip=True))>=60]
+            if len(paragraphs)<3:continue
+            credit=next((x for x in root.find_all(["p","div","span","li"]) if re.match(r"^Reportagem\s*:",x.get_text(" ",strip=True),re.I) and len(x.get_text(" ",strip=True))<240),None)
+            if not credit:continue
+            # Exclude an ancestor containing unrelated article headings or page navigation.
+            if root.find(["nav","footer"]):continue
+            author=re.sub(r"^Reportagem\s*:\s*","",credit.get_text(" ",strip=True),flags=re.I)
+            if not author:continue
+            # Return the original DOM, preserving text, citations, illustrations and credits.
+            return root,author
+    return None,""
+
 def resolve_new_cover(e,source,cover,caption,labels):
     """Select a licensed, unique cover before publication; do not reserve rejected candidates."""
     seen=set()
@@ -416,6 +491,9 @@ def resolve_new_cover(e,source,cover,caption,labels):
             result=try_candidate(url,credit)
             if result:return result
     except Exception as ex:logging.warning("Alternativas de origem indisponíveis: %s",str(ex))
+    for url,credit in reviewed_cover_candidates(e,source):
+        result=try_candidate(url,credit)
+        if result:return result
     try:
         for url,credit,_ in search_commons_candidates(e.title):
             result=try_candidate(url,credit)
@@ -679,13 +757,24 @@ def extract(e,source,selector,include_cover=True):
             body=special
     # Infomaterias are linked AMP stories; the outer page is just a wrapper.
     if source=="Agência Senado" and "/infomaterias/" in url:
-        frame=s.select_one("iframe.JanelaEmbed[src]")
+        inline,inline_author=infomateria_inline_body(s,e.title)
+        if inline is not None:
+            body=inline;special_credit=inline_author
+        frame=s.select_one("iframe.JanelaEmbed[src], iframe[src*='webstories.senado.leg.br']") if inline is None else None
         if frame:
             story_url=urljoin(url,frame["src"])
             if urlsplit(story_url).scheme=="https" and urlsplit(story_url).hostname=="webstories.senado.leg.br":
-                story=BeautifulSoup(download(story_url).content,"html.parser")
+                story_response=download(story_url)
+                if urlsplit(story_response.url).scheme!="https" or urlsplit(story_response.url).hostname!="webstories.senado.leg.br":raise ValueError("Origem da reportagem visual não confirmada")
+                story=BeautifulSoup(story_response.content,"html.parser")
                 original=story.select_one("amp-story")
-                if original and original.get("publisher")=="Agência Senado":
+                inline,inline_author=infomateria_inline_body(story,e.title)
+                if inline is not None:
+                    body=inline;special_credit=inline_author
+                    for node in body.select("[href], [src], [data-src]"):
+                        for attr in ("href","src","data-src"):
+                            if node.get(attr):node[attr]=urljoin(story_response.url,node[attr])
+                if inline is None and original and original.get("publisher")=="Agência Senado":
                     body=s.new_tag("div")
                     for page in original.select("amp-story-page"):
                         for t in page.select("h1,h2,h3,p"):
