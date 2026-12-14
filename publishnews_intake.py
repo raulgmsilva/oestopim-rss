@@ -1,6 +1,7 @@
 """Dated literary leads for independent reporting; never copy or publish articles."""
 import concurrent.futures as cf
 import json
+import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -20,7 +21,7 @@ def article_metadata(lead):
     date=E.structured_date(doc)
     if date is None:raise ValueError("article publication date not verified")
     now=datetime.now(timezone.utc)
-    if not now-timedelta(days=5)<=date<=now+timedelta(minutes=10):return None
+    if not now-timedelta(days=7)<=date<=now+timedelta(minutes=10):return None
     headline=doc.select_one("h1")
     title=E.clean(headline.get_text(" ",strip=True)) if headline else ""
     if not 20<=len(title)<=240:raise ValueError("article headline not verified")
@@ -60,24 +61,45 @@ def main():
     try:
         raw,final=E.fetch(SOURCE["page"],SOURCE)
         doc=BeautifulSoup(raw,"html.parser")
-        import re
         found={}
-        for link in doc.select("a[href]"):
-            target=urljoin(final,link["href"])
-            if target.startswith("http://") and E.host(target)==E.host(SOURCE["page"]):
-                target="https://"+target[7:]
-            if not E.allowed(target,SOURCE):continue
-            path=urlsplit(target).path
-            match=re.fullmatch(r"/materias/(20\d\d)/(\d\d)/(\d\d)/[^/]+/?",path)
-            if not match:continue
-            try:day=datetime(*map(int,match.groups()),tzinfo=timezone.utc)
-            except ValueError:continue
-            now=datetime.now(timezone.utc)
-            if not now-timedelta(days=6)<=day<=now+timedelta(days=1):continue
-            url=E.canonical(target)
-            found[url]={"url":url,"title":E.clean(link.get_text(" ",strip=True))}
-        items=sorted(found.values(),key=lambda x:urlsplit(x["url"]).path[:20],reverse=True)[:80]
-        result={"state":"listing" if items else "no_items","items":items,"errors":[]}
+        listing_errors=[]
+        visited=set()
+        pages=[(final,doc)]
+        queued=set()
+        # Follow only public, same-origin listing links actually advertised by the site.
+        for listing, page in pages:
+            visited.add(E.canonical(listing))
+            for link in page.select("a[href]"):
+                target=urljoin(listing,link["href"])
+                if target.startswith("http://") and E.host(target)==E.host(SOURCE["page"]):
+                    target="https://"+target[7:]
+                if not E.allowed(target,SOURCE):continue
+                path=urlsplit(target).path
+                match=re.fullmatch(r"/materias/(20\d\d)/(\d\d)/(\d\d)/[^/]+/?",path)
+                if match:
+                    try:day=datetime(*map(int,match.groups()),tzinfo=timezone.utc)
+                    except ValueError:continue
+                    now=datetime.now(timezone.utc)
+                    if now-timedelta(days=8)<=day<=now+timedelta(days=1):
+                        url=E.canonical(target)
+                        found[url]={"url":url,"title":E.clean(link.get_text(" ",strip=True))}
+                    continue
+                label=E.clean(link.get_text(" ",strip=True)).lower()
+                rel=link.get("rel",[])
+                is_listing=bool(re.fullmatch(r"/(?:materias|noticias|categorias|editorias|categoria|editoria)(?:/[^/]+){0,2}/?",path))
+                is_next="next" in rel or label in ("próxima","próximo","mais notícias","todas as notícias","ver todas","ver mais")
+                if not (is_listing or is_next):continue
+                key=E.canonical(target)
+                if key in visited or key in queued or len(pages)>=8:continue
+                queued.add(key)
+                try:
+                    payload, endpoint=E.fetch(target,SOURCE)
+                    pages.append((endpoint,BeautifulSoup(payload,"html.parser")))
+                except Exception as ex:
+                    listing_errors.append({"url":target,"error":str(ex)[:180]})
+        print("PUBLISHNEWS LISTINGS",len(pages),"DISCOVERED",len(found),flush=True)
+        items=sorted(found.values(),key=lambda x:urlsplit(x["url"]).path[:20],reverse=True)[:120]
+        result={"state":"listing" if items else "no_items","items":items,"errors":listing_errors}
         if not items:raise ValueError("no dated article links found in public HTML")
     except Exception as ex:
         result=E.collect(SOURCE)
@@ -96,6 +118,9 @@ def main():
             "mode":"original_reporting","sourceUrl":SOURCE["page"],
             "leads":leads,"errors":result["errors"]+errors,
             "publicationPolicy":"Verify primary sources; write original reporting; credit and link PublishNews in the final source table; publish through editorial_ready.py and cover_guard.py only."}
+    if result["state"]=="unavailable" or not leads and report["errors"]:
+        print("PUBLISHNEWS COLLECTION FAILED; previous snapshot retained",flush=True)
+        raise SystemExit(1)
     OUTPUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print("PUBLISHNEWS LEADS",json.dumps({"verifiedDates":len(leads),"errors":len(report["errors"]),"published":0}),flush=True)
     if result["state"]=="unavailable" or result["items"] and not leads and errors:raise SystemExit(1)
