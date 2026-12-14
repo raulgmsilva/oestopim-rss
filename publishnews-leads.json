@@ -1,9 +1,63 @@
 {
-  "checkedAt": "2026-12-14T13:07:06.529299+00:00",
+  "checkedAt": "2026-12-14T17:59:46.459317+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
   "leads": [
+    {
+      "title": "Edimilson de Almeida Pereira e Judite Canha Fernandes vencem Prêmio Oceanos 2026",
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/edimilson-canha-oceanos",
+      "publishedAt": "2026-12-14T15:08:16+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Mercado alemão de livros busca recuperação na reta final do Natal após ano difícil",
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/mercado-alemao-de-livros-2026",
+      "publishedAt": "2026-12-14T15:02:56+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "The Bookseller",
+          "url": "https://www.thebookseller.com/news/german-book-market-sales-down-17-in-2026-but-booksellers-positive-about-christmas"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Bloomsbury recebe £ 7,2 milhões no primeiro pagamento do acordo com a Anthropic",
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/bloomsbury-anthropic",
+      "publishedAt": "2026-12-14T14:49:37+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "The Bookseller",
+          "url": "https://www.thebookseller.com/news/bloomsbury-receives-72m-in-first-anthropic-settlement"
+        },
+        {
+          "label": "BusinessCloud",
+          "url": "https://businesscloud.co.uk/news/bloomsbury-gets-7-2m-from-chatgpt-settlement-clears-debt"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Riley Sager mantém a liderança da Lista Nielsen-PublishNews pela segunda semana seguida",
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/riley-sager-mantem-a-lideranca-da-lista-nielsen-publishnews-pela-segunda-semana-seguida",
+      "publishedAt": "2026-12-14T14:27:19+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "HarperCollins cria selo Already Booked, focado em áudio",
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
+      "publishedAt": "2026-12-14T13:00:54+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
     {
       "title": "O ano da IA no mercado editorial em 3.619 matérias",
       "url": "https://www.publishnews.com.br/materias/2026/12/11/ano-da-ia-no-mercado-editorial-2026",
@@ -341,22 +395,6 @@
       "state": "awaiting_independent_reporting"
     },
     {
-      "title": "Pesquisa da Amazon aponta que 59% das famílias já compram livros escolares online no Brasil",
-      "url": "https://www.publishnews.com.br/materias/2026/12/08/pesquisa-da-amazon-aponta-que-59-das-familias-ja-compram-livros-escolares-online-no-brasil",
-      "publishedAt": "2026-12-08T15:37:32+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Um santo por dia: Padre Reginaldo Manzotti lança ‘365 dias com os santos’",
-      "url": "https://www.publishnews.com.br/materias/2026/12/08/um-santo-por-dia-padre-reginaldo-manzotti-lanca-365-dias-com-os-santos",
-      "publishedAt": "2026-12-08T14:53:03+00:00",
-      "sourceAuthor": "Studio PN",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
       "title": "Podcast do PublishNews #450 — CCXP26 por quem publica",
       "url": "https://www.publishnews.com.br/materias/2026/12/08/ccxp26",
       "publishedAt": "2026-12-08T14:03:53+00:00",
@@ -402,66 +440,11 @@
       "state": "awaiting_independent_reporting"
     },
     {
-      "title": "Árvore investe R$ 2,4 milhões em livros físicos",
-      "url": "https://www.publishnews.com.br/materias/2026/12/08/arvore-livro-fisico",
-      "publishedAt": "2026-12-08T13:18:02+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
       "title": "Degustadora Editora anuncia 10 finalistas de seu 3º Concurso Literário",
       "url": "https://www.publishnews.com.br/materias/2026/12/08/degustadora-10-final",
       "publishedAt": "2026-12-08T13:16:23+00:00",
       "sourceAuthor": "Redação PublishNews",
       "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Sesc Consolação recebe Feira do Livro Periférico",
-      "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-livro-periferico",
-      "publishedAt": "2026-12-07T15:29:44+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "site oficial",
-          "url": "https://www.sescsp.org.br/programacao/iv-feira-do-livro-periferico"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Cepe abre inscrições para prêmios até janeiro de 2027",
-      "url": "https://www.publishnews.com.br/materias/2026/12/07/cepe-abre-inscricoes-para-premios-ate-janeiro-de-2027",
-      "publishedAt": "2026-12-07T15:28:20+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "site da editora",
-          "url": "https://www.cepe.com.br/premio-cepe"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Maristela Mafei lança livro de memórias sobre a ditadura militar",
-      "url": "https://www.publishnews.com.br/materias/2026/12/07/maristela-mafei-lanca-livro-de-memorias-sobre-a-ditadura-militar",
-      "publishedAt": "2026-12-07T15:04:35+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "FIL Guadalajara ultrapassa a marca de um milhão de visitantes",
-      "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-do-livro-de-guadalajara-2026-2",
-      "publishedAt": "2026-12-07T14:51:38+00:00",
-      "sourceAuthor": "Guilherme Sobota",
-      "outboundLinksToVerify": [
-        {
-          "label": "8º Prêmio Pura Pinche Fortaleza Cómics de Novela Gráfica",
-          "url": "https://purapinchefortalezacomics.com/tagged/concurso"
-        }
-      ],
       "state": "awaiting_independent_reporting"
     }
   ],
