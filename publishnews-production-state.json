@@ -1,8 +1,10 @@
 {
-  "checkedAt": "2026-12-14T10:01:24.669422+00:00",
-  "total": 27,
+  "checkedAt": "2026-12-14T16:01:36.174819+00:00",
+  "total": 29,
   "counts": {
-    "published": 27
+    "published": 27,
+    "awaiting_reporting": 1,
+    "scheduled": 1
   },
   "items": [
     {
@@ -247,6 +249,21 @@
       "id": "79d46209-5af3-4549-9025-387074d8a4cd",
       "title": "Cepe oferece cinco prêmios de R$ 20 mil para originais literários; inscrições vão até janeiro",
       "scheduledAt": null
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/07/maristela-mafei-lanca-livro-de-memorias-sobre-a-ditadura-militar",
+      "sourceTitle": "Maristela Mafei lança livro de memórias sobre a ditadura militar",
+      "publishedAt": "2026-12-07T15:04:35+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-do-livro-de-guadalajara-2026-2",
+      "sourceTitle": "FIL Guadalajara ultrapassa a marca de um milhão de visitantes",
+      "publishedAt": "2026-12-07T14:51:38+00:00",
+      "state": "scheduled",
+      "id": "46691712-a726-4a32-a783-b0ea0679e781",
+      "title": "Guadalajara supera um milhão de visitantes, mas registra redução no número de selos editoriais",
+      "scheduledAt": "2026-12-15T10:00:00Z"
     }
   ],
   "errors": []
