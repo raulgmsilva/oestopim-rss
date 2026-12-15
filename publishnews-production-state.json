@@ -1,10 +1,11 @@
 {
-  "checkedAt": "2026-12-14T16:01:36.174819+00:00",
-  "total": 29,
+  "checkedAt": "2026-12-15T00:03:50.671659+00:00",
+  "total": 34,
   "counts": {
     "published": 27,
-    "awaiting_reporting": 1,
-    "scheduled": 1
+    "awaiting_reporting": 5,
+    "scheduled": 1,
+    "blocked": 1
   },
   "items": [
     {
@@ -264,7 +265,43 @@
       "id": "46691712-a726-4a32-a783-b0ea0679e781",
       "title": "Guadalajara supera um milhão de visitantes, mas registra redução no número de selos editoriais",
       "scheduledAt": "2026-12-15T10:00:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/edimilson-canha-oceanos",
+      "sourceTitle": "Edimilson de Almeida Pereira e Judite Canha Fernandes vencem Prêmio Oceanos 2026",
+      "publishedAt": "2026-12-14T15:08:16+00:00",
+      "state": "blocked",
+      "error": "429 Client Error: Too Many Requests (015d12c) for url: https://upload.wikimedia.org/wikipedia/commons/c/c4/Fachada_Ita%C3%BA_Cultural.jpg"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/mercado-alemao-de-livros-2026",
+      "sourceTitle": "Mercado alemão de livros busca recuperação na reta final do Natal após ano difícil",
+      "publishedAt": "2026-12-14T15:02:56+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/bloomsbury-anthropic",
+      "sourceTitle": "Bloomsbury recebe £ 7,2 milhões no primeiro pagamento do acordo com a Anthropic",
+      "publishedAt": "2026-12-14T14:49:37+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/riley-sager-mantem-a-lideranca-da-lista-nielsen-publishnews-pela-segunda-semana-seguida",
+      "sourceTitle": "Riley Sager mantém a liderança da Lista Nielsen-PublishNews pela segunda semana seguida",
+      "publishedAt": "2026-12-14T14:27:19+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
+      "sourceTitle": "HarperCollins cria selo Already Booked, focado em áudio",
+      "publishedAt": "2026-12-14T13:00:54+00:00",
+      "state": "awaiting_reporting"
     }
   ],
-  "errors": []
+  "errors": [
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/edimilson-canha-oceanos",
+      "error": "429 Client Error: Too Many Requests (015d12c) for url: https://upload.wikimedia.org/wikipedia/commons/c/c4/Fachada_Ita%C3%BA_Cultural.jpg"
+    }
+  ]
 }
