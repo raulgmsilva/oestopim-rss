@@ -1,11 +1,10 @@
 {
-  "checkedAt": "2026-12-15T00:03:50.671659+00:00",
+  "checkedAt": "2026-12-15T07:41:32.635469+00:00",
   "total": 34,
   "counts": {
     "published": 27,
     "awaiting_reporting": 5,
-    "scheduled": 1,
-    "blocked": 1
+    "scheduled": 2
   },
   "items": [
     {
@@ -270,8 +269,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/14/edimilson-canha-oceanos",
       "sourceTitle": "Edimilson de Almeida Pereira e Judite Canha Fernandes vencem Prêmio Oceanos 2026",
       "publishedAt": "2026-12-14T15:08:16+00:00",
-      "state": "blocked",
-      "error": "429 Client Error: Too Many Requests (015d12c) for url: https://upload.wikimedia.org/wikipedia/commons/c/c4/Fachada_Ita%C3%BA_Cultural.jpg"
+      "state": "scheduled",
+      "id": "40d3eed5-1b1d-45ea-8bda-98e2f8f07c49",
+      "title": "Oceanos premia poesia brasileira e romance português em edição com mais de três mil inscrições",
+      "scheduledAt": "2026-12-15T10:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/mercado-alemao-de-livros-2026",
@@ -298,10 +299,5 @@
       "state": "awaiting_reporting"
     }
   ],
-  "errors": [
-    {
-      "url": "https://www.publishnews.com.br/materias/2026/12/14/edimilson-canha-oceanos",
-      "error": "429 Client Error: Too Many Requests (015d12c) for url: https://upload.wikimedia.org/wikipedia/commons/c/c4/Fachada_Ita%C3%BA_Cultural.jpg"
-    }
-  ]
+  "errors": []
 }
