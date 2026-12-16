@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-16T13:31:24.892628+00:00",
+  "checkedAt": "2026-12-16T15:25:00.675519+00:00",
   "total": 42,
   "counts": {
-    "published": 30,
-    "scheduled": 12
+    "published": 33,
+    "scheduled": 9
   },
   "items": [
     {
@@ -280,10 +280,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/14/mercado-alemao-de-livros-2026",
       "sourceTitle": "Mercado alemão de livros busca recuperação na reta final do Natal após ano difícil",
       "publishedAt": "2026-12-14T15:02:56+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "8c96cdaa-662b-4b04-8aaa-6594b2ea4279",
       "title": "Venda de livros na Alemanha chega a dezembro com receita 1,7% menor no ano",
-      "scheduledAt": "2026-12-16T14:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/bloomsbury-anthropic",
@@ -316,10 +316,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/15/lei-cortez-e-discutida-e-retirada-de-pauta-no-senado-sem-votacao",
       "sourceTitle": "Lei Cortez é discutida e retirada de pauta no Senado sem votação",
       "publishedAt": "2026-12-15T22:03:10+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "1aac8cca-dcd7-487d-8213-cd63c0dd96b0",
       "title": "Senado adia votação da Lei Cortez; limite para descontos em livros recém-lançados divide parlamentares",
-      "scheduledAt": "2026-12-16T14:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/qbd-books-comunidade-de-criadores-tiktok-shop",
@@ -379,10 +379,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/15/reli-g-sys-sistema-de-gestao-livrarias-independentes-mexico",
       "sourceTitle": "Rede de livrarias independentes do México lança sistema de gestão próprio",
       "publishedAt": "2026-12-15T13:03:30+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "e36565ac-973a-4a56-bae4-9579f743117f",
       "title": "Livrarias independentes mexicanas desenvolvem sistema coletivo para administrar seus negócios",
-      "scheduledAt": "2026-12-16T15:00:00Z"
+      "scheduledAt": null
     }
   ],
   "errors": []
