@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-16T13:15:19.570814+00:00",
+  "checkedAt": "2026-12-16T13:24:08.058Z",
   "total": 42,
   "counts": {
     "published": 29,
-    "awaiting_reporting": 7,
-    "scheduled": 6
+    "blocked": 5,
+    "scheduled": 8
   },
   "items": [
     {
@@ -254,7 +254,8 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/07/maristela-mafei-lanca-livro-de-memorias-sobre-a-ditadura-militar",
       "sourceTitle": "Maristela Mafei lança livro de memórias sobre a ditadura militar",
       "publishedAt": "2026-12-07T15:04:35+00:00",
-      "state": "awaiting_reporting"
+      "state": "blocked",
+      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-do-livro-de-guadalajara-2026-2",
@@ -287,19 +288,26 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/14/bloomsbury-anthropic",
       "sourceTitle": "Bloomsbury recebe £ 7,2 milhões no primeiro pagamento do acordo com a Anthropic",
       "publishedAt": "2026-12-14T14:49:37+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "6f60b832-c096-40d1-a00b-1c17371868af",
+      "title": "Bloomsbury recebe 7,2 milhões de libras em acordo judicial sobre livros pirateados pela Anthropic",
+      "scheduledAt": "2026-12-16T17:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/riley-sager-mantem-a-lideranca-da-lista-nielsen-publishnews-pela-segunda-semana-seguida",
       "sourceTitle": "Riley Sager mantém a liderança da Lista Nielsen-PublishNews pela segunda semana seguida",
       "publishedAt": "2026-12-14T14:27:19+00:00",
-      "state": "awaiting_reporting"
+      "state": "scheduled",
+      "id": "be010830-f0ee-45b1-868d-bf1a4ff872b4",
+      "title": "Thriller de Riley Sager assume protagonismo no ranking brasileiro de livros mais vendidos",
+      "scheduledAt": "2026-12-16T16:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
       "sourceTitle": "HarperCollins cria selo Already Booked, focado em áudio",
       "publishedAt": "2026-12-14T13:00:54+00:00",
-      "state": "awaiting_reporting"
+      "state": "blocked",
+      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/lei-cortez-e-discutida-e-retirada-de-pauta-no-senado-sem-votacao",
@@ -323,19 +331,22 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/15/veja-fotos-do-happy-hour-da-drummond-livraria-de-2026",
       "sourceTitle": "Veja fotos do Happy Hour da Drummond Livraria de 2026",
       "publishedAt": "2026-12-15T15:53:51+00:00",
-      "state": "awaiting_reporting"
+      "state": "blocked",
+      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
       "sourceTitle": "Podcast do PublishNews #451 — Retrospectiva do mercado editorial de 2026",
       "publishedAt": "2026-12-15T15:35:07+00:00",
-      "state": "awaiting_reporting"
+      "state": "blocked",
+      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
       "sourceTitle": "Participe da cerimônia do ranking As Melhores Empresas Para Trabalhar — Mercado Editorial",
       "publishedAt": "2026-12-15T14:52:18+00:00",
-      "state": "awaiting_reporting"
+      "state": "blocked",
+      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/livro-de-memorias-do-cacique-raoni",
@@ -365,5 +376,26 @@
       "scheduledAt": "2026-12-16T15:00:00Z"
     }
   ],
-  "errors": []
+  "errors": [
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/veja-fotos-do-happy-hour-da-drummond-livraria-de-2026",
+      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
+      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
+      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
+      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/07/maristela-mafei-lanca-livro-de-memorias-sobre-a-ditadura-militar",
+      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
+    }
+  ]
 }

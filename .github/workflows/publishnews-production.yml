@@ -42,7 +42,9 @@ jobs:
           # Reconcile the generated report on current main, retaining any extra
           # leads from main; never force-push or overwrite editorial packages.
           cp publishnews-production-state.json "$RUNNER_TEMP/publishnews-result.json"
-          git restore --worktree -- cover-fingerprints.json
+          # The result is safely copied outside the worktree above. Restore only
+          # generated tracked files so a newer report cannot block checkout.
+          git restore --worktree -- cover-fingerprints.json publishnews-production-state.json
           git fetch origin main
           git checkout --detach origin/main
           python - <<'PY'
