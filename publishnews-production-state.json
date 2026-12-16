@@ -1,10 +1,9 @@
 {
-  "checkedAt": "2026-12-15T07:41:32.635469+00:00",
+  "checkedAt": "2026-12-16T03:44:57.884535+00:00",
   "total": 34,
   "counts": {
-    "published": 27,
-    "awaiting_reporting": 5,
-    "scheduled": 2
+    "published": 29,
+    "awaiting_reporting": 5
   },
   "items": [
     {
@@ -260,19 +259,19 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-do-livro-de-guadalajara-2026-2",
       "sourceTitle": "FIL Guadalajara ultrapassa a marca de um milhão de visitantes",
       "publishedAt": "2026-12-07T14:51:38+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "46691712-a726-4a32-a783-b0ea0679e781",
       "title": "Guadalajara supera um milhão de visitantes, mas registra redução no número de selos editoriais",
-      "scheduledAt": "2026-12-15T10:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/edimilson-canha-oceanos",
       "sourceTitle": "Edimilson de Almeida Pereira e Judite Canha Fernandes vencem Prêmio Oceanos 2026",
       "publishedAt": "2026-12-14T15:08:16+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "40d3eed5-1b1d-45ea-8bda-98e2f8f07c49",
       "title": "Oceanos premia poesia brasileira e romance português em edição com mais de três mil inscrições",
-      "scheduledAt": "2026-12-15T10:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/mercado-alemao-de-livros-2026",
