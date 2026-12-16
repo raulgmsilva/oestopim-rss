@@ -1,9 +1,10 @@
 {
-  "checkedAt": "2026-12-16T03:44:57.884535+00:00",
-  "total": 34,
+  "checkedAt": "2026-12-16T12:58:28.833578+00:00",
+  "total": 42,
   "counts": {
     "published": 29,
-    "awaiting_reporting": 5
+    "awaiting_reporting": 11,
+    "scheduled": 2
   },
   "items": [
     {
@@ -295,6 +296,60 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
       "sourceTitle": "HarperCollins cria selo Already Booked, focado em áudio",
       "publishedAt": "2026-12-14T13:00:54+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/lei-cortez-e-discutida-e-retirada-de-pauta-no-senado-sem-votacao",
+      "sourceTitle": "Lei Cortez é discutida e retirada de pauta no Senado sem votação",
+      "publishedAt": "2026-12-15T22:03:10+00:00",
+      "state": "scheduled",
+      "id": "1aac8cca-dcd7-487d-8213-cd63c0dd96b0",
+      "title": "Senado adia votação da Lei Cortez; limite para descontos em livros recém-lançados divide parlamentares",
+      "scheduledAt": "2026-12-16T14:00:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/qbd-books-comunidade-de-criadores-tiktok-shop",
+      "sourceTitle": "Rede australiana QBD Books cria comunidade de criadores de conteúdo à espera do TikTok Shop",
+      "publishedAt": "2026-12-15T16:04:21+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/veja-fotos-do-happy-hour-da-drummond-livraria-de-2026",
+      "sourceTitle": "Veja fotos do Happy Hour da Drummond Livraria de 2026",
+      "publishedAt": "2026-12-15T15:53:51+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
+      "sourceTitle": "Podcast do PublishNews #451 — Retrospectiva do mercado editorial de 2026",
+      "publishedAt": "2026-12-15T15:35:07+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
+      "sourceTitle": "Participe da cerimônia do ranking As Melhores Empresas Para Trabalhar — Mercado Editorial",
+      "publishedAt": "2026-12-15T14:52:18+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/livro-de-memorias-do-cacique-raoni",
+      "sourceTitle": "Livro de memórias do Cacique Raoni venceu o Prêmio Biblioteca Nacional",
+      "publishedAt": "2026-12-15T14:15:01+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/editorial-rio2c-janeiro",
+      "sourceTitle": "Pitching editorial do Rio2C recebe inscrições até janeiro",
+      "publishedAt": "2026-12-15T13:57:13+00:00",
+      "state": "scheduled",
+      "id": "a4d79610-426f-4d47-8ea4-09508feafd0f",
+      "title": "Rio2C abre seleção de obras literárias para publicação e adaptação; inscrições vão até janeiro",
+      "scheduledAt": "2026-12-16T13:30:00Z"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/15/reli-g-sys-sistema-de-gestao-livrarias-independentes-mexico",
+      "sourceTitle": "Rede de livrarias independentes do México lança sistema de gestão próprio",
+      "publishedAt": "2026-12-15T13:03:30+00:00",
       "state": "awaiting_reporting"
     }
   ],
