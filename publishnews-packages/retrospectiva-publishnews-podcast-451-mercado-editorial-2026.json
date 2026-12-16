@@ -1,0 +1,38 @@
+{
+  "reviewed": true,
+  "producedAt": "2026-12-16T13:20:00Z",
+  "source": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
+  "title": "Mercado do livro chega ao fim de 2026 em expansão, mas convive com disputas sobre tecnologia e direitos autorais",
+  "excerpt": "Retrospectiva do podcast PublishNews discute desafios tecnológicos e institucionais; dados do SNEL mostram avanço de 16,4% na receita no 11º período do varejo acompanhado.",
+  "paragraphs": [
+    "A reta final de 2026 reúne sinais de expansão comercial do livro no Brasil e debates ainda em aberto sobre a transformação tecnológica da indústria. Esses eixos aparecem na retrospectiva apresentada na edição 451 do podcast PublishNews, que revisita acontecimentos do ano no mercado editorial.",
+    "A descrição oficial do episódio, com duração de aproximadamente uma hora e dezesseis minutos, identifica Guilherme Sobota, Bruno Mendes e Beatriz Sardinha entre os participantes. Entre os assuntos listados estão inteligência artificial, audiolivros, vozes sintéticas, pirataria, censura e questões relacionadas ao Programa Nacional do Livro e do Material Didático (PNLD).",
+    "Os indicadores econômicos ajudam a dimensionar o cenário em que as discussões se inserem. O Sindicato Nacional dos Editores de Livros (SNEL) divulgou em 10 de dezembro os resultados do 11º Painel do Varejo de Livros, elaborado pela Nielsen BookScan. Na comparação com o mesmo intervalo de 2025, o faturamento aumentou 16,4% e a quantidade de exemplares vendidos avançou 11,2%.",
+    "No período analisado, as vendas movimentaram R$ 254,5 milhões e superaram 4,9 milhões de exemplares. A pesquisa mostra crescimento do mercado monitorado, mas seus dados não correspondem ao balanço definitivo de 2026 nem abrangem necessariamente toda a economia editorial, como compras governamentais ou vendas fora do painel.",
+    "A expansão do áudio, por sua vez, abre possibilidades para ampliar o acesso às narrativas, ao mesmo tempo que suscita questões sobre direitos de interpretação, remuneração e transparência na adoção de vozes sintéticas. A programação do podcast evidencia que o ano não se explica somente pelas receitas das livrarias: envolve também decisões editoriais, disputas regulatórias e políticas de formação de leitores.",
+    "A retrospectiva pode ser ouvida nos canais do PublishNews. As estatísticas citadas nesta matéria foram confrontadas com a divulgação do SNEL; os temas atribuídos ao episódio limitam-se aos conteúdos anunciados em sua descrição oficial. O fechamento anual dos indicadores permitirá distinguir melhor tendências de longo prazo e oscilações relacionadas ao calendário comercial."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "SNEL — 11º Painel do Varejo de Livros, 10 de dezembro de 2026",
+      "url": "https://snel.org.br/2026/12/10/mercado-livreiro-mantem-ritmo-forte-de-crescimento-e-supera-r-28-bilhoes-em-faturamento-em-2026/"
+    },
+    {
+      "kind": "primary",
+      "label": "Podcast do PublishNews — ficha oficial do episódio 451 via Amazon Music",
+      "url": "https://music.amazon.in/podcasts/fe760135-46b9-42a7-8dfb-9ef5ac46eb26/episodes/5eaf8a5a-debd-4cc1-a18a-10f8485eb437/podcast-do-publishnews-451---retrospectiva-2026-do-mercado-editorial"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Bienal_do_Livro_de_S%C3%A3o_Paulo_2010_%284911202351%29.jpg",
+    "credit": "Soraya de Castro Guedes / Editora Alcance / Wikimedia Commons — apresentação editorial na Bienal do Livro de São Paulo, agosto de 2010; foto de contexto histórico, não da gravação do podcast.",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Bienal_do_Livro_de_S%C3%A3o_Paulo_2010_(4911202351).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  }
+}
