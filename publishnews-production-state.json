@@ -1,10 +1,9 @@
 {
-  "checkedAt": "2026-12-16T13:27:03.341408+00:00",
+  "checkedAt": "2026-12-16T13:31:24.892628+00:00",
   "total": 42,
   "counts": {
-    "published": 29,
-    "scheduled": 12,
-    "blocked": 1
+    "published": 30,
+    "scheduled": 12
   },
   "items": [
     {
@@ -353,8 +352,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
       "sourceTitle": "Participe da cerimônia do ranking As Melhores Empresas Para Trabalhar — Mercado Editorial",
       "publishedAt": "2026-12-15T14:52:18+00:00",
-      "state": "blocked",
-      "error": "Capa visualmente repetida no acervo"
+      "state": "scheduled",
+      "id": "4663944e-e35c-4436-bd53-1c21877bdcf0",
+      "title": "Mercado editorial conhecerá empresas premiadas por práticas de gestão de pessoas em São Paulo",
+      "scheduledAt": "2026-12-16T19:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/livro-de-memorias-do-cacique-raoni",
@@ -369,10 +370,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/15/editorial-rio2c-janeiro",
       "sourceTitle": "Pitching editorial do Rio2C recebe inscrições até janeiro",
       "publishedAt": "2026-12-15T13:57:13+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "a4d79610-426f-4d47-8ea4-09508feafd0f",
       "title": "Rio2C abre seleção de obras literárias para publicação e adaptação; inscrições vão até janeiro",
-      "scheduledAt": "2026-12-16T13:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/reli-g-sys-sistema-de-gestao-livrarias-independentes-mexico",
@@ -384,10 +385,5 @@
       "scheduledAt": "2026-12-16T15:00:00Z"
     }
   ],
-  "errors": [
-    {
-      "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
-      "error": "Capa visualmente repetida no acervo"
-    }
-  ]
+  "errors": []
 }
