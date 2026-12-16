@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-16T13:24:08.058Z",
+  "checkedAt": "2026-12-16T13:27:03.341408+00:00",
   "total": 42,
   "counts": {
     "published": 29,
-    "blocked": 5,
-    "scheduled": 8
+    "scheduled": 12,
+    "blocked": 1
   },
   "items": [
     {
@@ -254,8 +254,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/07/maristela-mafei-lanca-livro-de-memorias-sobre-a-ditadura-militar",
       "sourceTitle": "Maristela Mafei lança livro de memórias sobre a ditadura militar",
       "publishedAt": "2026-12-07T15:04:35+00:00",
-      "state": "blocked",
-      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
+      "state": "scheduled",
+      "id": "b93126d5-026a-45b3-8b4a-20cacea0cbfc",
+      "title": "Maristela Mafei revisita a infância sob a ditadura em livro de memórias sobre o interior paulista",
+      "scheduledAt": "2026-12-16T17:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-do-livro-de-guadalajara-2026-2",
@@ -306,8 +308,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
       "sourceTitle": "HarperCollins cria selo Already Booked, focado em áudio",
       "publishedAt": "2026-12-14T13:00:54+00:00",
-      "state": "blocked",
-      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
+      "state": "scheduled",
+      "id": "108233cd-fce5-44f0-8f0c-c825b8e13687",
+      "title": "HarperCollins aposta em lançamentos de ficção que podem chegar primeiro em áudio",
+      "scheduledAt": "2026-12-16T18:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/lei-cortez-e-discutida-e-retirada-de-pauta-no-senado-sem-votacao",
@@ -331,22 +335,26 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/15/veja-fotos-do-happy-hour-da-drummond-livraria-de-2026",
       "sourceTitle": "Veja fotos do Happy Hour da Drummond Livraria de 2026",
       "publishedAt": "2026-12-15T15:53:51+00:00",
-      "state": "blocked",
-      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
+      "state": "scheduled",
+      "id": "608ad8b0-6b63-4619-996b-8574c3d32953",
+      "title": "Encontro da Drummond aproxima livreiros, editores e indústria gráfica na reta final do ano",
+      "scheduledAt": "2026-12-16T19:00:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
       "sourceTitle": "Podcast do PublishNews #451 — Retrospectiva do mercado editorial de 2026",
       "publishedAt": "2026-12-15T15:35:07+00:00",
-      "state": "blocked",
-      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
+      "state": "scheduled",
+      "id": "0f333a45-734d-4e2b-b7eb-c5785f8753f7",
+      "title": "Mercado do livro chega ao fim de 2026 em expansão, mas convive com disputas sobre tecnologia e direitos autorais",
+      "scheduledAt": "2026-12-16T18:30:00Z"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
       "sourceTitle": "Participe da cerimônia do ranking As Melhores Empresas Para Trabalhar — Mercado Editorial",
       "publishedAt": "2026-12-15T14:52:18+00:00",
       "state": "blocked",
-      "error": "Wikimedia original image HTTP 429; verified smaller licensed image prepared for retry"
+      "error": "Capa visualmente repetida no acervo"
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/livro-de-memorias-do-cacique-raoni",
@@ -378,24 +386,8 @@
   ],
   "errors": [
     {
-      "url": "https://www.publishnews.com.br/materias/2026/12/15/veja-fotos-do-happy-hour-da-drummond-livraria-de-2026",
-      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
-    },
-    {
-      "url": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
-      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
-    },
-    {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
-      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
-    },
-    {
-      "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
-      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
-    },
-    {
-      "url": "https://www.publishnews.com.br/materias/2026/12/07/maristela-mafei-lanca-livro-de-memorias-sobre-a-ditadura-militar",
-      "error": "Wikimedia image download returned HTTP 429; optimized verified version prepared for retry"
+      "error": "Capa visualmente repetida no acervo"
     }
   ]
 }
