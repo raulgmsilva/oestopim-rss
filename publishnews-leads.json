@@ -1,9 +1,56 @@
 {
-  "checkedAt": "2026-12-16T12:56:27.620593+00:00",
+  "checkedAt": "2026-12-16T15:51:36.455480+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
   "leads": [
+    {
+      "title": "Saúde mental das crianças: livro de estreia do selo Tumtum aborda o acolhimento dos sentimentos infantis",
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/selo-tumtum",
+      "publishedAt": "2026-12-16T15:18:16+00:00",
+      "sourceAuthor": "Studio PN",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Novo Plano Nacional de Cultura vira lei com vigência de 10 anos",
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/plano-nacional-de-cultura",
+      "publishedAt": "2026-12-16T15:02:05+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "Lei 15.584/26",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2026/lei-15584-14-dezembro-2026-800480-publicacaooriginal-182503-pl.html"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Metadados e marketing lideram as prioridades tecnológicas do mercado editorial, aponta pesquisa",
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/metadados-e-marketing",
+      "publishedAt": "2026-12-16T13:58:20+00:00",
+      "sourceAuthor": "Guilherme Sobota",
+      "outboundLinksToVerify": [
+        {
+          "label": "Publishing Technology Radar 2026",
+          "url": "https://publishingsignal.com/radar"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Micheliny Verunschk e Julia Codo vencem o Prêmio São Paulo de Literatura 2026",
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/premio-sao-paulo-de-literatura-2026",
+      "publishedAt": "2026-12-16T13:10:56+00:00",
+      "sourceAuthor": "Guilherme Sobota",
+      "outboundLinksToVerify": [
+        {
+          "label": "Prêmio São Paulo de Literatura",
+          "url": "https://www.premiosaopaulodeliteratura.org.br/"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
     {
       "title": "Lei Cortez é discutida e retirada de pauta no Senado sem votação",
       "url": "https://www.publishnews.com.br/materias/2026/12/15/lei-cortez-e-discutida-e-retirada-de-pauta-no-senado-sem-votacao",
@@ -316,65 +363,6 @@
       "state": "awaiting_independent_reporting"
     },
     {
-      "title": "APEL usa presentes inúteis para convencer portugueses a dar livros no Natal",
-      "url": "https://www.publishnews.com.br/materias/2026/12/10/apel-livros-no-natal",
-      "publishedAt": "2026-12-10T15:21:00+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "entrou no ar em 27 de novembro",
-          "url": "https://apel.pt/2026/11/27/apel-lanca-campanha-de-natal-que-desafia-os-portugueses-a-oferecer-mais-livros"
-        },
-        {
-          "label": "segundo o ECO",
-          "url": "https://eco.sapo.pt/2026/11/26/apel-transforma-os-presentes-de-natal-indesejados-em-argumento-para-oferecer-livros"
-        },
-        {
-          "label": "à Marketeer",
-          "url": "https://marketeer.sapo.pt/quem-nunca-recebeu-um-presente-inutil-ou-que-nao-tinha-nada-a-ver-consigo-a-apel-criou-um-grupo-de-apoio-liderado-por-rita-cabaco"
-        },
-        {
-          "label": "oferecalivros.pt",
-          "url": "https://oferecalivros.pt/"
-        },
-        {
-          "label": "segundo a Marketeer",
-          "url": "https://marketeer.sapo.pt/78-dos-portugueses-leram-pelo-menos-um-livro-em-2025-mas-compram-menos-revela-estudo"
-        },
-        {
-          "label": "Meios & Publicidade",
-          "url": "https://meiosepublicidade.pt/2026/11/26/ve-se-logo-que-nao-foi-um-livro-apel-faz-dos-presentes-inuteis-o-maior-argumento-para-oferecer-livros"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Grupo editorial francês lança editora de audiolivros com voz sintética",
-      "url": "https://www.publishnews.com.br/materias/2026/12/10/editora-de-audiolivros",
-      "publishedAt": "2026-12-10T13:51:58+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Livres Hebdo",
-          "url": "https://www.livreshebdo.fr/article/editis-lance-illia-works-une-maison-dedition-de-livres-audio-en-voix-de-synthese"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Setor do livro soma 73,8 mil empregos formais e folha de R$ 4 bilhões",
-      "url": "https://www.publishnews.com.br/materias/2026/12/10/setor-do-livro-soma-738-mil-empregos-formais-e-folha-de-r-4-bilhoes",
-      "publishedAt": "2026-12-10T13:13:38+00:00",
-      "sourceAuthor": "Guilherme Sobota",
-      "outboundLinksToVerify": [
-        {
-          "label": "clique aqui",
-          "url": "https://cbl.org.br/wp-content/uploads/2026/12/Ecossistema-do-Livro-no-Brasil-2025_divulgacao.pdf"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
       "title": "50 poetas homenageiam Belchior em antologia",
       "url": "https://www.publishnews.com.br/materias/2026/12/09/50-poetas-antologia",
       "publishedAt": "2026-12-09T16:41:15+00:00",
@@ -393,27 +381,6 @@
           "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/176734"
         }
       ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "CBL cria núcleo de proteção de direitos autorais no digital",
-      "url": "https://www.publishnews.com.br/materias/2026/12/09/direitos-autorais-no-digital",
-      "publishedAt": "2026-12-09T13:36:49+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Portal de Serviços da CBL",
-          "url": "https://www.cblservicos.org.br/"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Prêmio Sesc de Literatura lança livros vencedores de 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/09/premio-sesc-de-literatura-2026",
-      "publishedAt": "2026-12-09T13:21:42+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
       "state": "awaiting_independent_reporting"
     }
   ],
