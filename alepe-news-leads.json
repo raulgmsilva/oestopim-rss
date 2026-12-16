@@ -1,15 +1,26 @@
 {
-  "checkedAt": "2026-12-16T05:12:22.771854+00:00",
+  "checkedAt": "2026-12-16T16:16:42.987414+00:00",
   "source": "Alepe — notícias oficiais",
   "sourceUrl": "https://www.alepe.pe.gov.br/noticias/",
   "status": "partial",
   "mode": "original_reporting",
   "leads": [
     {
+      "title": "Prêmio País Amigo de Pernambuco é concedido a duas nações",
+      "url": "https://www.alepe.pe.gov.br/2026/12/16/alepe-concede-premio-pais-amigo-de-pernambuco-a-argentina-e-a-grecia",
+      "publishedAt": "2026-12-16T16:08:00+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "0d9dd9ece991e66040f7a5c95b717239d1e3be16b0777bbb9cece2353171c7cc",
+      "documentsToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
       "title": "Despedidas e balanços de mandatos marcam Plenário nesta terça",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/despedidas-e-balancos-de-mandatos-marcam-plenario-nesta-terca",
       "publishedAt": "2026-12-15T21:30:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "bffc0837f51f7ff251297138f540f1e69a5ed47e2cdc2869388f86e9de8ba304",
@@ -69,7 +80,7 @@
       "title": "Eduardo Capelastegui torna-se cidadão pernambucano",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/ceo-da-neoenergia-eduardo-capelastegui-torna-se-cidadao-pernambucano",
       "publishedAt": "2026-12-15T20:32:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "e4ffeae92d1c88a209ccd634016c75fdf9e0bd15602b76f46214eee416fdbc50",
@@ -117,7 +128,7 @@
       "title": "Bispo José Geraldo da Fonseca recebe título de Cidadão Pernambucano",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/bispo-jose-geraldo-da-fonseca-recebe-titulo-de-cidadao-pernambucano",
       "publishedAt": "2026-12-15T20:06:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "bdd7e377064a1800286945c08ce2d1ea178d3e05f4a2deb06c1c268af90cff98",
@@ -141,7 +152,7 @@
       "title": "Substitutivo reúne 19 projetos de proteção a mulheres vítimas de violência",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/substitutivo-reune-19-projetos-de-protecao-a-mulheres-vitimas-de-violencia",
       "publishedAt": "2026-12-15T19:37:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "3f72fb5783ce7fee40a9732088a06594bb67f41604395d49b7a3a39a58ca1fbe",
@@ -233,7 +244,7 @@
       "title": "Guias de turismo cobram regulamentação de lei e fiscalização da atividade",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/guias-de-turismo-cobram-regulamentacao-de-lei-e-fiscalizacao-da-atividade",
       "publishedAt": "2026-12-15T19:06:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "02e1ff9d65ad9ac03b9090c757f8f6578f44e94867e1030fa154e1837abeff03",
@@ -269,7 +280,7 @@
       "title": "Balanço da Apac acende novo alerta sobre efeitos do El Niño em Pernambuco",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/balanco-da-apac-acende-novo-alerta-sobre-efeitos-do-el-nino-em-pernambuco",
       "publishedAt": "2026-12-15T18:13:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "06a5ef4f55deb6e59cd061ea9745f10987f298f7d354781a9cfcd6ba071a340a",
@@ -290,10 +301,10 @@
       "state": "awaiting_independent_reporting"
     },
     {
-      "title": "Plenário: deputados trazem demandas de vigilantes e canavieiros",
+      "title": "Plenário expõe demandas de vigilantes e canavieiros",
       "url": "https://www.alepe.pe.gov.br/2026/12/14/plenario-deputados-trazem-demandas-de-vigilantes-e-canavieiros",
       "publishedAt": "2026-12-14T20:23:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "0a38a1045f5014386a3e452362a001c3e10105587648ae7c83ce4f4a6b5cb14e",
@@ -321,7 +332,7 @@
       "title": "Semana na Alepe: ato de reinauguração do Palácio celebra fim de um ano histórico",
       "url": "https://www.alepe.pe.gov.br/2026/12/11/semana-na-alepe-ato-de-reinauguracao-do-palacio-celebra-fim-de-um-ano-historico",
       "publishedAt": "2026-12-11T16:23:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "04366d4a35eadec9277876dbc0d88eb40b1e9e8e664d8014e5f81375a3d601dc",
@@ -389,7 +400,7 @@
       "title": "Dia dos Direitos Humanos é celebrado na Alepe",
       "url": "https://www.alepe.pe.gov.br/2026/12/11/dia-internacional-dos-direitos-humanos-e-celebrado-na-alepe-com-homenagens",
       "publishedAt": "2026-12-11T15:01:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "b3c27dae2f1d68b399ec808ec086a4bb7aff51e4e8457d5a475eee1e58b3ee32",
@@ -409,7 +420,7 @@
       "title": "Governo é cobrados após concessão da Compesa",
       "url": "https://www.alepe.pe.gov.br/2026/12/10/governo-e-empresas-sao-cobrados-por-problema-apos-concessao-parcial-da-compesa",
       "publishedAt": "2026-12-10T22:44:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
+      "verifiedAt": "2026-12-16T16:16:42.987414+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "8e2a9f31024218a3b4c9279cffd8f6304315dce4ba525acf8d0b6112d3a6eac7",
@@ -425,26 +436,6 @@
         {
           "label": "Dani Portela",
           "url": "https://www.alepe.pe.gov.br/parlamentar/dani-portela"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Após restauro histórico, Museu Palácio Joaquim Nabuco é entregue à população",
-      "url": "https://www.alepe.pe.gov.br/2026/12/10/apos-restauro-historico-museu-palacio-joaquim-nabuco-e-inaugurado",
-      "publishedAt": "2026-12-10T11:02:00+00:00",
-      "verifiedAt": "2026-12-16T05:12:22.771854+00:00",
-      "source": "Alepe — comunicação institucional",
-      "bodyAvailable": true,
-      "bodyFingerprint": "e2e56abcbe8e3b54de04f4e6c64d94192e96e9492ece5851d8b02287d492d9de",
-      "documentsToVerify": [
-        {
-          "label": "Álvaro Porto",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/alvaro-porto"
-        },
-        {
-          "label": "Francismar Pontes",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/francismar-pontes"
         }
       ],
       "state": "awaiting_independent_reporting"
