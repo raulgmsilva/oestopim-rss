@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-16T15:25:00.675519+00:00",
-  "total": 42,
+  "checkedAt": "2026-12-16T23:04:31.006775+00:00",
+  "total": 50,
   "counts": {
-    "published": 33,
-    "scheduled": 9
+    "published": 42,
+    "awaiting_reporting": 8
   },
   "items": [
     {
@@ -253,10 +253,10 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/07/maristela-mafei-lanca-livro-de-memorias-sobre-a-ditadura-militar",
       "sourceTitle": "Maristela Mafei lança livro de memórias sobre a ditadura militar",
       "publishedAt": "2026-12-07T15:04:35+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "b93126d5-026a-45b3-8b4a-20cacea0cbfc",
       "title": "Maristela Mafei revisita a infância sob a ditadura em livro de memórias sobre o interior paulista",
-      "scheduledAt": "2026-12-16T17:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/07/feira-do-livro-de-guadalajara-2026-2",
@@ -289,28 +289,28 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/14/bloomsbury-anthropic",
       "sourceTitle": "Bloomsbury recebe £ 7,2 milhões no primeiro pagamento do acordo com a Anthropic",
       "publishedAt": "2026-12-14T14:49:37+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "6f60b832-c096-40d1-a00b-1c17371868af",
       "title": "Bloomsbury recebe 7,2 milhões de libras em acordo judicial sobre livros pirateados pela Anthropic",
-      "scheduledAt": "2026-12-16T17:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/riley-sager-mantem-a-lideranca-da-lista-nielsen-publishnews-pela-segunda-semana-seguida",
       "sourceTitle": "Riley Sager mantém a liderança da Lista Nielsen-PublishNews pela segunda semana seguida",
       "publishedAt": "2026-12-14T14:27:19+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "be010830-f0ee-45b1-868d-bf1a4ff872b4",
       "title": "Thriller de Riley Sager assume protagonismo no ranking brasileiro de livros mais vendidos",
-      "scheduledAt": "2026-12-16T16:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/14/harpercollins-cria-selo-already-booked-focado-em-audio",
       "sourceTitle": "HarperCollins cria selo Already Booked, focado em áudio",
       "publishedAt": "2026-12-14T13:00:54+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "108233cd-fce5-44f0-8f0c-c825b8e13687",
       "title": "HarperCollins aposta em lançamentos de ficção que podem chegar primeiro em áudio",
-      "scheduledAt": "2026-12-16T18:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/lei-cortez-e-discutida-e-retirada-de-pauta-no-senado-sem-votacao",
@@ -325,46 +325,46 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/15/qbd-books-comunidade-de-criadores-tiktok-shop",
       "sourceTitle": "Rede australiana QBD Books cria comunidade de criadores de conteúdo à espera do TikTok Shop",
       "publishedAt": "2026-12-15T16:04:21+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "cd80c92b-e9a9-4718-9563-a2aa40e46635",
       "title": "Rede QBD mobiliza criadores literários antes da chegada do TikTok Shop à Austrália",
-      "scheduledAt": "2026-12-16T16:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/veja-fotos-do-happy-hour-da-drummond-livraria-de-2026",
       "sourceTitle": "Veja fotos do Happy Hour da Drummond Livraria de 2026",
       "publishedAt": "2026-12-15T15:53:51+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "608ad8b0-6b63-4619-996b-8574c3d32953",
       "title": "Encontro da Drummond aproxima livreiros, editores e indústria gráfica na reta final do ano",
-      "scheduledAt": "2026-12-16T19:00:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
       "sourceTitle": "Podcast do PublishNews #451 — Retrospectiva do mercado editorial de 2026",
       "publishedAt": "2026-12-15T15:35:07+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "0f333a45-734d-4e2b-b7eb-c5785f8753f7",
       "title": "Mercado do livro chega ao fim de 2026 em expansão, mas convive com disputas sobre tecnologia e direitos autorais",
-      "scheduledAt": "2026-12-16T18:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
       "sourceTitle": "Participe da cerimônia do ranking As Melhores Empresas Para Trabalhar — Mercado Editorial",
       "publishedAt": "2026-12-15T14:52:18+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "4663944e-e35c-4436-bd53-1c21877bdcf0",
       "title": "Mercado editorial conhecerá empresas premiadas por práticas de gestão de pessoas em São Paulo",
-      "scheduledAt": "2026-12-16T19:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/livro-de-memorias-do-cacique-raoni",
       "sourceTitle": "Livro de memórias do Cacique Raoni venceu o Prêmio Biblioteca Nacional",
       "publishedAt": "2026-12-15T14:15:01+00:00",
-      "state": "scheduled",
+      "state": "published",
       "id": "56647ac2-8a4e-4e22-9f18-fdbe423a3e00",
       "title": "Memórias do cacique Raoni recebem prêmio da Biblioteca Nacional dedicado à tradição oral",
-      "scheduledAt": "2026-12-16T15:30:00Z"
+      "scheduledAt": null
     },
     {
       "url": "https://www.publishnews.com.br/materias/2026/12/15/editorial-rio2c-janeiro",
@@ -383,6 +383,54 @@
       "id": "e36565ac-973a-4a56-bae4-9579f743117f",
       "title": "Livrarias independentes mexicanas desenvolvem sistema coletivo para administrar seus negócios",
       "scheduledAt": null
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/luciano-monteiro-educational-publishers-forum",
+      "sourceTitle": "Luciano Monteiro é novo presidente do Latin American Educational Publishers Forum",
+      "publishedAt": "2026-12-16T16:04:29+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/ia-brasileira-fbn",
+      "sourceTitle": "Acervo da Biblioteca Nacional será usado na criação de IA brasileira",
+      "publishedAt": "2026-12-16T15:51:52+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/selo-tumtum",
+      "sourceTitle": "Saúde mental das crianças: livro de estreia do selo Tumtum aborda o acolhimento dos sentimentos infantis",
+      "publishedAt": "2026-12-16T15:18:16+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/plano-nacional-de-cultura",
+      "sourceTitle": "Novo Plano Nacional de Cultura vira lei com vigência de 10 anos",
+      "publishedAt": "2026-12-16T15:02:05+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/romance-dubli-audiov",
+      "sourceTitle": "Romance da Dublinense terá adaptação audiovisual",
+      "publishedAt": "2026-12-16T13:59:00+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/metadados-e-marketing",
+      "sourceTitle": "Metadados e marketing lideram as prioridades tecnológicas do mercado editorial, aponta pesquisa",
+      "publishedAt": "2026-12-16T13:58:20+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/premio-sao-paulo-de-literatura-2026",
+      "sourceTitle": "Micheliny Verunschk e Julia Codo vencem o Prêmio São Paulo de Literatura 2026",
+      "publishedAt": "2026-12-16T13:10:56+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/16/bibliotecario-de-dom-joao-vi-inspira-romance-de-estreia-de-deborah-trois",
+      "sourceTitle": "Bibliotecário de Dom João VI inspira romance de estreia de Deborah Trois",
+      "publishedAt": "2026-12-16T11:00:37+00:00",
+      "state": "awaiting_reporting"
     }
   ],
   "errors": []
