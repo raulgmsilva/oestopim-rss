@@ -1,0 +1,43 @@
+{
+  "reviewed": true,
+  "producedAt": "2026-12-16T13:12:00Z",
+  "source": "https://www.publishnews.com.br/materias/2026/12/14/bloomsbury-anthropic",
+  "title": "Bloomsbury recebe 7,2 milhões de libras em acordo judicial sobre livros pirateados pela Anthropic",
+  "excerpt": "Editora britânica confirma primeira parcela decorrente de ação coletiva nos Estados Unidos; o caso distingue o emprego de obras no treinamento de IA da obtenção ilegal de exemplares.",
+  "paragraphs": [
+    "A editora britânica Bloomsbury Publishing informou em comunicado regulatório de 7 de dezembro que recebeu 7,2 milhões de libras, equivalentes a 9,3 milhões de dólares conforme a própria companhia, como primeira parcela do acordo resultante da ação coletiva Bartz e outros contra a Anthropic nos Estados Unidos.",
+    "O litígio envolve a aquisição de livros digitalizados sem autorização para compor uma biblioteca mantida pela desenvolvedora de inteligência artificial. O Tribunal Federal do Distrito Norte da Califórnia reconheceu a possibilidade de responsabilização pela obtenção de cópias pirateadas, questão distinta do debate sobre o uso transformativo de obras para treinamento de modelos.",
+    "Segundo o site oficial de administração do acordo coletivo, a aprovação final foi concedida pelo tribunal em 20 de julho de 2026. O procedimento inclui identificação das obras reivindicadas, comunicação aos titulares e distribuição dos valores. A Bloomsbury disse continuar participando desse processo em relação a pagamentos futuros, sem precisar o montante total a receber.",
+    "No mesmo informe, a companhia revelou que mantinha posição líquida de caixa de 22,8 milhões de libras em 31 de agosto e que havia quitado uma dívida de 10 milhões de dólares associada à aquisição da Rowman & Littlefield. São informações financeiras separadas: o comunicado não estabelece que a primeira parcela do acordo tenha sido destinada diretamente a essa quitação.",
+    "O caso interessa a autores e editoras porque evidencia a importância da origem dos dados utilizados por serviços de inteligência artificial. A discussão sobre licenças, conservação de cópias e modelos de remuneração envolve práticas juridicamente diferentes, que não devem ser tratadas como uma única conduta.",
+    "A decisão ocorreu sob o direito dos Estados Unidos e não constitui uma regra automática para disputas em outros países. No mercado do livro, o pagamento confirmado pela editora mostra que a questão autoral já deixou de ser exclusivamente teórica e produz consequências econômicas concretas para os agentes envolvidos."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Bloomsbury — comunicado regulatório de 7 de dezembro de 2026",
+      "url": "https://www.bloomsbury-ir.co.uk/media/press_releases/2026/071226.asp"
+    },
+    {
+      "kind": "primary",
+      "label": "Administração oficial do acordo Anthropic Copyright Settlement — documentos judiciais",
+      "url": "https://www.anthropiccopyrightsettlement.com/documents"
+    },
+    {
+      "kind": "primary",
+      "label": "Administração oficial do acordo — situação da ação coletiva",
+      "url": "https://www.anthropiccopyrightsettlement.com/"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Phillip_Burton_Federal_Building_%26_United_States_Courthouse.jpg",
+    "credit": "Marincyclist / Wikimedia Commons — edifício da Justiça Federal do Distrito Norte da Califórnia, São Francisco, junho de 2025; fotografia de arquivo.",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Phillip_Burton_Federal_Building_&_United_States_Courthouse.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}
