@@ -1,0 +1,38 @@
+{
+  "reviewed": true,
+  "producedAt": "2026-12-16T13:05:00Z",
+  "source": "https://www.publishnews.com.br/materias/2026/12/14/mercado-alemao-de-livros-2026",
+  "title": "Venda de livros na Alemanha chega a dezembro com receita 1,7% menor no ano",
+  "excerpt": "Dados do comércio livreiro até novembro mostram pressão sobre o volume vendido; a ficção e os livros de bolso registram desempenho melhor que outros segmentos.",
+  "paragraphs": [
+    "O mercado livreiro alemão entrou no período decisivo das compras de Natal sem recuperar as perdas acumuladas ao longo de 2026. O levantamento divulgado pela entidade representativa do setor, Börsenverein des Deutschen Buchhandels, aponta queda de 1,7% na receita entre janeiro e novembro, em comparação com os mesmos meses de 2025.",
+    "A retração não decorre simplesmente de uma mudança no preço dos livros. O número de exemplares comercializados caiu 2,3%, enquanto o preço médio avançou 0,6%. A combinação indica que o movimento financeiro das livrarias sofreu principalmente com a redução da quantidade de obras adquiridas.",
+    "Em novembro, a comparação interanual foi menos desfavorável: o faturamento permaneceu estável, as unidades vendidas aumentaram 0,7% e o preço médio recuou 0,6%, para 15,52 euros. Nas livrarias físicas com sortimento geral, o mês apresentou pequena melhora de receita, de 0,2%, embora o acumulado anual ainda apontasse queda de 0,6%.",
+    "Os formatos também exibiram trajetórias distintas. No acumulado do ano, os livros de capa dura e brochura perderam 3,1% de receita, enquanto os títulos de bolso avançaram 2,5%. Entre os gêneros acompanhados, a ficção cresceu 1,9%, em contraste com a redução em literatura infantil e juvenil e em não ficção.",
+    "O painel utiliza informações de 5.710 pontos de venda e não inclui o segmento específico de livros escolares e materiais de aprendizagem. É, portanto, um retrato do varejo acompanhado, e não um balanço definitivo de todo o setor cultural alemão. A temporada natalina ainda poderá alterar os resultados quando o mês de dezembro for incorporado às estatísticas.",
+    "Para o mercado editorial brasileiro, a experiência alemã oferece uma comparação relevante: acompanhar receita e volume separadamente ajuda a entender se a variação financeira reflete efetivamente mais leitores comprando livros ou o efeito de preços e formatos. Os números de novembro ainda não permitem concluir que a recuperação esteja consolidada."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Börsenverein — Branchen-Monitor Buch, novembro de 2026",
+      "url": "https://www.boersenverein.de/tx_boev_newsletter_view?tx_boev_pi14%5Bbackend_layout%5D=pagets__newsletter&tx_boev_pi14%5Buid%5D=3152"
+    },
+    {
+      "kind": "complementary",
+      "label": "The Bookseller — mercado livreiro alemão",
+      "url": "https://www.thebookseller.com/news/german-book-market-sales-down-17-in-2026-but-booksellers-positive-about-christmas"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Hagen%2C_Elberfelder_Stra%C3%9Fe_31_Thalia.jpg",
+    "credit": "Bärwinkel, Klaus / Wikimedia Commons — entrada da livraria Thalia em Hagen, Alemanha, 21/10/2023; fotografia de arquivo, sem alteração editorial.",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Hagen,_Elberfelder_Stra%C3%9Fe_31_Thalia.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}

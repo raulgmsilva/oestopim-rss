@@ -1,0 +1,38 @@
+{
+  "reviewed": true,
+  "producedAt": "2026-12-16T13:05:00Z",
+  "source": "https://www.publishnews.com.br/materias/2026/12/15/reli-g-sys-sistema-de-gestao-livrarias-independentes-mexico",
+  "title": "Livrarias independentes mexicanas desenvolvem sistema coletivo para administrar seus negócios",
+  "excerpt": "A rede RELI apresenta ferramenta de gestão voltada às particularidades do comércio de livros, com apoio tecnológico de Metabooks e Nielsen BookScan.",
+  "paragraphs": [
+    "A Red de Librerías Independientes (RELI), organização de livrarias independentes do México, desenvolveu uma plataforma de gestão voltada às necessidades específicas desses estabelecimentos. Denominada RELI G-SYS, a iniciativa procura reunir funções administrativas e reduzir a dependência de controles manuais e planilhas dispersas.",
+    "Segundo a apresentação oficial da rede, o desenvolvimento partiu de problemas identificados no cotidiano de livreiros, como dificuldades para conciliar estoques, gerenciar catálogos extensos, acompanhar vendas em feiras e organizar operações com equipes reduzidas. A proposta é oferecer alternativas compatíveis com diferentes níveis de investimento e digitalização.",
+    "A RELI informa contar com a colaboração tecnológica de Metabooks e Nielsen BookScan, empresas que atuam com metadados e informações sobre o mercado livreiro. A integração desses recursos busca aproximar a gestão comercial das características próprias do livro, cuja circulação envolve grande diversidade de títulos, edições e ritmos de venda.",
+    "A novidade foi divulgada no contexto da Feira Internacional do Livro de Guadalajara. No noticiário econômico mexicano, a iniciativa aparece entre esforços de cooperação para fortalecer livrarias independentes diante dos desafios de competir com estruturas de distribuição e venda de maior escala.",
+    "Para pequenos estabelecimentos, o controle de estoque tem efeitos que ultrapassam a organização contábil. Informações sobre disponibilidade, movimentação e rotatividade podem orientar decisões de compra e reposição, diminuindo o risco de comprometer recursos financeiros ou deixar títulos indisponíveis.",
+    "No entanto, o valor cultural de uma livraria não se resume à eficiência de seus sistemas: a curadoria, a relação com os leitores e a diversidade dos catálogos continuam essenciais. A própria rede apresenta o projeto como instrumento de apoio ao trabalho livreiro, e não como substituto da escolha editorial ou do atendimento humano. Seus efeitos práticos dependerão da adoção pelos estabelecimentos."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "RELI — apresentação oficial do RELI G-SYS",
+      "url": "https://reli.com.mx/reli-g-sys"
+    },
+    {
+      "kind": "complementary",
+      "label": "El Economista — debate e iniciativas das livrarias independentes",
+      "url": "https://www.eleconomista.com.mx/arteseideas/librerias-independientes-ganan-fuerza-competir-mercado-20261125-845833.html"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Librer%C3%ADas_de_viejo_en_Calle_Donceles_01.jpg",
+    "credit": "WendyAvilesR / Wikimedia Commons — livrarias de livros usados na rua Donceles, Cidade do México, janeiro de 2025; imagem de contexto, não comprova afiliação à RELI.",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Librer%C3%ADas_de_viejo_en_Calle_Donceles_01.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}
