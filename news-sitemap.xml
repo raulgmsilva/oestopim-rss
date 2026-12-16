@@ -1,6 +1,28 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/morte-do-cacique-raoni-aos-94-anos-repercute-na-imprensa-internacional-e-destaca-sua-luta-pela-amaz%C3%B4</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-15T14:49:14.986000+00:00</news:publication_date>
+      <news:title>Morte do cacique Raoni aos 94 anos repercute na imprensa internacional e destaca sua luta pela Amazônia</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/teresa-leit%C3%A3o-nega-aproxima%C3%A7%C3%A3o-do-pt-com-raquel-lyra-e-defende-in%C3%ADcio-da-escala-5x2</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-15T14:27:53.695000+00:00</news:publication_date>
+      <news:title>Teresa Leitão nega aproximação do PT com Raquel Lyra e defende início da escala 5x2</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-696cce75ef8da34f83de</loc>
     <news:news>
       <news:publication>
