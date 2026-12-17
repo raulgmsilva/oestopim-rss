@@ -1199,26 +1199,4 @@
       <news:title>Teresa Leitão nega aproximação do PT com Raquel Lyra e defende início da escala 5x2</news:title>
     </news:news>
   </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-696cce75ef8da34f83de</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T10:30:03.368000+00:00</news:publication_date>
-      <news:title>Oceanos premia poesia brasileira e romance português em edição com mais de três mil inscrições</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-13ec1d9432c7bb037294</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T10:00:40.808000+00:00</news:publication_date>
-      <news:title>Guadalajara supera um milhão de visitantes, mas registra redução no número de selos editoriais</news:title>
-    </news:news>
-  </url>
 </urlset>
