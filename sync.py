@@ -458,7 +458,113 @@ def related_cover_candidates(source, url):
                  for u,credit in original_photo_candidates(soup,soup.select_one(selector),source,response.url)
                  if "credito individual nao informado" not in norm(credit))
 
+# Reviewed companions for the 17 December feed backlog; exact canonical URLs only.
+# Existing credit/license and unique-cover checks still apply to every candidate.
+REVIEWED_RELATED_BY_URL = {
+    "https://www12.senado.leg.br/noticias/audios/2026/12/vai-a-camara-projeto-de-reducao-da-fracao-minima-de-parcelamento-de-imoveis-rurais": [
+        "https://www12.senado.leg.br/noticias/materias/2026/12/16/senado-aprova-reducao-da-area-minima-para-parcelamento-de-imoveis-rurais",
+        "https://www12.senado.leg.br/noticias/materias/2026/12/10/cra-aprova-reducao-da-fracao-minima-de-parcelamento-de-imoveis-rurais"
+    ],
+    "https://www12.senado.leg.br/noticias/audios/2026/12/prioridade-no-minha-casa-a-familias-que-tenham-criancas-com-cancer-vai-a-sancao": [
+        "https://www12.senado.leg.br/noticias/materias/2026/12/16/familias-de-jovens-com-cancer-terao-prioridade-no-minha-casa-minha-vida"
+    ],
+    "https://www12.senado.leg.br/noticias/videos/2026/12/projeto-da-poderes-ao-cade-para-fiscalizar-plataformas-digitais": [
+        "https://www12.senado.leg.br/noticias/materias/2026/12/16/regulamentacao-dos-mercados-digitais-vai-a-sancao"
+    ],
+    "https://www12.senado.leg.br/noticias/audios/2026/12/senado-aprova-incentivos-para-compra-de-reciclados-de-cooperativas-de-catadores": [
+        "https://www12.senado.leg.br/noticias/materias/2026/12/16/senado-estende-incentivo-tributario-a-reciclagem-copa-2027-e-outros-setores"
+    ],
+    "https://www12.senado.leg.br/noticias/audios/2026/12/senadores-autorizam-circulacao-de-tratores-em-acostamentos": [
+        "https://www12.senado.leg.br/noticias/materias/2026/12/16/volta-a-camara-permissao-para-trator-circular-em-acostamento-de-rodovia"
+    ],
+    "https://www.camara.leg.br/noticias/1330807-camara-aprova-projeto-que-permite-circulacao-de-tratores-em-acostamento-texto-segue-para-sancao": [
+        "https://www.camara.leg.br/noticias/1325734-camara-analisa-incentivos-a-copa-do-mundo-feminina-de-futebol-copia-copia-copia-copia-copia",
+        "https://www.camara.leg.br/noticias/1234844-comissao-aprova-permissao-para-trafego-de-trator-em-acostamento-de-rodovia/"
+    ],
+    "https://agenciabrasil.ebc.com.br/radioagencia-nacional/inovacao/audio/2026-12/acervo-da-biblioteca-nacional-sera-usado-para-desenvolver-ia": [
+        "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/acervo-da-biblioteca-nacional-sera-usado-para-criar-ia-brasileira"
+    ]
+}
+REVIEWED_ARCHIVE_BY_URL = {
+    "https://agenciabrasil.ebc.com.br/radioagencia-nacional/inovacao/audio/2026-12/acervo-da-biblioteca-nacional-sera-usado-para-desenvolver-ia": [
+        [
+            "Interior, Biblioteca Nacional do RJ.jpg",
+            "Interior da Biblioteca Nacional no Rio de Janeiro, foto de arquivo; não representa a assinatura do protocolo"
+        ]
+    ],
+    "https://agenciabrasil.ebc.com.br/radioagencia-nacional/geral/audio/2026-12/corpo-do-cacique-raoni-e-enterrado-apos-dois-dias-de-cerimonias": [
+        [
+            "Cacique Raoni.jpeg",
+            "Cacique Raoni Metuktire em retrato de arquivo; não registra as cerimônias fúnebres"
+        ],
+        [
+            "Raoni.jpg",
+            "Cacique Raoni Metuktire em retrato de 2007; não registra o funeral"
+        ]
+    ],
+    "https://agenciabrasil.ebc.com.br/radioagencia-nacional/saude/audio/2026-12/sao-paulo-confirma-segunda-morte-no-estado-por-mpox-em-2026": [
+        [
+            "Mpox Virus Particles.jpg",
+            "Micrografia eletrônica colorizada de partículas do vírus mpox, imagem científica de arquivo; não é amostra do paciente"
+        ],
+        [
+            "Mpox Virus Particle.jpg",
+            "Micrografia eletrônica colorizada de partícula do vírus mpox; imagem científica de arquivo"
+        ],
+        [
+            "Mpox Virus (52862091457).jpg",
+            "Micrografia eletrônica de partículas do vírus mpox, imagem científica ilustrativa"
+        ]
+    ],
+    "https://www12.senado.leg.br/noticias/audios/2026/12/aprovada-regulamentacao-de-corretoras-de-ativos-virtuais": [
+        [
+            "Casascius coin.jpg",
+            "Representação física de bitcoin, fotografia ilustrativa sobre ativos virtuais"
+        ],
+        [
+            "Physical bitcoin statistic coin.JPG",
+            "Representação física de bitcoin, fotografia ilustrativa sobre ativos virtuais"
+        ]
+    ],
+    "https://www12.senado.leg.br/noticias/audios/2026/12/politica-nacional-de-diagnostico-laboratorial-no-sus-vai-a-sancao": [
+        [
+            "Lab worker with blood samples.jpg",
+            "Profissional organizando amostras de sangue em laboratório; imagem ilustrativa de arquivo, não representa unidade do SUS"
+        ]
+    ],
+    "https://www.camara.leg.br/noticias/1330737-camara-aprova-regras-sobre-cobranca-por-custos-de-armazenamento-de-energia-em-baterias": [
+        [
+            "Commercial-main-battery-Polaron-Solar.jpg",
+            "Sistema comercial de armazenamento de energia em baterias; imagem ilustrativa, não representa o empreendimento noticiado"
+        ]
+    ],
+    "https://www12.senado.leg.br/noticias/audios/2026/12/senadores-autorizam-circulacao-de-tratores-em-acostamentos": [
+        [
+            "Tractors on a Highway.jpg",
+            "Tratores em rodovia em Uganda, fotografia de arquivo ilustrativa; não representa rodovia brasileira"
+        ]
+    ],
+    "https://www.camara.leg.br/noticias/1330807-camara-aprova-projeto-que-permite-circulacao-de-tratores-em-acostamento-texto-segue-para-sancao": [
+        [
+            "Tractor on the road.jpg",
+            "Trator em trânsito na Tanzânia, fotografia de arquivo ilustrativa; não representa rodovia brasileira"
+        ]
+    ]
+}
+
 def reviewed_cover_candidates(e,source):
+    canonical=e.link.split("#")[0].rstrip("/")
+    for url in REVIEWED_RELATED_BY_URL.get(canonical,()):
+        try:
+            yield from related_cover_candidates(source,url)
+        except Exception as ex:
+            logging.warning("Fotografia de reportagem relacionada indisponível: %s | %s",str(ex),url)
+    for filename,description in REVIEWED_ARCHIVE_BY_URL.get(canonical,()):
+        try:
+            u,credit,_=commons_image(filename,description)
+            yield u,credit
+        except Exception as ex:
+            logging.warning("Fotografia de arquivo indisponível: %s | %s",str(ex),filename)
     headline=norm(e.title)
     for agency,pattern,urls in RELATED_COVER_RULES:
         if source!=agency or not re.search(pattern,headline):continue
