@@ -1,0 +1,42 @@
+{
+  "reviewed": true,
+  "producedAt": "2026-12-17T11:41:23.150Z",
+  "source": "https://www.publishnews.com.br/materias/2026/12/16/bibliotecario-de-dom-joao-vi-inspira-romance-de-estreia-de-deborah-trois",
+  "title": "Pesquisa de família leva escritora brasileira a reinventar a história de bibliotecário de Dom João VI",
+  "excerpt": "Em O segredo de Marrocos, Deborah Trois transforma documentos históricos e descobertas genealógicas em seu romance de estreia.",
+  "paragraphs": [
+    "Uma investigação sobre a própria ascendência abriu à escritora brasileira Deborah Trois um caminho para a ficção histórica. O segredo de Marrocos: a última carta do bibliotecário real de Dom João VI é seu romance de estreia, publicado no Brasil pela Editora Appris. O livro tem 198 páginas e chegou ao circuito de lançamentos brasileiro em dezembro, após sua apresentação em Portugal.",
+    "A autora conta que é descendente de Luiz Joaquim, personagem histórico cuja trajetória encontrou por meio da pesquisa genealógica. Em entrevista à Rádio França Internacional (RFI), Trois relatou que se mudou para Portugal em 2020. O contato com fontes históricas e os vínculos familiares ajudaram a estimular o processo que resultou no romance.",
+    "A apresentação da editora relaciona a narrativa a cartas, documentação civil e arquivos conservados ao longo dos séculos. A figura de Joaquinna, uma criança cuja identidade emerge de registros fragmentários, assume posição central na construção literária. O enredo explora justamente o espaço entre aquilo que os documentos revelam e o que deixam sem resposta.",
+    "O vínculo com a história da biblioteca real torna a obra especialmente interessante para leitores de literatura e história luso-brasileira. Mais do que transformar uma grande figura política em protagonista, a narrativa desloca a atenção para um personagem relacionado ao trabalho de preservar e organizar documentos, atividade indispensável para que as gerações posteriores conheçam o passado.",
+    "É importante distinguir o procedimento de investigação histórica do resultado literário: a editora apresenta o volume como ficção baseada em acontecimentos documentados. Por isso, diálogos, motivações e reconstruções narrativas não devem ser tratados automaticamente como provas historiográficas. A contribuição do romance está em colocar a experiência humana em diálogo com os limites do arquivo e estimular novas perguntas sobre a memória familiar."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Editora Appris — ficha e apresentação do romance",
+      "url": "https://editoraappris.com.br/produto/o-segredo-de-marrocos-a-ultima-carta-do-bibliotecario-real-de-dom-joao-vi/"
+    },
+    {
+      "kind": "complementary",
+      "label": "RFI/UOL — entrevista com a autora",
+      "url": "https://noticias.uol.com.br/ultimas-noticias/rfi/2026/09/05/brasileira-lanca-romance-depois-de-descobrir-ser-descendente-do-bibliotecario-de-d-joao-vi.htm"
+    },
+    {
+      "kind": "complementary",
+      "label": "Jornal Nota — cobertura do lançamento",
+      "url": "https://jornalnota.com.br/2026/12/10/em-primeiro-livro-deborah-trois-resgata-segredo-e-a-vida-de-bibliotecario-de-dom-joao-vi/"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Busto_Jo%C3%A3o_VI.jpg/960px-Busto_Jo%C3%A3o_VI.jpg",
+    "credit": "NAMmc2 / Wikimedia Commons — busto de Dom João VI, 16/07/2018; imagem histórica contextual redimensionada",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Busto_Jo%C3%A3o_VI.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}

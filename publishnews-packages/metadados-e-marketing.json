@@ -1,0 +1,37 @@
+{
+  "reviewed": true,
+  "producedAt": "2026-12-17T11:41:23.150Z",
+  "source": "https://www.publishnews.com.br/materias/2026/12/16/metadados-e-marketing",
+  "title": "Descoberta de livros ganha prioridade entre editoras em radar internacional de tecnologia",
+  "excerpt": "Pesquisa com 127 respostas válidas aponta enriquecimento de metadados e automação de marketing no topo dos investimentos tecnológicos pretendidos para os próximos 12 meses.",
+  "paragraphs": [
+    "Organizar informações sobre os livros deixou de ser uma questão restrita ao catálogo das editoras. O Publishing Technology Radar 2026 indica que encontrar o leitor em um ambiente de busca cada vez mais diversificado está entre os desafios tecnológicos que mais mobilizam as empresas do setor. O relatório reúne entrevistas e respostas de uma pesquisa internacional realizada em agosto.",
+    "O levantamento examinou 32 tendências tecnológicas, identificadas com base em 15 entrevistas exploratórias. Dos 141 questionários recebidos, 127 foram considerados válidos para a pontuação, depois da exclusão de fornecedores de tecnologia e serviços e consultores independentes. Desse conjunto, 102 respostas vieram de editoras e organizações de mídia.",
+    "O recurso mais citado entre as prioridades para os 12 meses seguintes foi o aprimoramento de metadados com inteligência artificial, indicado por 41% dos participantes. Em seguida aparecem a automação de marketing (39%), a otimização para mecanismos generativos e plataformas de respostas (33%) e o enriquecimento semântico (31%). Não se trata necessariamente de tecnologia já adotada por essas empresas, mas de suas intenções de prioridade.",
+    "Metadados são informações como autoria, temas, títulos, ISBN, edição e características de um livro. Quando esses registros são consistentes, permitem que livrarias, bibliotecas e ferramentas de pesquisa identifiquem obras com maior precisão. A expansão das buscas mediadas por assistentes digitais torna especialmente importante a qualidade dos dados fornecidos por quem publica.",
+    "Os próprios responsáveis pelo radar ressalvam que a amostra não tem pretensão de representatividade estatística. Assim, os percentuais descrevem as percepções das organizações consultadas e não devem ser projetados automaticamente para todo o mercado brasileiro. O estudo pode, contudo, orientar perguntas práticas sobre a infraestrutura de catálogos, o alcance de campanhas e o controle editorial sobre informações produzidas por sistemas automatizados."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Digital Publishing Report — resultados e metodologia do Publishing Technology Radar 2026",
+      "url": "https://digital-publishing-report.de/publishing-technology-radar-2026-the-report/"
+    },
+    {
+      "kind": "primary",
+      "label": "Publishing Signal — projeto Publishing Technology Radar",
+      "url": "https://publishingsignal.com/radar"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Beyond_Binary_im_Regal_FBM26.jpg/960px-Beyond_Binary_im_Regal_FBM26.jpg",
+    "credit": "Blauschrift / Wikimedia Commons — livro em exposição na Feira do Livro de Frankfurt, 07/10/2026; ilustração contextual redimensionada",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Beyond_Binary_im_Regal_FBM26.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}

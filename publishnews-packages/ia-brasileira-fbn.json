@@ -1,0 +1,37 @@
+{
+  "reviewed": true,
+  "producedAt": "2026-12-17T11:41:23.149Z",
+  "source": "https://www.publishnews.com.br/materias/2026/12/16/ia-brasileira-fbn",
+  "title": "Biblioteca Nacional coloca memória digital do Brasil no centro de projeto de inteligência artificial",
+  "excerpt": "Acordo entre FBN, ABIN e LNCC abre caminho para modelos em português; acesso ao acervo e transparência serão questões centrais da iniciativa.",
+  "paragraphs": [
+    "Em vez de depender exclusivamente de bases de dados produzidas no exterior, três instituições públicas brasileiras pretendem aproximar a inteligência artificial da memória documental do país. Fundação Biblioteca Nacional (FBN), Agência Brasileira de Inteligência (ABIN) e Laboratório Nacional de Computação Científica (LNCC) assinaram, em Brasília, um protocolo de intenções em 14 de dezembro. A iniciativa foi anunciada pela FBN no dia seguinte.",
+    "A escala da proposta é expressiva. A biblioteca informa manter mais de três milhões de documentos disponíveis para consulta livre, entre os quais milhares de coleções de periódicos: mais de oito mil títulos já foram digitalizados. O conjunto total de seu patrimônio supera dez milhões de itens. Esses números não significam, entretanto, que todos os materiais serão efetivamente empregados no treinamento.",
+    "O trabalho de infraestrutura deverá envolver ABIN e LNCC, responsáveis por desenvolver recursos de software e hardware destinados aos modelos de linguagem. A FBN aporta o patrimônio documental, cujo valor vai além da quantidade: jornais históricos, registros literários e diferentes formas de escrita permitem estudar as transformações do português brasileiro ao longo do tempo.",
+    "Para a pesquisa e para o mercado do livro, a iniciativa levanta perguntas sobre a seleção dos materiais, a qualidade da digitalização, os direitos autorais e a rastreabilidade das respostas. Um documento disponível para leitura não é necessariamente de domínio público. A definição dos critérios técnicos e jurídicos para o uso das coleções será importante para que a memória cultural possa alimentar a inovação sem desconsiderar os titulares de direitos.",
+    "A assinatura inaugura uma etapa de cooperação institucional, mas não equivale ao lançamento de um produto pronto para o público. O comunicado consultado não apresenta um cronograma de disponibilização do modelo nem descreve a forma como pesquisadores, leitores ou editoras poderão utilizá-lo. O que já está estabelecido é o propósito de desenvolver tecnologia em língua portuguesa com participação de instituições nacionais."
+  ],
+  "sources": [
+    {
+      "kind": "primary",
+      "label": "Fundação Biblioteca Nacional — comunicado oficial",
+      "url": "https://www.gov.br/bn/pt-br/central-de-conteudos/noticias/acervo-da-biblioteca-nacional-sera-usado-na-criacao-de-uma-ia-brasileira"
+    },
+    {
+      "kind": "complementary",
+      "label": "Agência Brasil — cobertura da parceria",
+      "url": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/acervo-da-biblioteca-nacional-sera-usado-para-criar-ia-brasileira"
+    }
+  ],
+  "categories": [
+    "Literatura",
+    "Cultura"
+  ],
+  "cover": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Interior,_Biblioteca_Nacional_do_RJ.jpg/1280px-Interior,_Biblioteca_Nacional_do_RJ.jpg",
+    "credit": "Fabiano Caruso / Wikimedia Commons — interior da Biblioteca Nacional do Rio de Janeiro, 16/07/2010; imagem de arquivo redimensionada",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Interior,_Biblioteca_Nacional_do_RJ.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+  }
+}
