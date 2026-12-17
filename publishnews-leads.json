@@ -1,9 +1,121 @@
 {
-  "checkedAt": "2026-12-17T09:37:04.718943+00:00",
+  "checkedAt": "2026-12-17T16:20:55.848835+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
   "leads": [
+    {
+      "title": "Luz da Serra Virtual e Cogna lideram o ranking Melhores Empresas para Trabalhar — Mercado Editorial 2026",
+      "url": "https://www.publishnews.com.br/materias/2026/12/17/luz-da-serra-virtual-e-cogna-lideram-o-ranking-melhores-empresas-para-trabalhar-mercado-editorial-2026",
+      "publishedAt": "2026-12-17T16:04:25+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "Great Place To Work",
+          "url": "https://gptw.com.br/"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "O futuro do publishing talvez não comece pelo livro",
+      "url": "https://www.publishnews.com.br/materias/2026/12/17/o-futuro-do-publishing-talvez-nao-comece-pelo-livro",
+      "publishedAt": "2026-12-17T15:55:10+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Processo judicial contra Meta indica plano para destruir livros",
+      "url": "https://www.publishnews.com.br/materias/2026/12/17/meta-processo-livros",
+      "publishedAt": "2026-12-17T15:51:48+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "The Guardian",
+          "url": "https://www.theguardian.com/technology/2026/dec/16/meta-planned-to-scan-and-destroy-books-to-train-ai-systems-documents-show"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Observatório de Leitura Digital na América Latina analisará comportamento de leitores",
+      "url": "https://www.publishnews.com.br/materias/2026/12/17/observatorio-de-leitura-digital-na-america-latina-analisara-comportamento-de-leitores",
+      "publishedAt": "2026-12-17T15:50:29+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "Spanish Market Report 2026",
+          "url": "https://www.bookwire.com/spanish-market-report-2026"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Editora Senac São Paulo celebra reconhecimento nacional e internacional de seu catálogo",
+      "url": "https://www.publishnews.com.br/materias/2026/12/17/editora-senac-sao-paulo-celebra-reconhecimento-nacional-e-internacional-de-seu-catalogo",
+      "publishedAt": "2026-12-17T13:19:09+00:00",
+      "sourceAuthor": "Studio PN",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Lei Cortez: quem foi a favor, quem foi contra e quem mudou de lado",
+      "url": "https://www.publishnews.com.br/materias/2026/12/17/lei-cortez-quem-foi-a-favor-e-contra",
+      "publishedAt": "2026-12-17T13:00:00+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [
+        {
+          "label": "regimento da Casa",
+          "url": "https://www.senado.gov.br/comissoes/documentos/SGM/regimentoArt_332.pdf"
+        },
+        {
+          "label": "PLS 49/2015",
+          "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/119760"
+        },
+        {
+          "label": "segundo o site 40 Graus",
+          "url": "https://40graus.com.br/senado-limite-descontos-livros-lei-cortez"
+        },
+        {
+          "label": "comissão",
+          "url": "https://www25.senado.leg.br/web/atividade/notas-taquigraficas/-/notas/r/13028"
+        },
+        {
+          "label": "primeiro recurso",
+          "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/165994"
+        },
+        {
+          "label": "discursos contrários",
+          "url": "https://www25.senado.leg.br/web/atividade/notas-taquigraficas/-/notas/s/594195"
+        },
+        {
+          "label": "texto em discussão",
+          "url": "https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/4ad1f2c7-4f09-4fc9-9508-3219490ed7c8"
+        },
+        {
+          "label": "consulta pública do Senado",
+          "url": "https://www12.senado.leg.br/ecidadania/visualizacaomateria?id=119760"
+        },
+        {
+          "label": "20% a 30% do faturamento",
+          "url": "https://agenciabrasil.ebc.com.br/cultura/noticia/2026-12/senado-pode-votar-projeto-do-preco-fixo-do-livro-na-quarta-feira"
+        },
+        {
+          "label": "anunciou à Folha",
+          "url": "https://www1.folha.uol.com.br/colunas/walter-porto/2026/09/industria-do-livro-esta-doente-e-descontos-enganam-leitores-diz-martins-fontes.shtml"
+        },
+        {
+          "label": "Folha de S.Paulo, 2026",
+          "url": "https://www1.folha.uol.com.br/colunas/walter-porto/2026/10/editoras-reagem-a-criticas-de-martins-fontes-contra-descontos-em-livros.shtml"
+        },
+        {
+          "label": "Gramatura Alta, 2026",
+          "url": "https://gramaturaalta.com.br/2026/12/10/lei-cortez-14-motivos-que-demonstram-como-ela-pode-destruir-o-leitor"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
     {
       "title": "Luciano Monteiro é novo presidente do Latin American Educational Publishers Forum",
       "url": "https://www.publishnews.com.br/materias/2026/12/16/luciano-monteiro-educational-publishers-forum",
@@ -73,14 +185,6 @@
           "url": "https://www.premiosaopaulodeliteratura.org.br/"
         }
       ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Bibliotecário de Dom João VI inspira romance de estreia de Deborah Trois",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/bibliotecario-de-dom-joao-vi-inspira-romance-de-estreia-de-deborah-trois",
-      "publishedAt": "2026-12-16T11:00:37+00:00",
-      "sourceAuthor": "Studio PN",
-      "outboundLinksToVerify": [],
       "state": "awaiting_independent_reporting"
     },
     {
@@ -275,45 +379,6 @@
       "state": "awaiting_independent_reporting"
     },
     {
-      "title": "Instituto para a Democratização da Leitura Digital quer conectar negócios e políticas públicas de leitura",
-      "url": "https://www.publishnews.com.br/materias/2026/12/11/instituto-para-a-democratizacao-da-leitura-digital-quer-conectar-negocios-e-politicas-publicas-de-leitura",
-      "publishedAt": "2026-12-11T15:28:01+00:00",
-      "sourceAuthor": "Guilherme Sobota",
-      "outboundLinksToVerify": [
-        {
-          "label": "novo site do Instituto",
-          "url": "https://idld.org/"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Mercado editorial chinês perde receita e lucro em 2025, mas lançamentos crescem e exportações sobem",
-      "url": "https://www.publishnews.com.br/materias/2026/12/11/mercado-editorial-chines-2025",
-      "publishedAt": "2026-12-11T14:55:23+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "China Press, Publication, Radio and Television Journal",
-          "url": "https://www.im-pg.com/zbzx/15524.shtml"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Itália bate recorde na venda de direitos de tradução em 2025",
-      "url": "https://www.publishnews.com.br/materias/2026/12/11/italia-bate-recorde-na-venda-de-direitos-de-traducao-em-2025",
-      "publishedAt": "2026-12-11T14:37:31+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Il Libraio",
-          "url": "https://www.illibraio.it/news/editoria/editoria-italiana-nel-mondo-2026-1514041"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
       "title": "‘Ambientes de alta confiança atraem e mantêm talentos’, diz diretora do Great Place to Work",
       "url": "https://www.publishnews.com.br/materias/2026/12/11/ambientes-de-alta-confianca-atraem-e-mantem-talentos-diz-diretora-do-great-place-to-work",
       "publishedAt": "2026-12-11T14:11:44+00:00",
@@ -339,27 +404,6 @@
         {
           "label": "https://www.academiadoescritor.com.br/workshoppresente/.",
           "url": "https://www.academiadoescritor.com.br/workshoppresente"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Páginas de livros do PublishNews passam a mostrar preço de capa e histórico na lista de mais vendidos",
-      "url": "https://www.publishnews.com.br/materias/2026/12/10/paginas-de-livros-do-publishnews-mostram-preco-de-capa-e-historico-na-lista",
-      "publishedAt": "2026-12-10T15:47:46+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Miguel D’Alte vence Prêmio Literário José Saramago 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/10/miguel-dalte-premio",
-      "publishedAt": "2026-12-10T15:39:46+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "site oficial da premiação",
-          "url": "https://www.premiojosesaramago.pt/"
         }
       ],
       "state": "awaiting_independent_reporting"
