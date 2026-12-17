@@ -551,6 +551,51 @@ REVIEWED_ARCHIVE_BY_URL = {
         ]
     ]
 }
+REVIEWED_ARCHIVE_BY_URL.update({
+    "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-12/chuva-e-ventos-fortes-provocam-transtornos-em-municipios-do-rio": [
+        [
+            "Tempestade no Rio de Janeiro visto do Pão de Açúcar.jpg",
+            "Tempestade no Rio de Janeiro vista do Pão de Açúcar em 2014; fotografia de arquivo, não representa o temporal noticiado"
+        ]
+    ],
+    "https://www.camara.leg.br/noticias/1330857-camara-aprova-aumento-de-pena-para-quem-praticar-roubo-usando-capacete-ou-mascara": [
+        [
+            "Full-Face Helmet 9274.jpg",
+            "Capacete integral de motociclista em imagem ilustrativa; não é objeto apreendido nem registro de crime"
+        ],
+        [
+            "Motorcycle helmet.jpg",
+            "Capacete de motociclista em imagem ilustrativa; não representa objeto apreendido"
+        ]
+    ],
+    "https://www12.senado.leg.br/noticias/materias/2026/12/17/senado-aprova-reajuste-para-servidores-da-camara-texto-vai-a-sancao": [
+        [
+            "Camaradeputados2006.jpg",
+            "Plenário da Câmara dos Deputados em julho de 2006; foto de arquivo, não representa a votação atual"
+        ],
+        [
+            "Plenário do Congresso - 49649052613.jpg",
+            "Plenário da Câmara durante sessão conjunta do Congresso em 2020; foto de arquivo, não representa a votação atual"
+        ]
+    ],
+    "https://agenciagov.ebc.com.br/noticias/202612/camara-dos-deputados-aprova-pl-de-regulamentacao-da-negociacao-das-relacoes-de-trabalho-no-servico-publico": [
+        [
+            "Brazilprotesters.jpg",
+            "Servidores federais da área ambiental manifestam-se por reestruturação da carreira em Brasília, em 2010; foto de arquivo, não representa a deliberação atual"
+        ],
+        [
+            "Trade union demonstration in Brasilia.jpg",
+            "Manifestação sindical em Brasília, imagem de arquivo; não representa a votação atual"
+        ]
+    ],
+    "https://agenciagov.ebc.com.br/noticias/202612/codefat-ratifica-duas-parcelas-adicionais-do-seguro-desemprego-em-tupancireta-rs": [
+        [
+            "Carteiradetrabalho.jpg",
+            "Distribuição de carteiras de trabalho em Brasília em 2007; imagem de arquivo ilustrativa sobre direitos trabalhistas, não representa a calamidade em Tupanciretã"
+        ]
+    ]
+})
+
 
 def reviewed_cover_candidates(e,source):
     canonical=e.link.split("#")[0].rstrip("/")
