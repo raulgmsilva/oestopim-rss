@@ -596,6 +596,8 @@ REVIEWED_ARCHIVE_BY_URL.update({
     ]
 })
 
+REVIEWED_ARCHIVE_BY_URL["https://agenciabrasil.ebc.com.br/radioagencia-nacional/internacional/audio/2026-12/diminuem-chances-de-encontrar-sobreviventes-em-explosao-na-india"] = [["Coal mine in West bengal.jpg","Mina de carvão em Bengala Ocidental, Índia, fotografia de arquivo de 2017; não representa o local nem o resgate do acidente noticiado"]]
+
 
 def reviewed_cover_candidates(e,source):
     canonical=e.link.split("#")[0].rstrip("/")
