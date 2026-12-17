@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T16:20:55.848835+00:00",
+  "checkedAt": "2026-12-17T20:42:51.030655+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
@@ -376,6 +376,19 @@
       "publishedAt": "2026-12-14T13:00:54+00:00",
       "sourceAuthor": "Redação PublishNews",
       "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
+    {
+      "title": "Instituto para a Democratização da Leitura Digital quer conectar negócios e políticas públicas de leitura",
+      "url": "https://www.publishnews.com.br/materias/2026/12/11/instituto-para-a-democratizacao-da-leitura-digital-quer-conectar-negocios-e-politicas-publicas-de-leitura",
+      "publishedAt": "2026-12-11T15:28:01+00:00",
+      "sourceAuthor": "Guilherme Sobota",
+      "outboundLinksToVerify": [
+        {
+          "label": "novo site do Instituto",
+          "url": "https://idld.org/"
+        }
+      ],
       "state": "awaiting_independent_reporting"
     },
     {
