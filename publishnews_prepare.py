@@ -74,7 +74,7 @@ def generate(lead,sources):
             "sem inventar licença ou URL. O texto não está aprovado, será revisado independentemente.")
     response=requests.post("http://127.0.0.1:11434/api/chat",json={"model":MODEL,
         "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(msg,ensure_ascii=False)}],
-        "format":SCHEMA,"stream":False,"options":{"temperature":0.1,"num_ctx":8192,"num_predict":2500},"keep_alive":"10m"},timeout=(10,240))
+        "format":SCHEMA,"stream":False,"options":{"temperature":0.1,"num_ctx":8192,"num_predict":2500},"keep_alive":"10m"},timeout=(10,480))
     response.raise_for_status()
     return json.loads(response.json()["message"]["content"])
 def candidate_valid(p,n):
@@ -99,7 +99,7 @@ def main():
     state=json.loads(STATE.read_text()).get("items",[]) if STATE.exists() else []
     leads=json.loads(LEADS.read_text())["leads"]
     todo=pending(leads,state,read_files(PACKAGES),read_files(OUT))
-    start=time.monotonic();made=0;attempts=0
+    start=time.monotonic();made=0;attempts=0;failures=[]
     for lead in todo[:MAX]:
         if time.monotonic()-start>38*60:break
         attempts+=1
@@ -121,6 +121,10 @@ def main():
             (OUT/(key(lead["url"])+".json")).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n")
             made+=1
             print("PUBLISHNEWS CANDIDATE SAVED",lead["url"],flush=True)
-        except Exception as e:print("PUBLISHNEWS PREPARATION DEFERRED",lead["url"],type(e).__name__,str(e)[:180],flush=True)
+        except Exception as e:
+            failures.append({"url":lead["url"],"type":type(e).__name__,"error":str(e)[:180]})
+            print("PUBLISHNEWS PREPARATION DEFERRED",lead["url"],type(e).__name__,str(e)[:180],flush=True)
     print("PUBLISHNEWS PREPARATION SUMMARY",json.dumps({"attempted":attempts,"candidates":made,"remaining":max(0,len(todo)-made),"published":0}),flush=True)
+    if failures and not made:
+        raise SystemExit("PublishNews: no candidates produced; see deferred reasons")
 if __name__=="__main__":main()
