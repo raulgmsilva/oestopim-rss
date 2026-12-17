@@ -1,15 +1,39 @@
 {
-  "checkedAt": "2026-12-17T10:27:12.741978+00:00",
+  "checkedAt": "2026-12-17T16:52:50.449473+00:00",
   "source": "Alepe — notícias oficiais",
   "sourceUrl": "https://www.alepe.pe.gov.br/noticias/",
-  "status": "partial",
+  "status": "ok",
   "mode": "original_reporting",
   "leads": [
+    {
+      "title": "Alepe celebra centenário do Grande Oriente de Pernambuco",
+      "url": "https://www.alepe.pe.gov.br/2026/12/17/alepe-celebra-centenario-da-grande-oriente-de-pernambuco",
+      "publishedAt": "2026-12-17T15:34:00+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
+      "source": "Alepe — comunicação institucional",
+      "bodyAvailable": true,
+      "bodyFingerprint": "cc3836b0e8d262907aaedd157c34b0c96a5bff6df55e68140be209f8ca21327c",
+      "documentsToVerify": [
+        {
+          "label": "solicitada",
+          "url": "https://proposicoes.alepe.pe.gov.br/proposicoes/detalhes?docid=15170&tipoprop=r"
+        },
+        {
+          "label": "Coronel Alberto Feitosa",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/coronel-alberto-feitosa"
+        },
+        {
+          "label": "Álvaro Porto",
+          "url": "https://www.alepe.pe.gov.br/parlamentar/alvaro-porto"
+        }
+      ],
+      "state": "awaiting_independent_reporting"
+    },
     {
       "title": "Na última reunião plenária de 2026, deputados anunciam prioridades da próxima legislatura",
       "url": "https://www.alepe.pe.gov.br/2026/12/16/na-ultima-reuniao-plenaria-de-2026-deputados-anunciam-prioridades-da-proxima-legislatura",
       "publishedAt": "2026-12-16T19:14:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "e7284306eca6503cc274f8c089a09d95424084f956b3d4fc99ec54ab7a0f86fb",
@@ -37,7 +61,7 @@
       "title": "Alepe recepciona novos deputados em seminário",
       "url": "https://www.alepe.pe.gov.br/2026/12/16/alepe-recepciona-novos-deputados-em-seminario",
       "publishedAt": "2026-12-16T18:58:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "3ccbf19d12615c32420cbea695532613e4c6361efe51462c558c22c005692547",
@@ -61,7 +85,7 @@
       "title": "Documentário da Alepe combate o preconceito contra o uso medicinal da Cannabis",
       "url": "https://www.alepe.pe.gov.br/2026/12/16/documentario-da-alepe-combate-o-preconceito-contra-o-uso-medicinal-da-cannabis",
       "publishedAt": "2026-12-16T18:22:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "648928b8fdf02aef567fdd86e88ff5665095204dee07a6b6b8c0475c4e5bf1f8",
@@ -89,7 +113,7 @@
       "title": "Prêmio País Amigo de Pernambuco é concedido a duas nações",
       "url": "https://www.alepe.pe.gov.br/2026/12/16/alepe-concede-premio-pais-amigo-de-pernambuco-a-argentina-e-a-grecia",
       "publishedAt": "2026-12-16T16:08:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "0d9dd9ece991e66040f7a5c95b717239d1e3be16b0777bbb9cece2353171c7cc",
@@ -100,7 +124,7 @@
       "title": "Despedidas e balanços de mandatos marcam Plenário nesta terça",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/despedidas-e-balancos-de-mandatos-marcam-plenario-nesta-terca",
       "publishedAt": "2026-12-15T21:30:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "bffc0837f51f7ff251297138f540f1e69a5ed47e2cdc2869388f86e9de8ba304",
@@ -160,7 +184,7 @@
       "title": "Eduardo Capelastegui torna-se cidadão pernambucano",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/ceo-da-neoenergia-eduardo-capelastegui-torna-se-cidadao-pernambucano",
       "publishedAt": "2026-12-15T20:32:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "e4ffeae92d1c88a209ccd634016c75fdf9e0bd15602b76f46214eee416fdbc50",
@@ -208,7 +232,7 @@
       "title": "Bispo José Geraldo da Fonseca recebe título de Cidadão Pernambucano",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/bispo-jose-geraldo-da-fonseca-recebe-titulo-de-cidadao-pernambucano",
       "publishedAt": "2026-12-15T20:06:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "bdd7e377064a1800286945c08ce2d1ea178d3e05f4a2deb06c1c268af90cff98",
@@ -232,7 +256,7 @@
       "title": "Substitutivo reúne 19 projetos de proteção a mulheres",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/substitutivo-reune-19-projetos-de-protecao-a-mulheres-vitimas-de-violencia",
       "publishedAt": "2026-12-15T19:37:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "3f72fb5783ce7fee40a9732088a06594bb67f41604395d49b7a3a39a58ca1fbe",
@@ -324,10 +348,10 @@
       "title": "Guias de turismo cobram regulamentação de lei",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/guias-de-turismo-cobram-regulamentacao-de-lei-e-fiscalizacao-da-atividade",
       "publishedAt": "2026-12-15T19:06:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
-      "bodyFingerprint": "02e1ff9d65ad9ac03b9090c757f8f6578f44e94867e1030fa154e1837abeff03",
+      "bodyFingerprint": "cb3088772b778ce408a6a1f8b0d98d6d3f951f9ad81a915e5f0a6b06bb954e31",
       "documentsToVerify": [
         {
           "label": "Comissão de Desenvolvimento Econômico",
@@ -352,6 +376,10 @@
         {
           "label": "Eriberto Filho",
           "url": "https://www.alepe.pe.gov.br/parlamentar/eriberto-filho"
+        },
+        {
+          "label": "Lei nº 18.375/2023",
+          "url": "https://legis.alepe.pe.gov.br/texto.aspx?ano=2023&complemento=0&numero=18375&tipo=&tiponorma=1&url="
         }
       ],
       "state": "awaiting_independent_reporting"
@@ -360,7 +388,7 @@
       "title": "Balanço da Apac acende novo alerta sobre efeitos do El Niño em Pernambuco",
       "url": "https://www.alepe.pe.gov.br/2026/12/15/balanco-da-apac-acende-novo-alerta-sobre-efeitos-do-el-nino-em-pernambuco",
       "publishedAt": "2026-12-15T18:13:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "06a5ef4f55deb6e59cd061ea9745f10987f298f7d354781a9cfcd6ba071a340a",
@@ -384,7 +412,7 @@
       "title": "Plenário expõe demandas de vigilantes e canavieiros",
       "url": "https://www.alepe.pe.gov.br/2026/12/14/plenario-deputados-trazem-demandas-de-vigilantes-e-canavieiros",
       "publishedAt": "2026-12-14T20:23:00+00:00",
-      "verifiedAt": "2026-12-17T10:27:12.741978+00:00",
+      "verifiedAt": "2026-12-17T16:52:50.449473+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "0a38a1045f5014386a3e452362a001c3e10105587648ae7c83ce4f4a6b5cb14e",
@@ -409,12 +437,7 @@
       "state": "awaiting_independent_reporting"
     }
   ],
-  "errors": [
-    {
-      "url": "https://www.alepe.pe.gov.br/2026/12/14/confira-ao-vivo-a-reuniao-desta-segunda-14/",
-      "error": "article body unavailable for verification"
-    }
-  ],
+  "errors": [],
   "audiovisualReferences": [],
   "apiCollectorUnchanged": true,
   "publicationPolicy": "Verify facts, allegations and legislative stage independently; write original reporting; deduplicate against Wix; credit official sources in final table; use editorial_ready.py and cover_guard.py for new news drafts only. Proposition analysis remains in alepe_individual.py."
