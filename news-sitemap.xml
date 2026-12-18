@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/governo-pernambuco-comunicacao-institucional-aumento-passagem-onibus-grande-recife</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-18T19:30:21.689000+00:00</news:publication_date>
+      <news:title>Governo de Pernambuco usa comunicação institucional para tentar distorcer a realidade sobre o aumento da passagem de ônibus no Grande Recife</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/natal-luz--encantos-do-sert%C3%A3o-de-arcoverde-inicia-programa%C3%A7%C3%A3o-cultural-nesta-sexta-feira-18</loc>
     <news:news>
       <news:publication>
@@ -19,7 +30,7 @@
         <news:language>pt</news:language>
       </news:publication>
       <news:publication_date>2026-12-18T14:53:37.165000+00:00</news:publication_date>
-      <news:title>Tupanatinga: servidores denunciam possíveis irregularidades em avaliações que podem resultar na demissão de concursados</news:title>
+      <news:title>Tupanatinga: servidores denunciam possíveis irregularidades em avaliações que podem resultar na exoneração de concursados</news:title>
     </news:news>
   </url>
   <url>
@@ -328,50 +339,6 @@
       </news:publication>
       <news:publication_date>2026-12-16T23:37:46.862000+00:00</news:publication_date>
       <news:title>Batalhão de Choque no sistema socioeducativo empurrado para depois: a prioridade absoluta que fica presa em atas no CEDCA</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-d77642b2e282e4fd94ee</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-16T19:30:04.127000+00:00</news:publication_date>
-      <news:title>Mercado editorial conhecerá empresas premiadas por práticas de gestão de pessoas em São Paulo</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-cf1a050f9136a00d4323</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-16T19:00:06.961000+00:00</news:publication_date>
-      <news:title>Encontro da Drummond aproxima livreiros, editores e indústria gráfica na reta final do ano</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-b5b61e18bd750df42a37</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-16T18:30:04.506000+00:00</news:publication_date>
-      <news:title>Mercado do livro chega ao fim de 2026 em expansão, mas convive com disputas sobre tecnologia e direitos autorais</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-7d3d9353c2e05b41820f</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-16T18:00:10.990000+00:00</news:publication_date>
-      <news:title>HarperCollins aposta em lançamentos de ficção que podem chegar primeiro em áudio</news:title>
     </news:news>
   </url>
 </urlset>
