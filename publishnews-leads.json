@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-18T05:46:51.357889+00:00",
+  "checkedAt": "2026-12-18T12:13:22.586819+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
@@ -404,19 +404,6 @@
         {
           "label": "Certificação do GPTW",
           "url": "https://gptw.com.br/"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Workshop explica como movimentar obras durante o Natal",
-      "url": "https://www.publishnews.com.br/materias/2026/12/11/workshop-obras-natal",
-      "publishedAt": "2026-12-11T12:00:31+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "https://www.academiadoescritor.com.br/workshoppresente/.",
-          "url": "https://www.academiadoescritor.com.br/workshoppresente"
         }
       ],
       "state": "awaiting_independent_reporting"
