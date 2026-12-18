@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-18T12:43:18.399025+00:00",
-  "total": 56,
+  "checkedAt": "2026-12-18T18:55:41.758003+00:00",
+  "total": 61,
   "counts": {
     "published": 49,
     "blocked": 1,
-    "awaiting_reporting": 6
+    "awaiting_reporting": 11
   },
   "items": [
     {
@@ -489,6 +489,36 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/17/lei-cortez-quem-foi-a-favor-e-contra",
       "sourceTitle": "Lei Cortez: quem foi a favor, quem foi contra e quem mudou de lado",
       "publishedAt": "2026-12-17T13:00:00+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/18/o-que-o-leitor-do-publishnews-leu-com-mais-atencao-em-2026",
+      "sourceTitle": "O que o leitor do PublishNews leu com mais atenção em 2026",
+      "publishedAt": "2026-12-18T15:47:09+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/18/cor-do-ano-da-pantone-ja-domina-capas-de-livros-infantis-e-juvenis",
+      "sourceTitle": "Cor do ano da Pantone já domina capas de livros infantis e juvenis",
+      "publishedAt": "2026-12-18T14:22:55+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/18/futuros-compostos-a-arquitetura-da-lucidez",
+      "sourceTitle": "Futuros Compostos | A arquitetura da lucidez",
+      "publishedAt": "2026-12-18T14:18:52+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/18/efeito-netflix-adaptacoes-de-livros",
+      "sourceTitle": "Efeito Netflix: adaptações de livros somam quase 20% das horas vistas na plataforma",
+      "publishedAt": "2026-12-18T13:52:13+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/18/mais-lidas-2026",
+      "sourceTitle": "As notas mais lidas do PublishNews em 2026",
+      "publishedAt": "2026-12-18T12:21:58+00:00",
       "state": "awaiting_reporting"
     }
   ],
