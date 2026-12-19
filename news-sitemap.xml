@@ -99,26 +99,4 @@
       <news:title>Descoberta de livros ganha prioridade entre editoras em radar internacional de tecnologia</news:title>
     </news:news>
   </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-60564b394bc4af75306c</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-17T13:00:09.308000+00:00</news:publication_date>
-      <news:title>Pernambucana Micheliny Verunschk vence Prêmio São Paulo de Literatura ao lado de Julia Codo</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/publishnews-autoral-c43ddf1223ec9a43fa78</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-17T12:30:02.724000+00:00</news:publication_date>
-      <news:title>Pesquisa de família leva escritora brasileira a reinventar a história de bibliotecário de Dom João VI</news:title>
-    </news:news>
-  </url>
 </urlset>
