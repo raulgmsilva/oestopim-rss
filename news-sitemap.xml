@@ -1,14 +1,25 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/governo-pernambuco-comunicacao-institucional-aumento-passagem-onibus-grande-recife</loc>
+    <loc>https://www.oestopim.com.br/blog-1/post/pernambuco-registra-35-casos-de-mpox-em-2026-e-inicia-vacina%C3%A7%C3%A3o-de-grupos-priorit%C3%A1rios</loc>
     <news:news>
       <news:publication>
         <news:name>O Estopim</news:name>
         <news:language>pt</news:language>
       </news:publication>
-      <news:publication_date>2026-12-18T19:30:21.689000+00:00</news:publication_date>
-      <news:title>Governo de Pernambuco usa comunicação institucional para tentar distorcer a realidade sobre o aumento da passagem de ônibus no Grande Recife</news:title>
+      <news:publication_date>2026-12-20T19:18:37.368000+00:00</news:publication_date>
+      <news:title>Pernambuco registra 35 casos de mpox em 2026 e inicia vacinação de grupos prioritários</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/par%C3%B3quia-do-livramento-divulga-programa%C3%A7%C3%A3o-das-celebra%C3%A7%C3%B5es-de-natal-e-ano-novo-em-arcoverde</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-20T19:07:29.876000+00:00</news:publication_date>
+      <news:title>Paróquia do Livramento divulga programação das celebrações de Natal e Ano Novo em Arcoverde</news:title>
     </news:news>
   </url>
 </urlset>
