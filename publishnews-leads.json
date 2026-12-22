@@ -1,9 +1,17 @@
 {
-  "checkedAt": "2026-12-22T14:51:04.290664+00:00",
+  "checkedAt": "2026-12-22T20:43:14.981904+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
   "leads": [
+    {
+      "title": "Clarice Lispector lidera a Lista Nielsen-PublishNews pela primeira vez em 2026",
+      "url": "https://www.publishnews.com.br/materias/2026/12/22/clarice-lispector-lidera-a-lista-nielsen-publishnews-pela-primeira-vez-em-2026",
+      "publishedAt": "2026-12-22T17:53:00+00:00",
+      "sourceAuthor": "Redação PublishNews",
+      "outboundLinksToVerify": [],
+      "state": "awaiting_independent_reporting"
+    },
     {
       "title": "O que o leitor do PublishNews leu com mais atenção em 2026",
       "url": "https://www.publishnews.com.br/materias/2026/12/18/o-que-o-leitor-do-publishnews-leu-com-mais-atencao-em-2026",
@@ -272,97 +280,6 @@
       "publishedAt": "2026-12-15T22:03:10+00:00",
       "sourceAuthor": "Guilherme Sobota",
       "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Rede australiana QBD Books cria comunidade de criadores de conteúdo à espera do TikTok Shop",
-      "url": "https://www.publishnews.com.br/materias/2026/12/15/qbd-books-comunidade-de-criadores-tiktok-shop",
-      "publishedAt": "2026-12-15T16:04:21+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Books+Publishing",
-          "url": "https://www.booksandpublishing.com.au/articles/2026/12/09/348504/qbd-to-launch-creator-community-as-tiktok-shop-comes-to-australia"
-        },
-        {
-          "label": "Mediaweek",
-          "url": "https://www.mediaweek.com.au/scroll-spot-shop-tiktok-shop-arrives-in-australia-in-2027"
-        },
-        {
-          "label": "BT",
-          "url": "https://www.bandt.com.au/tiktok-shop-launches-in-australia-taking-social-commerce-fight-to-youtube-ebay"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Veja fotos do Happy Hour da Drummond Livraria de 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/15/veja-fotos-do-happy-hour-da-drummond-livraria-de-2026",
-      "publishedAt": "2026-12-15T15:53:51+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Podcast do PublishNews #451 — Retrospectiva do mercado editorial de 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/15/podcast-do-publishnews-451-retrospectiva-do-mercado-editorial-de-2026",
-      "publishedAt": "2026-12-15T15:35:07+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Câmara Bras",
-          "url": "https://cbl.org.br/"
-        },
-        {
-          "label": "Gráfica Viena",
-          "url": "https://graficaviena.com/"
-        },
-        {
-          "label": "Nielsen BookData",
-          "url": "https://nielseniq.com/global/pt/landing-page/nielseniq-bookdata-brazil"
-        },
-        {
-          "label": "UmLivro",
-          "url": "https://umlivro.com.br/"
-        },
-        {
-          "label": "Spotify",
-          "url": "https://open.spotify.com/show/6656EKK9XPduEdsXYdM45N"
-        },
-        {
-          "label": "iTunes",
-          "url": "https://itunes.apple.com/us/podcast/podcast-do-publishnews/id1367163822?ign-mpt=uo%3D4&mt=2"
-        },
-        {
-          "label": "Google Podcasts",
-          "url": "https://www.google.com/podcasts?feed=aHR0cHM6Ly9hbmNob3IuZm0vcy83YmM5ZmQ4L3BvZGNhc3QvcnNz"
-        },
-        {
-          "label": "Overcast",
-          "url": "https://overcast.fm/itunes1367163822/podcast-do-publishnews"
-        },
-        {
-          "label": "YouTube",
-          "url": "https://www.youtube.com/@PublishnewsTV"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Participe da cerimônia do ranking As Melhores Empresas Para Trabalhar — Mercado Editorial",
-      "url": "https://www.publishnews.com.br/materias/2026/12/15/participe-da-cerimonia-do-ranking-as-melhores-empresas-para-trabalhar-mercado-editorial",
-      "publishedAt": "2026-12-15T14:52:18+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "podem se inscrever por este link",
-          "url": "https://www.sympla.com.br/evento/3-ranking-melhores-empresas-para-trabalhar-mercado-editorial-2026/3673669?token=c4141d8ad9f2e758e49ea025ac5c99f9"
-        },
-        {
-          "label": "Certificação do GPTW",
-          "url": "https://gptw.com.br/"
-        }
-      ],
       "state": "awaiting_independent_reporting"
     }
   ],
