@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-22T16:10:44.167787+00:00",
-  "total": 61,
+  "checkedAt": "2026-12-22T21:46:31.226493+00:00",
+  "total": 62,
   "counts": {
     "published": 49,
     "blocked": 1,
-    "awaiting_reporting": 11
+    "awaiting_reporting": 12
   },
   "items": [
     {
@@ -519,6 +519,12 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/18/mais-lidas-2026",
       "sourceTitle": "As notas mais lidas do PublishNews em 2026",
       "publishedAt": "2026-12-18T12:21:58+00:00",
+      "state": "awaiting_reporting"
+    },
+    {
+      "url": "https://www.publishnews.com.br/materias/2026/12/22/clarice-lispector-lidera-a-lista-nielsen-publishnews-pela-primeira-vez-em-2026",
+      "sourceTitle": "Clarice Lispector lidera a Lista Nielsen-PublishNews pela primeira vez em 2026",
+      "publishedAt": "2026-12-22T17:53:00+00:00",
       "state": "awaiting_reporting"
     }
   ],
