@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T07:42:40.293599+00:00",
+  "checkedAt": "2026-12-23T15:37:11.289654+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
@@ -217,61 +217,6 @@
       "publishedAt": "2026-12-16T15:51:52+00:00",
       "sourceAuthor": "Redação PublishNews",
       "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Saúde mental das crianças: livro de estreia do selo Tumtum aborda o acolhimento dos sentimentos infantis",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/selo-tumtum",
-      "publishedAt": "2026-12-16T15:18:16+00:00",
-      "sourceAuthor": "Studio PN",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Novo Plano Nacional de Cultura vira lei com vigência de 10 anos",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/plano-nacional-de-cultura",
-      "publishedAt": "2026-12-16T15:02:05+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Lei 15.584/26",
-          "url": "https://www2.camara.leg.br/legin/fed/lei/2026/lei-15584-14-dezembro-2026-800480-publicacaooriginal-182503-pl.html"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Romance da Dublinense terá adaptação audiovisual",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/romance-dubli-audiov",
-      "publishedAt": "2026-12-16T13:59:00+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Metadados e marketing lideram as prioridades tecnológicas do mercado editorial, aponta pesquisa",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/metadados-e-marketing",
-      "publishedAt": "2026-12-16T13:58:20+00:00",
-      "sourceAuthor": "Guilherme Sobota",
-      "outboundLinksToVerify": [
-        {
-          "label": "Publishing Technology Radar 2026",
-          "url": "https://publishingsignal.com/radar"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Micheliny Verunschk e Julia Codo vencem o Prêmio São Paulo de Literatura 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/premio-sao-paulo-de-literatura-2026",
-      "publishedAt": "2026-12-16T13:10:56+00:00",
-      "sourceAuthor": "Guilherme Sobota",
-      "outboundLinksToVerify": [
-        {
-          "label": "Prêmio São Paulo de Literatura",
-          "url": "https://www.premiosaopaulodeliteratura.org.br/"
-        }
-      ],
       "state": "awaiting_independent_reporting"
     }
   ],
