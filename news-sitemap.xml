@@ -99,37 +99,4 @@
       <news:title>Helena, Cecília e Miguel estão entre os nomes mais registrados no Brasil em 2026</news:title>
     </news:news>
   </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/calcinha-preta-grava-vers%C3%A3o-em-portugu%C3%AAs-de-cl%C3%A1ssico-natalino-de-mariah-carey</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-21T20:47:02.291000+00:00</news:publication_date>
-      <news:title>Calcinha Preta grava versão em português de clássico natalino de Mariah Carey</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/c%C3%A2mara-de-arcoverde-decide-nesta-segunda-feira-21-sobre-aumento-de-10-para-15-vereadores</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-21T20:29:30.746000+00:00</news:publication_date>
-      <news:title>Câmara de Arcoverde decide nesta segunda-feira (21) sobre aumento de 10 para 15 vereadores</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/ver%C3%A3o-come%C3%A7a-nesta-segunda-feira-21-com-temperaturas-de-at%C3%A9-38c-em-pernambuco-e-previs%C3%A3o-de-calor-ac</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-21T20:15:48.957000+00:00</news:publication_date>
-      <news:title>Verão começa nesta segunda-feira (21) com temperaturas de até 38°C em Pernambuco e previsão de calor acima da média</news:title>
-    </news:news>
-  </url>
 </urlset>
