@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-23T15:37:11.289654+00:00",
+  "checkedAt": "2026-12-23T21:08:50.677628+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
@@ -201,22 +201,6 @@
           "url": "https://gramaturaalta.com.br/2026/12/10/lei-cortez-14-motivos-que-demonstram-como-ela-pode-destruir-o-leitor"
         }
       ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Luciano Monteiro é novo presidente do Latin American Educational Publishers Forum",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/luciano-monteiro-educational-publishers-forum",
-      "publishedAt": "2026-12-16T16:04:29+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Acervo da Biblioteca Nacional será usado na criação de IA brasileira",
-      "url": "https://www.publishnews.com.br/materias/2026/12/16/ia-brasileira-fbn",
-      "publishedAt": "2026-12-16T15:51:52+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
       "state": "awaiting_independent_reporting"
     }
   ],
