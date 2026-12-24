@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-24T15:51:29.540284+00:00",
+  "checkedAt": "2026-12-24T21:07:52.786613+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
@@ -89,40 +89,6 @@
       "publishedAt": "2026-12-18T12:21:58+00:00",
       "sourceAuthor": "Beatriz Sardinha",
       "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Luz da Serra Virtual e Cogna lideram o ranking Melhores Empresas para Trabalhar — Mercado Editorial 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/17/luz-da-serra-virtual-e-cogna-lideram-o-ranking-melhores-empresas-para-trabalhar-mercado-editorial-2026",
-      "publishedAt": "2026-12-17T16:04:25+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Great Place To Work",
-          "url": "https://gptw.com.br/"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "O futuro do publishing talvez não comece pelo livro",
-      "url": "https://www.publishnews.com.br/materias/2026/12/17/o-futuro-do-publishing-talvez-nao-comece-pelo-livro",
-      "publishedAt": "2026-12-17T15:55:10+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Processo judicial contra Meta indica plano para destruir livros",
-      "url": "https://www.publishnews.com.br/materias/2026/12/17/meta-processo-livros",
-      "publishedAt": "2026-12-17T15:51:48+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "The Guardian",
-          "url": "https://www.theguardian.com/technology/2026/dec/16/meta-planned-to-scan-and-destroy-books-to-train-ai-systems-documents-show"
-        }
-      ],
       "state": "awaiting_independent_reporting"
     }
   ],
