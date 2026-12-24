@@ -67,8 +67,7 @@ def run():
         elif r.status_code==200:robots.parse(r.text.splitlines())
         else:raise ValueError("robots unavailable")
         for key,path,parse,scope in [
-            ("alepe_noticias","noticias/",news,"Manchetes e datas da página oficial; não é republicação integral."),
-            ("alepe_agenda","agenda/",agenda,"Compromissos exibidos na agenda oficial. Horários sujeitos a alteração.")]:
+            ("alepe_noticias","noticias/",news,"Manchetes e datas da página oficial; não é republicação integral.")]:
             try:
                 rows=parse(fetch(path,robots))
                 out[key]=dataset({"status":"ok","count":len(rows)},at,BASE+path,rows,scope,"consulta")
@@ -77,7 +76,7 @@ def run():
                 out[key]=dataset({"status":"error","count":None},at,BASE+path,[],scope,"consulta")
     except Exception as e:
         print("PORTAL ERROR",str(e)[:200],flush=True)
-        for key,path in (("alepe_noticias","noticias/"),("alepe_agenda","agenda/")):out[key]=dataset({"status":"error","count":None},at,BASE+path,[],"Fonte temporariamente indisponível.","consulta")
+        for key,path in (("alepe_noticias","noticias/"),):out[key]=dataset({"status":"error","count":None},at,BASE+path,[],"Fonte temporariamente indisponível.","consulta")
     save("legislative-state-portal.json",at,out)
     if any(v["status"]!="ok" for v in out.values()):raise SystemExit(1)
 if __name__=="__main__":run()

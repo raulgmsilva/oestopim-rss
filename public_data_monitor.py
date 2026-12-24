@@ -274,9 +274,9 @@ def fetch(spec):
 def run():
     with cf.ThreadPoolExecutor(max_workers=6) as pool:
         extras=[pool.submit(fiscal_fetch,spec) for spec in fiscal_alternatives()]
-        alternative=pool.submit(alepe_news)
+        # ALEPE news from the working, separate legislative-portal collector.
         futures=[pool.submit(fetch,spec) for spec in SOURCES]
-        results=[f.result() for f in futures]+[alternative.result()]+[f.result() for f in extras]
+        results=[f.result() for f in futures]+[f.result() for f in extras]
     report={"checked_at":NOW.isoformat(),"purpose":"editorial leads; not verified news", "sources":results}
     Path("public-data-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     for r in results:

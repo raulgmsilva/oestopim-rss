@@ -214,6 +214,10 @@ def main():
     specs += [("trt6_"+k,"https://www.trt6.jus.br/portal/rest/transparencia/"+k+"?page=0","transparency",None) for k in TRT6]
     specs += [(k,v[0],"page",v[1]) for k,v in PAGES.items()]
     specs += [("cnj_news_api","https://www.cnj.jus.br/wp-json/wp/v2/posts?categories=1419&per_page=10","wp",None),("mppe_news_api","https://portal.mppe.mp.br/o/headless-delivery/v1.0/content-structures/126357/structured-contents?pageSize=5&sort=datePublished%3Adesc","mppe",None),("mpf_news_api","https://www.mpf.mp.br/++api++/@querystring-search","mpf",None),("trf5_transparencia","https://api-transparencia.trf5.jus.br/api/v1/documento/tipo","public_list",None),("tre_pe_zonas","https://apps.tre-pe.jus.br/locaisAtendimento/zonas","public_list",None),("tre_pe_centrais","https://apps.tre-pe.jus.br/locaisAtendimento/centrais","public_list",None),("tre_pe_locais","https://apps.tre-pe.jus.br/locaisVotacao/locais","public_list",None)]
+    # 2026-12-24: retain only sources with consistently successful, usable metadata.
+    # Inoperative endpoints remain documented above for manual reactivation.
+    active={"stj_pesquisa_pronta","stj_teses","tjpe","cnj_news_api","mppe_news_api","mpf_news_api"}
+    specs=[s for s in specs if s[0] in active]
     # Keep TRT6 sequential; parallelize only independent institutions.
     import sys
     if "--public-list-only" in sys.argv:specs=[s for s in specs if s[2]=="public_list"]

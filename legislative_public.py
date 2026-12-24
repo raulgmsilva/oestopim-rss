@@ -11,7 +11,7 @@ STATE={
 "licitacoes":"https://dadosabertos.alepe.pe.gov.br/api/v1/licitacoes/",
 "contratos":"https://dadosabertos.alepe.pe.gov.br/api/v1/contratos/"}
 FED={"camara_proposicoes","camara_votacoes","camara_agenda","senado_materias","pncp_contratos_pe"}
-EXTRA={"alepe_noticias","alepe_pncp_contratos","alepe_tce_contratos","alepe_tce_licitacoes"}
+EXTRA={"alepe_pncp_contratos","alepe_tce_contratos","alepe_tce_licitacoes"}
 ALLOW=set("""docid id uri numero ano legislatura tipo subtipo siglatipo ementa descricao descricaoementa ementamateria datapublicacao dataapresentacao data datahoraregistro datahorainicio situacao status resultado aprovacao autores autor nomeautor nome nomeparlamentar partido siglapartido siglauf codigomateria numeromateria anomateria siglasubtipomateria descricaosubtipomateria identificacao identificacaomateria dataultimaatualizacao indicadortramitando tramitando numeroprocesso numeromodalidade modalidade objeto objetocontrato objeto compra objetocompra valorestimado valoradjudicado valorglobal valorinicial valorcontratado valor numerocontrolepncp numerocontratoempenho numerocontrato numerolicitacao anolicitacao vigenciainicio vigenciafim dataassinatura datapublicacaopncp dataatualizacao orgaoentidade unidadeorgao razaosocial municipionome ufsigla titulo url codigoug codigopl descricaoobjeto especificacaoobjeto objetoconformeedital valororcamentoestimativo datasessaoabertura situacaolicitacao estagiolicitacao totaladjudicadolicitacao unidadegestora codigocontrato dataemissaoedital anomodalidade codigodaemenda anodaemenda tipodaemenda nomedoautordaemenda municipio codigomunicipioibge codigoufibge uf nomefuncao nomesubfuncao nomeacao valorempenhado valorliquidado valorpago valorrestosapagarpagos""".split())
 def key(s):return re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFKD",str(s)).encode("ascii","ignore").decode().lower())
 def clean(v):
@@ -28,7 +28,10 @@ def save(name,report_at,incoming):
     path=ROOT/name
     try:old=read(path).get("datasets",{})
     except (OSError,ValueError):old={}
+    retired={"legislative-state-portal.json":{"alepe_agenda"},"legislative-state-extra.json":{"alepe_noticias"}}.get(name,set())
+    for k in retired:old.pop(k,None)
     for k,d in incoming.items():
+        if k in retired:continue
         if d["status"]=="ok":
             old[k]=d
         elif k in old and old[k].get("rows") is not None:
