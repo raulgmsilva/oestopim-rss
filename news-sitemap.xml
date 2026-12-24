@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/onda-de-calor-inmet-emite-alerta-de-grande-perigo-para-mais-de-30-munic%C3%ADpios-de-pernambuco</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-24T17:25:20.740000+00:00</news:publication_date>
+      <news:title>Onda de calor: Inmet emite alerta de grande perigo para mais de 30 municípios de Pernambuco</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/zeca-e-siqueirinha-apresentam-balan%C3%A7o-da-gest%C3%A3o-e-anunciam-obras-e-servi%C3%A7os-para-2027-em-arcoverde</loc>
     <news:news>
       <news:publication>
