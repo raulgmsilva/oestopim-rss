@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/zeca-e-siqueirinha-apresentam-balan%C3%A7o-da-gest%C3%A3o-e-anunciam-obras-e-servi%C3%A7os-para-2027-em-arcoverde</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-24T15:12:38.277000+00:00</news:publication_date>
+      <news:title>Zeca e Siqueirinha apresentam balanço da gestão e anunciam obras e serviços para 2027 em Arcoverde</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/superlua-de-natal-ser%C3%A1-a-maior-desde-fevereiro-de-2019-e-ter%C3%A1-programa%C3%A7%C3%A3o-especial-de-observa%C3%A7%C3%A3o-em-</loc>
     <news:news>
       <news:publication>
@@ -31,72 +42,6 @@
       </news:publication>
       <news:publication_date>2026-12-22T21:32:06.376000+00:00</news:publication_date>
       <news:title>Reforma tributária não cria imposto sobre o Pix; Receita Federal desmente boato que voltou a circular</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/vereadores-de-sert%C3%A2nia-acionam-tce-pe-para-investigar-licita%C3%A7%C3%A3o-de-r-17-milh%C3%A3o-da-prefeitura</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T14:50:37.102000+00:00</news:publication_date>
-      <news:title>Vereadores de Sertânia acionam TCE-PE para investigar licitação de R$ 1,7 milhão da prefeitura</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/ipva-atrasado-pernambuco-oferece-condi%C3%A7%C3%B5es-especiais-para-regulariza%C3%A7%C3%A3o-de-d%C3%A9bitos</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T14:29:00.560000+00:00</news:publication_date>
-      <news:title>IPVA atrasado: Pernambuco oferece condições especiais para regularização de débitos</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/raquel-lyra-registra-59-de-aprova%C3%A7%C3%A3o-em-pernambuco-aponta-pesquisa-quaest</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T12:54:28.846000+00:00</news:publication_date>
-      <news:title>Raquel Lyra registra 59% de aprovação em Pernambuco, aponta pesquisa Quaest</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/feriados-de-2027-calend%C3%A1rio-prev%C3%AA-v%C3%A1rias-possibilidades-de-folgas-prolongadas-em-pernambuco</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T10:50:03.015000+00:00</news:publication_date>
-      <news:title>Feriados de 2027: calendário prevê várias possibilidades de folgas prolongadas em Pernambuco</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/c%C3%A2mara-de-arcoverde-aprova-em-definitivo-aumento-de-10-para-15-vereadores-a-partir-de-2029</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T10:28:48.445000+00:00</news:publication_date>
-      <news:title>Câmara de Arcoverde aprova em definitivo aumento de 10 para 15 vereadores a partir de 2029</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/helena-cec%C3%ADlia-e-miguel-est%C3%A3o-entre-os-nomes-mais-registrados-no-brasil-em-2026</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T09:37:36.487000+00:00</news:publication_date>
-      <news:title>Helena, Cecília e Miguel estão entre os nomes mais registrados no Brasil em 2026</news:title>
     </news:news>
   </url>
 </urlset>
