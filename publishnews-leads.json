@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-25T08:44:02.034975+00:00",
+  "checkedAt": "2026-12-25T16:20:50.635328+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
@@ -9,85 +9,6 @@
       "url": "https://www.publishnews.com.br/materias/2026/12/22/clarice-lispector-lidera-a-lista-nielsen-publishnews-pela-primeira-vez-em-2026",
       "publishedAt": "2026-12-22T17:53:00+00:00",
       "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "O que o leitor do PublishNews leu com mais atenção em 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/18/o-que-o-leitor-do-publishnews-leu-com-mais-atencao-em-2026",
-      "publishedAt": "2026-12-18T15:47:09+00:00",
-      "sourceAuthor": "Guilherme Sobota",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Cor do ano da Pantone já domina capas de livros infantis e juvenis",
-      "url": "https://www.publishnews.com.br/materias/2026/12/18/cor-do-ano-da-pantone-ja-domina-capas-de-livros-infantis-e-juvenis",
-      "publishedAt": "2026-12-18T14:22:55+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "cor do ano de 2027",
-          "url": "https://www.pantone.com/color-of-the-year/2027"
-        },
-        {
-          "label": "Publishers Weekly",
-          "url": "https://www.publishersweekly.com/pw/by-topic/childrens/childrens-industry-news/article/101978-aqua-splashy-covers-pantone-s-2027-color-of-the-year-is-big-in-kid-lit.html"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Futuros Compostos | A arquitetura da lucidez",
-      "url": "https://www.publishnews.com.br/materias/2026/12/18/futuros-compostos-a-arquitetura-da-lucidez",
-      "publishedAt": "2026-12-18T14:18:52+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "Space between words: The origins of silent reading",
-          "url": "https://doi.org/10.1515/9781503619081"
-        },
-        {
-          "label": "Applied Psycholinguistics",
-          "url": "https://doi.org/10.1017/S0142716426100885"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Efeito Netflix: adaptações de livros somam quase 20% das horas vistas na plataforma",
-      "url": "https://www.publishnews.com.br/materias/2026/12/18/efeito-netflix-adaptacoes-de-livros",
-      "publishedAt": "2026-12-18T13:52:13+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [
-        {
-          "label": "divulgados pela Netflix",
-          "url": "https://about.netflix.com/news/netflix-texas-book-festival-the-innocent-3-body-problem"
-        },
-        {
-          "label": "noticiados pela Publishers Weekly",
-          "url": "https://www.publishersweekly.com/pw/by-topic/industry-news/trade-shows-events/article/101803-at-texas-book-festival-netflix-makes-its-case-for-books.html"
-        },
-        {
-          "label": "apresentado em maio",
-          "url": "https://about.netflix.com/news/netflix-presents-the-research-from-screen-to-book-the-impact-of-entertainment-on-italian-publishing-and-readers"
-        },
-        {
-          "label": "lembrou o caso",
-          "url": "https://www.publishersweekly.com/pw/by-topic/industry-news/publisher-news/article/99652-if-you-stream-it-will-they-come.html"
-        },
-        {
-          "label": "segundo o jornal O Hoje",
-          "url": "https://ohoje.com/2026/07/23/de-pssica-a-boate-kiss-como-adaptacoes-para-o-streaming-multiplicam-vendas-de-livros-no-brasil"
-        }
-      ],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "As notas mais lidas do PublishNews em 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/18/mais-lidas-2026",
-      "publishedAt": "2026-12-18T12:21:58+00:00",
-      "sourceAuthor": "Beatriz Sardinha",
       "outboundLinksToVerify": [],
       "state": "awaiting_independent_reporting"
     }
