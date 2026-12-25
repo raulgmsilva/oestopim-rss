@@ -1,6 +1,28 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/lula-far%C3%A1-pronunciamento-em-cadeia-nacional-de-r%C3%A1dio-e-televis%C3%A3o-na-noite-desta-quinta-feira-24</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-24T21:52:13.396000+00:00</news:publication_date>
+      <news:title>Lula fará pronunciamento em cadeia nacional de rádio e televisão na noite desta quinta-feira (24)</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/teresa-leit%C3%A3o-deixar%C3%A1-lideran%C3%A7a-do-governo-no-senado-e-ser%C3%A1-substitu%C3%ADda-por-wellington-dias</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-24T21:43:31.356000+00:00</news:publication_date>
+      <news:title>Teresa Leitão deixará liderança do governo no Senado e será substituída por Wellington Dias</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/onda-de-calor-inmet-emite-alerta-de-grande-perigo-para-mais-de-30-munic%C3%ADpios-de-pernambuco</loc>
     <news:news>
       <news:publication>
@@ -42,17 +64,6 @@
       </news:publication>
       <news:publication_date>2026-12-23T14:28:22.253000+00:00</news:publication_date>
       <news:title>Governo de Pernambuco repassa                 R$ 317 milhões a 176 municípios para investimentos em infraestrutura hídrica</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/reforma-tribut%C3%A1ria-n%C3%A3o-cria-imposto-sobre-o-pix-receita-federal-desmente-boato-que-voltou-a-circular</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T21:32:06.376000+00:00</news:publication_date>
-      <news:title>Reforma tributária não cria imposto sobre o Pix; Receita Federal desmente boato que voltou a circular</news:title>
     </news:news>
   </url>
 </urlset>
