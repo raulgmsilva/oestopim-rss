@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-25T08:53:01.803965+00:00",
+  "checkedAt": "2026-12-25T16:32:42.092014+00:00",
   "source": "Alepe — notícias oficiais",
   "sourceUrl": "https://www.alepe.pe.gov.br/noticias/",
   "status": "ok",
@@ -9,75 +9,11 @@
       "title": "Pela primeira vez, Alepe participa da campanha Papai Noel dos Correios",
       "url": "https://www.alepe.pe.gov.br/2026/12/21/pela-primeira-vez-alepe-participa-da-campanha-papai-noel-dos-correios",
       "publishedAt": "2026-12-21T18:10:00+00:00",
-      "verifiedAt": "2026-12-25T08:53:01.803965+00:00",
+      "verifiedAt": "2026-12-25T16:32:42.092014+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "13f2d564a52af31f838c3cc2889f86ba5b993d1198cf1d6924184f0b5858d968",
       "documentsToVerify": [],
-      "state": "awaiting_independent_reporting"
-    },
-    {
-      "title": "Semana na Alepe: despedidas e boas-vindas antes da mudança de legislatura",
-      "url": "https://www.alepe.pe.gov.br/2026/12/18/semana-na-alepe-despedidas-e-boas-vindas-antes-da-mudanca-de-legislatura",
-      "publishedAt": "2026-12-18T15:23:00+00:00",
-      "verifiedAt": "2026-12-25T08:53:01.803965+00:00",
-      "source": "Alepe — comunicação institucional",
-      "bodyAvailable": true,
-      "bodyFingerprint": "139dfe9b32c8fefcb5c5cbeca33cc47cc6354627d99d486fbdeda03bb23d797d",
-      "documentsToVerify": [
-        {
-          "label": "Pastor Cleiton Collins",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/pastor-cleiton-collins"
-        },
-        {
-          "label": "Mário Ricardo",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/mario-ricardo"
-        },
-        {
-          "label": "Eriberto Filho",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/eriberto-filho"
-        },
-        {
-          "label": "Jarbas Filho",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/jarbas-filho"
-        },
-        {
-          "label": "Dani Portela",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/dani-portela"
-        },
-        {
-          "label": "João Paulo do PT",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/joao-paulo"
-        },
-        {
-          "label": "Cayo Albino",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/cayo-albino"
-        },
-        {
-          "label": "Álvaro Porto",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/alvaro-porto"
-        },
-        {
-          "label": "Francismar Pontes",
-          "url": "https://www.alepe.pe.gov.br/parlamentar/francismar-pontes"
-        },
-        {
-          "label": "Comissão de Agricultura",
-          "url": "https://www.alepe.pe.gov.br/comissao/agricultura-pecuaria-e-politica-rural"
-        },
-        {
-          "label": "Comissão de Desenvolvimento Econômico",
-          "url": "https://www.alepe.pe.gov.br/comissao/desenvolvimento-economico-e-turismo"
-        },
-        {
-          "label": "Lei n º 16.605/2019",
-          "url": "https://legis.alepe.pe.gov.br/texto.aspx?ano=2019&complemento=0&numero=16605&tipo=&tiponorma=1&url="
-        },
-        {
-          "label": "Lei Geral de Proteção de Dados Pessoais (LGPD)",
-          "url": "https://transparencia.alepe.pe.gov.br/dados-pessoais/lgpd-alepe"
-        }
-      ],
       "state": "awaiting_independent_reporting"
     }
   ],
