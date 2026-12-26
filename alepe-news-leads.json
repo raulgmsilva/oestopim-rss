@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-26T07:47:55.888698+00:00",
+  "checkedAt": "2026-12-26T14:50:35.313940+00:00",
   "source": "Alepe — notícias oficiais",
   "sourceUrl": "https://www.alepe.pe.gov.br/noticias/",
-  "status": "ok",
+  "status": "error",
   "mode": "original_reporting",
   "leads": [
     {
@@ -14,10 +14,15 @@
       "bodyAvailable": true,
       "bodyFingerprint": "13f2d564a52af31f838c3cc2889f86ba5b993d1198cf1d6924184f0b5858d968",
       "documentsToVerify": [],
-      "state": "awaiting_independent_reporting"
+      "state": "stale_requires_reverification"
     }
   ],
-  "errors": [],
+  "errors": [
+    {
+      "url": "https://www.alepe.pe.gov.br/noticias/",
+      "error": "HTTPSConnectionPool(host='www.alepe.pe.gov.br', port=443): Max retries exceeded with url: /robots.txt (Caused by NameResolutionError(\"HTTPSConnection(host='www.alepe.pe.gov.br', port=443): Failed to r"
+    }
+  ],
   "audiovisualReferences": [],
   "apiCollectorUnchanged": true,
   "publicationPolicy": "Verify facts, allegations and legislative stage independently; write original reporting; deduplicate against Wix; credit official sources in final table; use editorial_ready.py and cover_guard.py for new news drafts only. Proposition analysis remains in alepe_individual.py."
