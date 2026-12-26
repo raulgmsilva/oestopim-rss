@@ -1,28 +1,23 @@
 {
-  "checkedAt": "2026-12-26T14:50:35.313940+00:00",
+  "checkedAt": "2026-12-26T19:22:43.359228+00:00",
   "source": "Alepe — notícias oficiais",
   "sourceUrl": "https://www.alepe.pe.gov.br/noticias/",
-  "status": "error",
+  "status": "ok",
   "mode": "original_reporting",
   "leads": [
     {
       "title": "Pela primeira vez, Alepe participa da campanha Papai Noel dos Correios",
       "url": "https://www.alepe.pe.gov.br/2026/12/21/pela-primeira-vez-alepe-participa-da-campanha-papai-noel-dos-correios",
       "publishedAt": "2026-12-21T18:10:00+00:00",
-      "verifiedAt": "2026-12-26T07:47:55.888698+00:00",
+      "verifiedAt": "2026-12-26T19:22:43.359228+00:00",
       "source": "Alepe — comunicação institucional",
       "bodyAvailable": true,
       "bodyFingerprint": "13f2d564a52af31f838c3cc2889f86ba5b993d1198cf1d6924184f0b5858d968",
       "documentsToVerify": [],
-      "state": "stale_requires_reverification"
+      "state": "awaiting_independent_reporting"
     }
   ],
-  "errors": [
-    {
-      "url": "https://www.alepe.pe.gov.br/noticias/",
-      "error": "HTTPSConnectionPool(host='www.alepe.pe.gov.br', port=443): Max retries exceeded with url: /robots.txt (Caused by NameResolutionError(\"HTTPSConnection(host='www.alepe.pe.gov.br', port=443): Failed to r"
-    }
-  ],
+  "errors": [],
   "audiovisualReferences": [],
   "apiCollectorUnchanged": true,
   "publicationPolicy": "Verify facts, allegations and legislative stage independently; write original reporting; deduplicate against Wix; credit official sources in final table; use editorial_ready.py and cover_guard.py for new news drafts only. Proposition analysis remains in alepe_individual.py."
