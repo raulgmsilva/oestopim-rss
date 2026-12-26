@@ -33,15 +33,4 @@
       <news:title>Onda de calor: Inmet emite alerta de grande perigo para mais de 30 municípios de Pernambuco</news:title>
     </news:news>
   </url>
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/zeca-e-siqueirinha-apresentam-balan%C3%A7o-da-gest%C3%A3o-e-anunciam-obras-e-servi%C3%A7os-para-2027-em-arcoverde</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-24T15:12:38.277000+00:00</news:publication_date>
-      <news:title>Zeca e Siqueirinha apresentam balanço da gestão e anunciam obras e serviços para 2027 em Arcoverde</news:title>
-    </news:news>
-  </url>
 </urlset>
