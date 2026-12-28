@@ -1,22 +1,10 @@
 {
-  "checkedAt": "2026-12-28T08:07:13.720202+00:00",
+  "checkedAt": "2026-12-28T18:53:21.008348+00:00",
   "source": "Alepe — notícias oficiais",
   "sourceUrl": "https://www.alepe.pe.gov.br/noticias/",
   "status": "ok",
   "mode": "original_reporting",
-  "leads": [
-    {
-      "title": "Pela primeira vez, Alepe participa da campanha Papai Noel dos Correios",
-      "url": "https://www.alepe.pe.gov.br/2026/12/21/pela-primeira-vez-alepe-participa-da-campanha-papai-noel-dos-correios",
-      "publishedAt": "2026-12-21T18:10:00+00:00",
-      "verifiedAt": "2026-12-28T08:07:13.720202+00:00",
-      "source": "Alepe — comunicação institucional",
-      "bodyAvailable": true,
-      "bodyFingerprint": "13f2d564a52af31f838c3cc2889f86ba5b993d1198cf1d6924184f0b5858d968",
-      "documentsToVerify": [],
-      "state": "awaiting_independent_reporting"
-    }
-  ],
+  "leads": [],
   "errors": [],
   "audiovisualReferences": [],
   "apiCollectorUnchanged": true,
