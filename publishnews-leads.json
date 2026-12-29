@@ -1,18 +1,9 @@
 {
-  "checkedAt": "2026-12-29T17:46:57.590733+00:00",
+  "checkedAt": "2026-12-29T23:15:36.454458+00:00",
   "source": "PublishNews",
   "mode": "original_reporting",
   "sourceUrl": "https://www.publishnews.com.br/",
-  "leads": [
-    {
-      "title": "Clarice Lispector lidera a Lista Nielsen-PublishNews pela primeira vez em 2026",
-      "url": "https://www.publishnews.com.br/materias/2026/12/22/clarice-lispector-lidera-a-lista-nielsen-publishnews-pela-primeira-vez-em-2026",
-      "publishedAt": "2026-12-22T17:53:00+00:00",
-      "sourceAuthor": "Redação PublishNews",
-      "outboundLinksToVerify": [],
-      "state": "awaiting_independent_reporting"
-    }
-  ],
+  "leads": [],
   "errors": [],
   "publicationPolicy": "Verify primary sources; write original reporting; credit and link PublishNews in the final source table; publish through editorial_ready.py and cover_guard.py only."
 }
