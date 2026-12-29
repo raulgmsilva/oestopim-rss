@@ -1,14 +1,2 @@
 <?xml version='1.0' encoding='utf-8'?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-  <url>
-    <loc>https://www.oestopim.com.br/blog-1/post/grupo-ob%C3%A1-aiy%C3%AA-de-arcoverde-inicia-circula%C3%A7%C3%A3o-cultural-do-sert%C3%A3o-ao-litoral-de-pernambuco-em-janeiro</loc>
-    <news:news>
-      <news:publication>
-        <news:name>O Estopim</news:name>
-        <news:language>pt</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-26T20:01:21.823000+00:00</news:publication_date>
-      <news:title>Grupo Obá Aiyê de Arcoverde inicia circulação cultural do Sertão ao Litoral de Pernambuco em janeiro</news:title>
-    </news:news>
-  </url>
-</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />
