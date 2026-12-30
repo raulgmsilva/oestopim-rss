@@ -1,2 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/indica%C3%A7%C3%A3o-de-kassab-para-minist%C3%A9rio-das-cidades-pode-ampliar-di%C3%A1logo-entre-raquel-lyra-e-governo-lul</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-29T22:29:36.029000+00:00</news:publication_date>
+      <news:title>Indicação de Kassab para Ministério das Cidades pode ampliar diálogo entre Raquel Lyra e governo Lula</news:title>
+    </news:news>
+  </url>
+</urlset>
