@@ -1,6 +1,39 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/marina-silva-rebate-lula-ap%C3%B3s-ficar-fora-do-novo-governo-e-contesta-justificativa-de-cansa%C3%A7o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-31T12:13:40.410000+00:00</news:publication_date>
+      <news:title>Marina Silva rebate Lula após ficar fora do novo governo e contesta justificativa de cansaço</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/jo%C3%A3o-campos-apresenta-prioridades-para-o-minist%C3%A9rio-da-ci%C3%AAncia-tecnologia-e-inova%C3%A7%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-31T12:04:42.516000+00:00</news:publication_date>
+      <news:title>João Campos apresenta prioridades para o Ministério da Ciência, Tecnologia e Inovação</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/lula-destina-11-minist%C3%A9rios-ao-centr%C3%A3o-e-deixa-quatro-partidos-aliados-fora-do-primeiro-escal%C3%A3o</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-31T11:57:26.637000+00:00</news:publication_date>
+      <news:title>Lula destina 11 ministérios ao Centrão e deixa quatro partidos aliados fora do primeiro escalão</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/indica%C3%A7%C3%A3o-de-kassab-para-minist%C3%A9rio-das-cidades-pode-ampliar-di%C3%A1logo-entre-raquel-lyra-e-governo-lul</loc>
     <news:news>
       <news:publication>
