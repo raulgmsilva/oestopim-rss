@@ -1,6 +1,39 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/rafael-fonteles-abre-m%C3%A3o-de-novo-mandato-no-piau%C3%AD-para-assumir-minist%C3%A9rio-da-educa%C3%A7%C3%A3o-de-lula</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-01T16:21:31.893000+00:00</news:publication_date>
+      <news:title>Rafael Fonteles abre mão de novo mandato no Piauí para assumir Ministério da Educação de Lula</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/inaugurada-no-dia-29-base-do-samu-come%C3%A7a-a-funcionar-nesta-sexta-feira-1%C2%BA-em-arcoverde</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-01T15:51:14.552000+00:00</news:publication_date>
+      <news:title>Inaugurada no dia 29, base do Samu começa a funcionar nesta sexta-feira (1º) em Arcoverde</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/paulinho-galindo-assume-presid%C3%AAncia-da-c%C3%A2mara-de-arcoverde-nesta-sexta-feira-1%C2%BA</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-01T15:00:42.850000+00:00</news:publication_date>
+      <news:title>Paulinho Galindo assume presidência da Câmara de Arcoverde nesta sexta-feira (1º)</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/marina-silva-rebate-lula-ap%C3%B3s-ficar-fora-do-novo-governo-e-contesta-justificativa-de-cansa%C3%A7o</loc>
     <news:news>
       <news:publication>
