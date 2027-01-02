@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://www.oestopim.com.br/blog-1/post/ano-novo-2027-trump-israel-ira-congresso-economia</loc>
+    <news:news>
+      <news:publication>
+        <news:name>O Estopim</news:name>
+        <news:language>pt</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-02T00:37:33.415000+00:00</news:publication_date>
+      <news:title>Ano-Novo sob fogo: EUA e Israel retomam ataques ao Irã às vésperas de um Congresso hostil a Trump</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://www.oestopim.com.br/blog-1/post/rafael-fonteles-abre-m%C3%A3o-de-novo-mandato-no-piau%C3%AD-para-assumir-minist%C3%A9rio-da-educa%C3%A7%C3%A3o-de-lula</loc>
     <news:news>
       <news:publication>
